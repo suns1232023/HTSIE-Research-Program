@@ -1,0 +1,147 @@
+name: HTSIE Daily Research Review
+
+on:
+  schedule:
+    # 02:30 China Standard Time (UTC+8) = 18:30 UTC previous day
+    - cron: '30 18 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: htsie-daily-review
+  cancel-in-progress: false
+
+jobs:
+  review:
+    name: HTSIE repository integrity and research status
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Generate read-only research status report
+        id: audit
+        shell: bash
+        run: |
+          mkdir -p htsie-output
+          python - <<'PY'
+          from datetime import datetime, timezone
+          from pathlib import Path
+          import hashlib
+          import json
+          import os
+
+          required = ['README.md', 'AGENTS.md', 'RESEARCH_MAP.yaml']
+          research_dirs = ['HTSIE', 'Theorems', 'Measures', 'Applications',
+                           'experiments', 'formalization', 'scripts']
+          report_dir = Path('htsie-output')
+          items = []
+          missing = []
+          for name in required:
+              p = Path(name)
+              if p.is_file():
+                  items.append({'path': name, 'exists': True,
+                                'sha256': hashlib.sha256(p.read_bytes()).hexdigest()})
+              else:
+                  missing.append(name)
+                  items.append({'path': name, 'exists': False, 'sha256': None})
+          directories = {name: Path(name).is_dir() for name in research_dirs}
+          status = 'PASS' if not missing else 'FAIL'
+          data = {
+              'status': status,
+              'audit_type': 'repository structure and file integrity only',
+              'timestamp_utc': datetime.now(timezone.utc).isoformat(),
+              'commit_sha': os.environ.get('GITHUB_SHA'),
+              'run_id': os.environ.get('GITHUB_RUN_ID'),
+              'required_files': items,
+              'research_directories': directories,
+              'missing_required_files': missing,
+              'mathematical_proof_checked': False,
+              'lean_compilation_performed': False,
+              'computational_experiments_executed': False,
+              'independent_validation_performed': False,
+          }
+          (report_dir / 'status.json').write_text(
+              json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
+          lines = [
+              '# HTSIE Daily Research Review', '',
+              f"- UTC timestamp: {data['timestamp_utc']}",
+              f"- Commit: `{data['commit_sha']}`",
+              f"- Run ID: `{data['run_id']}`",
+              f"- Repository structure status: **{status}**", '',
+              '## Required files', '',
+          ]
+          lines += [f"- {'OK' if item['exists'] else 'MISSING'}: `{item['path']}`"
+                    for item in items]
+          lines += ['', '## Research directories', '']
+          lines += [f"- {'Present' if exists else 'Absent'}: `{name}/`"
+                    for name, exists in directories.items()]
+          lines += ['', '## Evidence limitations', '',
+                    '- This run checks repository structure and records file hashes.',
+                    '- No mathematical theorem was proved.',
+                    '- No Lean compilation or formal proof verification was performed.',
+                    '- No computational experiment or independent replication was run.',
+                    '- Research hypotheses and physical interpretations remain subject to separate review.',
+                    '', '## Next review action', '',
+                    'Select and validate specific experiment or formalization entry points before enabling automated scientific tests.', '']
+          (report_dir / 'daily-review.md').write_text('\n'.join(lines), encoding='utf-8')
+          print(f'HTSIE repository structure audit: {status}')
+          print('Missing required files:', missing)
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as f:
+              f.write(f'status={status}\n')
+          PY
+
+      - name: Upload daily review artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: htsie-review-${{ github.run_id }}
+          path: htsie-output/
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Notify Slack
+        if: always()
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          AUDIT_STATUS: ${{ steps.audit.outputs.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import urllib.request
+          url = os.getenv('SLACK_WEBHOOK_URL', '')
+          if not url:
+              print('SLACK_WEBHOOK_URL not set; notification skipped.')
+              raise SystemExit(0)
+          status = os.getenv('AUDIT_STATUS') or 'NOT COMPLETED'
+          message = ('*HTSIE Daily Research Review*\n'
+                     f'Repository structure: {status}\n'
+                     f"Run: {os.getenv('RUN_URL')}\n"
+                     'Scope: File presence and SHA-256 inventory only. '
+                     'No Lean proof or scientific experiment was executed.\n'
+                     'Markdown and JSON reports: GitHub Actions artifacts.')
+          req = urllib.request.Request(
+              url, data=json.dumps({'text': message}).encode('utf-8'),
+              headers={'Content-Type': 'application/json'}, method='POST')
+          with urllib.request.urlopen(req, timeout=20) as response:
+              print('Slack HTTP status:', response.status)
+          PY
+
+      - name: Fail if required files are missing
+        if: always()
+        env:
+          AUDIT_STATUS: ${{ steps.audit.outputs.status }}
+        run: |
+          test "$AUDIT_STATUS" = 'PASS'
