@@ -24,6 +24,7 @@ import HTSIE.Information.SII
 import HTSIE.Information.DFFI
 import HTSIE.Dimension.EDI
 
+open HTSIE.Foundations
 /-!
 ## HTSIE Inequality (Finite-State Version)
 
