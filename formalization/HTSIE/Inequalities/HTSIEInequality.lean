@@ -102,8 +102,8 @@ theorem htsie_accessible_reduction
     accessibleCard sys c₂ ≤ accessibleCard sys c₁ :=
   accessibleCard_monotone sys hmono c₁ c₂ hc
 
-/--
-  OPEN: Graph/lattice version of HTSIE inequality.
+ /-
+    OPEN: Graph/lattice version of HTSIE inequality.
 
   [FORMAL_OPEN]
 
@@ -113,12 +113,14 @@ theorem htsie_accessible_reduction
   Generalization to arbitrary ordered constraint
   structures requires additional definitions
   and verification.
+
+  Proposed future theorem:
+  htsie_inequality_lattice
+
+  Status: Not yet formalized.
 -/
 
--- theorem htsie_inequality_lattice : ...
--- [FORMAL_OPEN]
-
-/--
+/-
   OPEN: Continuous/geometric version of HTSIE inequality.
 
   [FORMAL_OPEN]
@@ -126,12 +128,14 @@ theorem htsie_accessible_reduction
   Requires a measure-theoretic formulation
   of accessible state spaces and appropriate
   monotonicity assumptions.
+
+  Proposed future theorem:
+  htsie_inequality_continuous
+
+  Status: Not yet formalized.
 -/
 
--- theorem htsie_inequality_continuous : ...
--- [FORMAL_OPEN]
-
-/--
+/-
   IMPORTANT EVIDENCE LIMITATIONS
 
   The following remain research hypotheses:
