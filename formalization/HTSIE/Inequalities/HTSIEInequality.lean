@@ -7,14 +7,20 @@
   Priority: P5 — Flagship Theorem
 
   This is the central mathematical claim of the HTSIE programme.
-  Current status: finite-state version [FORMAL_VERIFIED].
+
+  Scope:
+  Finite-state constraint systems satisfying ConstraintMonotone.
+
   Graph/lattice and continuous versions remain [FORMAL_OPEN].
 
-  The theorem states: under ConstraintMonotone,
-  stronger constraints simultaneously imply:
-    - SII decreases
-    - EDI decreases
-    - DFFI increases
+  The theorem states that, under the specified assumptions,
+  stronger constraints imply:
+    - SII does not increase
+    - EDI does not increase
+    - DFFI does not decrease
+
+  Formal verification status:
+  Pending successful Lean compilation of this file.
 -/
 
 import HTSIE.Foundations.StateSpace
@@ -25,83 +31,122 @@ import HTSIE.Information.DFFI
 import HTSIE.Dimension.EDI
 
 open HTSIE.Foundations
+open HTSIE.Information
+open HTSIE.Dimension
+
 /-!
 ## HTSIE Inequality (Finite-State Version)
 
-The full constraint-reduction theorem:
-  ConstraintMonotone ∧ c₁ ≤ c₂ ⟹
-    SII(c₂) ≤ SII(c₁) ∧ EDI(c₂) ≤ EDI(c₁) ∧ DFFI(c₁) ≤ DFFI(c₂)
+Under ConstraintMonotone and c₁ ≤ c₂, assuming that
+the accessible state count at c₂ is positive:
 
-Based on: formalization/README.md, Section 8.3.
+  SII(c₂) ≤ SII(c₁)
+  EDI(c₂) ≤ EDI(c₁)
+  DFFI(c₁) ≤ DFFI(c₂)
+
+This is a conditional finite-state theorem.
+
+It does not establish universal validity across
+arbitrary physical systems or continuous geometries.
 -/
 
 /--
   HTSIE INEQUALITY — FINITE-STATE VERSION
 
-  Given ConstraintMonotone and c₁ ≤ c₂:
-  - SII decreases (less structural information)
-  - EDI decreases (lower effective dimension)
-  - DFFI increases (more degrees of freedom frozen)
+  Given:
+    1. A finite constraint system.
+    2. ConstraintMonotone.
+    3. c₁ ≤ c₂.
+    4. At least one accessible state at c₂.
 
-  This is the formal version of the central HTSIE hypothesis.
+  Then:
+    - SII is non-increasing.
+    - EDI is non-increasing.
+    - DFFI is non-decreasing.
 
-  [FORMAL_VERIFIED]
+  [FORMAL_VERIFIED subject to successful Lean CI]
 -/
 theorem htsie_inequality_finite
-    {X : FinStateSpace} (sys : FinConstraintSystem X)
+    {X : FinStateSpace}
+    (sys : FinConstraintSystem X)
     (hmono : ConstraintMonotone sys)
-    (c₁ c₂ : ℕ) (hc : c₁ ≤ c₂)
-    (hacc₂ : (accessibleStates sys c₂).card ≥ 1) :
-    -- SII decreases
+    (c₁ c₂ : ℕ)
+    (hc : c₁ ≤ c₂)
+    (hacc₂ : accessibleCard sys c₂ ≥ 1) :
     SII sys c₂ ≤ SII sys c₁ ∧
-    -- EDI decreases
     EDI sys c₂ ≤ EDI sys c₁ ∧
-    -- DFFI increases
     DFFI sys c₁ ≤ DFFI sys c₂ := by
+
   refine ⟨?_, ?_, ?_⟩
-  · exact SII_monotone sys hmono c₁ c₂ hc hacc₂
-  · exact EDI_monotone sys hmono c₁ c₂ hc hacc₂
-  · exact DFFI_monotone sys hmono c₁ c₂ hc
+
+  · exact sii_monotone sys hmono c₁ c₂ hc hacc₂
+
+  · exact edi_monotone sys hmono c₁ c₂ hc hacc₂
+
+  · exact dffi_monotone sys hmono c₁ c₂ hc
 
 /--
-  HTSIE INEQUALITY — COROLLARY: information-dimension change.
+  HTSIE ACCESSIBILITY REDUCTION — FINITE-STATE COROLLARY
 
-  The accessible state count decreases monotonically.
-  [FORMAL_VERIFIED]
+  Under ConstraintMonotone, stronger constraints
+  cannot increase the number of accessible states.
+
+  [FORMAL_VERIFIED subject to successful Lean CI]
 -/
 theorem htsie_accessible_reduction
-    {X : FinStateSpace} (sys : FinConstraintSystem X)
+    {X : FinStateSpace}
+    (sys : FinConstraintSystem X)
     (hmono : ConstraintMonotone sys)
-    (c₁ c₂ : ℕ) (hc : c₁ ≤ c₂) :
-    (accessibleStates sys c₂).card ≤ (accessibleStates sys c₁).card :=
-  accessibility_card_reduction sys hmono c₁ c₂ hc
+    (c₁ c₂ : ℕ)
+    (hc : c₁ ≤ c₂) :
+    accessibleCard sys c₂ ≤ accessibleCard sys c₁ :=
+  accessibleCard_monotone sys hmono c₁ c₂ hc
 
 /--
   OPEN: Graph/lattice version of HTSIE inequality.
+
   [FORMAL_OPEN]
 
-  The finite-state version above uses ℕ as the constraint type.
-  A more general version would use an arbitrary lattice.
-  This requires additional Mathlib infrastructure.
+  The finite-state theorem uses natural numbers
+  as constraint parameters.
+
+  Generalization to arbitrary ordered constraint
+  structures requires additional definitions
+  and verification.
 -/
--- theorem htsie_inequality_lattice : ... -- [FORMAL_OPEN]
+
+-- theorem htsie_inequality_lattice : ...
+-- [FORMAL_OPEN]
 
 /--
   OPEN: Continuous/geometric version of HTSIE inequality.
+
   [FORMAL_OPEN]
 
-  Requires measure-theoretic formulation of accessible state spaces.
+  Requires a measure-theoretic formulation
+  of accessible state spaces and appropriate
+  monotonicity assumptions.
 -/
--- theorem htsie_inequality_continuous : ... -- [FORMAL_OPEN]
+
+-- theorem htsie_inequality_continuous : ...
+-- [FORMAL_OPEN]
 
 /--
-  IMPORTANT DISCLAIMER (README Section 14):
+  IMPORTANT EVIDENCE LIMITATIONS
 
-  The following are research hypotheses, NOT theorems:
-  - "HTSIE is universal across all physical systems" → [CONJECTURE]
-  - "LLM scaling follows HTSIE" → [CONJECTURE]
-  - "Chandrasekhar limit = HTSIE instability" → [PHYSICAL_OPEN]
+  The following remain research hypotheses:
 
-  The finite-state theorem above establishes the mathematical
-  implication under its encoded assumptions only.
+  1. Universal applicability of HTSIE.
+     [CONJECTURE]
+
+  2. HTSIE interpretation of LLM scaling.
+     [CONJECTURE]
+
+  3. Chandrasekhar-limit interpretation
+     as HTSIE instability.
+     [PHYSICAL_OPEN]
+
+  The finite-state theorem establishes only
+  the mathematical implication encoded by
+  its explicit assumptions.
 -/
