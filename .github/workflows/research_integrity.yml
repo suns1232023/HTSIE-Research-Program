@@ -4,40 +4,209 @@ on:
   push:
     branches:
       - main
+
   pull_request:
     branches:
       - main
+
   schedule:
     - cron: '0 0 * * 1'
 
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
   integrity:
-    name: Update Formalization Status
+    name: Research Integrity Monitoring
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+
     steps:
+
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Check formalization files exist
+      - name: Check formalization structure
+        id: structure
+        shell: bash
         run: |
-          echo "=== Checking formalization structure ==="
-          ls formalization/ || echo "formalization/ directory not found"
-          ls formalization/HTSIE/ || echo "HTSIE/ not found"
-          ls formalization/Theorems/ || echo "HTSIE Theorems/ not found"
-          ls formalization/Counterexamples/ || echo "Counterexamples/ not found"
-          ls formalization/Applications/ || echo "Applications/ not found"
+          set -euo pipefail
 
-      - name: Count sorry instances
-        run: |
-          echo "=== Sorry count by directory ==="
-          for dir in formalization/HTSIE formalization/Measures formalization/Theorems formalization/Counterexamples formalization/Applications; do
+          echo "=== HTSIE Formalization Structure Check ==="
+
+          echo "=== Required directories ==="
+
+          if [ -d "formalization" ]; then
+            echo "PASS: formalization/ exists"
+          else
+            echo "::error::Required directory missing: formalization/"
+            exit 1
+          fi
+
+          echo ""
+          echo "=== Research directories ==="
+
+          DIRECTORIES=(
+            "formalization/HTSIE"
+            "formalization/Theorems"
+            "formalization/Counterexamples"
+            "formalization/Applications"
+          )
+
+          WARNINGS=0
+
+          for dir in "${DIRECTORIES[@]}"; do
             if [ -d "$dir" ]; then
-              COUNT=$(grep -rn "^[[:space:]]*sorry" "$dir" --include="*.lean" | wc -l || echo 0)
-              echo "$dir: $COUNT sorry"
+              echo "PASS: $dir exists"
+            else
+              echo "::warning::Directory not found: $dir"
+              WARNINGS=$((WARNINGS + 1))
             fi
           done
 
-      - name: Update FORMALIZATION_STATUS timestamp
+          echo ""
+          echo "=== Structure summary ==="
+          echo "Missing optional directories: $WARNINGS"
+
+          if [ "$WARNINGS" -gt 0 ]; then
+            echo "Structure check completed with warnings."
+          else
+            echo "Structure check completed successfully."
+          fi
+
+      - name: Count sorry instances
+        id: sorry
+        shell: bash
         run: |
-          echo "Last integrity check: $(date -u)" >> formalization/FORMALIZATION_STATUS.md
-          echo "Integrity check completed successfully"
+          set -euo pipefail
+
+          echo "=== Sorry Count by Directory ==="
+
+          DIRECTORIES=(
+            "formalization/HTSIE"
+            "formalization/Measures"
+            "formalization/Theorems"
+            "formalization/Counterexamples"
+            "formalization/Applications"
+          )
+
+          TOTAL=0
+
+          for dir in "${DIRECTORIES[@]}"; do
+
+            if [ -d "$dir" ]; then
+
+              COUNT=$(
+                grep -rEn \
+                  --include="*.lean" \
+                  '(^|[[:space:]])(sorry|admit)([[:space:]]|$)' \
+                  "$dir" | wc -l || true
+              )
+
+              COUNT="${COUNT//[[:space:]]/}"
+
+              echo "$dir: $COUNT possible sorry/admit occurrences"
+
+              TOTAL=$((TOTAL + COUNT))
+
+            else
+
+              echo "INFO: Directory not present: $dir"
+
+            fi
+
+          done
+
+          echo ""
+          echo "=== Sorry audit summary ==="
+          echo "Total possible sorry/admit occurrences: $TOTAL"
+
+          echo "total=$TOTAL" >> "$GITHUB_OUTPUT"
+
+          if [ "$TOTAL" -gt 0 ]; then
+            echo "::warning::Possible incomplete proofs detected."
+          else
+            echo "PASS: No possible sorry/admit occurrences detected."
+          fi
+
+          echo "This is an informational text scan."
+          echo "Formal verification is evaluated separately by Lean CI."
+
+      - name: Generate integrity report
+        if: always()
+        shell: bash
+        env:
+          STRUCTURE_OUTCOME: ${{ steps.structure.outcome }}
+          SORRY_OUTCOME: ${{ steps.sorry.outcome }}
+          SORRY_TOTAL: ${{ steps.sorry.outputs.total }}
+        run: |
+          set -euo pipefail
+
+          REPORT="research_integrity_report.md"
+
+          {
+            echo "# HTSIE Research Integrity Report"
+            echo ""
+            echo "## Execution Information"
+            echo ""
+            echo "- Date (UTC): $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+            echo "- Repository: $GITHUB_REPOSITORY"
+            echo "- Commit: $GITHUB_SHA"
+            echo "- Branch/Ref: $GITHUB_REF"
+            echo "- Run ID: $GITHUB_RUN_ID"
+            echo "- Event: $GITHUB_EVENT_NAME"
+            echo ""
+            echo "## Check Results"
+            echo ""
+            echo "| Check | Result |"
+            echo "|---|---|"
+            echo "| Structure check | $STRUCTURE_OUTCOME |"
+            echo "| Sorry text scan | $SORRY_OUTCOME |"
+            echo "| Possible sorry/admit occurrences | ${SORRY_TOTAL:-Not available} |"
+            echo ""
+            echo "## Lean Source Inventory"
+            echo ""
+
+            if [ -d "formalization" ]; then
+              find formalization -type f -name "*.lean" | sort
+            else
+              echo "Formalization directory unavailable."
+            fi
+
+            echo ""
+            echo "## Evidence Limitations"
+            echo ""
+            echo "- This workflow monitors repository structure and source text."
+            echo "- Missing optional directories are reported as warnings."
+            echo "- Sorry/admit counts are informational and may include comments or miss some syntax."
+            echo "- Lean compilation is performed by the separate HTSIE Lean CI workflow."
+            echo "- A successful integrity check does not establish mathematical or physical validation."
+            echo "- This workflow does not modify or commit repository files."
+
+          } > "$REPORT"
+
+          echo "=== Generated Integrity Report ==="
+          cat "$REPORT"
+
+          {
+            echo "## HTSIE Research Integrity Check"
+            echo ""
+            echo "| Check | Result |"
+            echo "|---|---|"
+            echo "| Structure | $STRUCTURE_OUTCOME |"
+            echo "| Sorry text scan | $SORRY_OUTCOME |"
+            echo "| Possible sorry/admit occurrences | ${SORRY_TOTAL:-N/A} |"
+            echo ""
+            echo "Full report: GitHub Actions artifact."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload integrity report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: research-integrity-${{ github.run_id }}
+          path: research_integrity_report.md
+          retention-days: 30
+          if-no-files-found: warn
