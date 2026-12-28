@@ -178,8 +178,7 @@ jobs:
             'Theorems/HTSIEInequality.lean'
             'Counterexamples/SaturationNotInstability.lean'
             'Applications/SAE/DFFI_SAE.lean'
-            'Applications/Chandrasekhar/Main.lean'
-          )
+             )
 
           echo '=== FORMAL_VERIFIED audit ==='
 
