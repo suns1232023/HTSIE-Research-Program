@@ -7,133 +7,291 @@ on:
     paths:
       - 'formalization/**'
       - '.github/workflows/lean.yml'
+
   pull_request:
     branches:
       - main
     paths:
       - 'formalization/**'
+      - '.github/workflows/lean.yml'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
+
   debug:
-    name: Debug — show actual file structure
+    name: Debug - show actual file structure
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Inspect directories
-        working-directory: formalization
+        shell: bash
         run: |
-          echo "=== Current directory ==="
+          set -euo pipefail
+
+          echo '=== Repository root ==='
           pwd
-          echo "=== Top-level contents ==="
           ls -la
-          echo "=== All .lean files ==="
-          find . -name "*.lean" | sort
-          echo "=== HTSIE directory ==="
+
+          echo '=== formalization directory ==='
+
+          if [ ! -d formalization ]; then
+            echo '::error::formalization directory is missing'
+            exit 1
+          fi
+
+          cd formalization
+
+          echo '=== Current directory ==='
+          pwd
+
+          echo '=== Top-level contents ==='
+          ls -la
+
+          echo '=== All .lean files ==='
+          find . -type f -name '*.lean' | sort
+
+          echo '=== All directories ==='
           find . -type d | sort
+
+          echo '=== Lake configuration ==='
+          ls -l \
+            lean-toolchain \
+            lakefile.toml \
+            lakefile.lean \
+            lake-manifest.json \
+            2>/dev/null || true
+
 
   build:
     name: Lean 4 Build and Audit
     runs-on: ubuntu-latest
+    timeout-minutes: 60
+
     steps:
+
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install elan
+        shell: bash
         run: |
-          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          set -euo pipefail
+
+          curl -fsSL \
+            https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       - name: Read toolchain
         id: tc
-        run: echo "version=$(cat formalization/lean-toolchain)" >> "$GITHUB_OUTPUT"
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -s formalization/lean-toolchain || {
+            echo '::error::Missing or empty formalization/lean-toolchain'
+            exit 1
+          }
+
+          version="$(tr -d '\r\n' < formalization/lean-toolchain)"
+
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Selected toolchain: $version"
 
       - name: Install Lean toolchain
+        shell: bash
+        env:
+          LEAN_TOOLCHAIN: ${{ steps.tc.outputs.version }}
         run: |
-          elan toolchain install "${{ steps.tc.outputs.version }}"
-          elan default "${{ steps.tc.outputs.version }}"
+          set -euo pipefail
+
+          elan toolchain install "$LEAN_TOOLCHAIN"
+          elan default "$LEAN_TOOLCHAIN"
+
+          echo '=== Lean version ==='
+          lean --version
+
+          echo '=== Lake version ==='
+          lake --version
 
       - name: Cache Mathlib
         uses: actions/cache@v4
         with:
           path: |
             formalization/.lake
-            ~/.elan/toolchains
-          key: lean-${{ steps.tc.outputs.version }}-${{ hashFiles('formalization/lakefile.toml') }}
-          restore-keys: lean-${{ steps.tc.outputs.version }}-
+
+          key: lean-${{ runner.os }}-${{ steps.tc.outputs.version }}-${{ hashFiles('formalization/lakefile.toml', 'formalization/lakefile.lean', 'formalization/lake-manifest.json') }}
+
+          restore-keys: |
+            lean-${{ runner.os }}-${{ steps.tc.outputs.version }}-
 
       - name: Fetch Mathlib cache
         working-directory: formalization
-        run: lake exe cache get || true
+        shell: bash
+        run: |
+          if lake exe cache get; then
+            echo 'Mathlib cache retrieved.'
+          else
+            echo '::warning::Mathlib cache unavailable; continuing to full build.'
+          fi
 
       - name: Build
         working-directory: formalization
-        run: lake build
-
-      - name: Sorry audit — FORMAL_VERIFIED files (must be 0)
-        working-directory: formalization
+        shell: bash
         run: |
-          SORRY=0
-          VERIFIED_FILES=(
-            "HTSIE/Foundations/StateSpace.lean"
-            "HTSIE/Foundations/Constraints.lean"
-            "HTSIE/Foundations/AccessibleStates.lean"
-            "HTSIE/Information/DFFI.lean"
-            "HTSIE/Information/SII.lean"
-            "HTSIE/Dimension/EDI.lean"
-            "HTSIE/Inequalities/HTSIEInequality.lean"
-            "HTSIE/SpectralFlow/SpectralDimension.lean"
-            "Theorems/Instability.lean"
-            "Theorems/ConstraintReduction.lean"
-            "Theorems/HTSIEInequality.lean"
-            "Counterexamples/SaturationNotInstability.lean"
-            "Applications/SAE/DFFI_SAE.lean"
-            "Applications/Chandrasekhar/Main.lean"
-          )
-          for f in "${VERIFIED_FILES[@]}"; do
-            if [ -f "$f" ]; then
-              N=$(grep -c "^[[:space:]]*sorry" "$f" || true)
-              echo "$f: $N sorry"
-              SORRY=$((SORRY + N))
-            fi
-          done
-          echo "Total sorry in FORMAL_VERIFIED files: $SORRY"
-          if [ "$SORRY" -gt 0 ]; then
-            echo "FAIL: sorry found in FORMAL_VERIFIED files"
-            exit 1
-          fi
-          echo "PASS: 0 sorry in FORMAL_VERIFIED files"
+          set -euo pipefail
 
-      - name: Sorry audit — FORMAL_OPEN files (informational)
+          echo '=== Starting Lean build ==='
+
+          lake build
+
+          echo '=== Lean build completed ==='
+
+      - name: Sorry audit - FORMAL_VERIFIED files (must be 0)
         working-directory: formalization
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          SORRY=0
+          MISSING=0
+
+          VERIFIED_FILES=(
+            'HTSIE/Foundations/StateSpace.lean'
+            'HTSIE/Foundations/Constraints.lean'
+            'HTSIE/Foundations/AccessibleStates.lean'
+            'HTSIE/Information/DFFI.lean'
+            'HTSIE/Information/SII.lean'
+            'HTSIE/Dimension/EDI.lean'
+            'HTSIE/Inequalities/HTSIEInequality.lean'
+            'HTSIE/SpectralFlow/SpectralDimension.lean'
+            'Theorems/Instability.lean'
+            'Theorems/ConstraintReduction.lean'
+            'Theorems/HTSIEInequality.lean'
+            'Counterexamples/SaturationNotInstability.lean'
+            'Applications/SAE/DFFI_SAE.lean'
+            'Applications/Chandrasekhar/Main.lean'
+          )
+
+          echo '=== FORMAL_VERIFIED audit ==='
+
+          for f in "${VERIFIED_FILES[@]}"; do
+
+            if [ ! -f "$f" ]; then
+              echo "::error::Missing declared FORMAL_VERIFIED file: $f"
+
+              MISSING=$((MISSING + 1))
+              continue
+            fi
+
+            # Conservative text screening only.
+            # This is not a Lean parser or kernel proof audit.
+
+            N=$(grep -Ec \
+              '(^|[[:space:]])(sorry|admit)([[:space:]]|$)' \
+              "$f" || true)
+
+            echo "$f: $N possible sorry/admit occurrences"
+
+            SORRY=$((SORRY + N))
+
+          done
+
+          echo '=== Audit summary ==='
+          echo "Total possible sorry/admit occurrences: $SORRY"
+          echo "Missing FORMAL_VERIFIED files: $MISSING"
+
+          if [ "$SORRY" -gt 0 ] || [ "$MISSING" -gt 0 ]; then
+
+            echo '::error::FORMAL_VERIFIED text/inventory audit failed.'
+            exit 1
+
+          fi
+
+          echo 'PASS: Basic text/inventory audit.'
+          echo 'This is not independent formal proof certification.'
+
+      - name: Sorry audit - FORMAL_OPEN files (informational)
+        working-directory: formalization
+        shell: bash
         run: |
           OPEN_FILES=(
-            "Applications/Chandrasekhar/Polytrope.lean"
-            "Applications/Chandrasekhar/MassLimit.lean"
+            'Applications/Chandrasekhar/Polytrope.lean'
+            'Applications/Chandrasekhar/MassLimit.lean'
           )
+
+          echo '=== FORMAL_OPEN audit ==='
+
           for f in "${OPEN_FILES[@]}"; do
+
             if [ -f "$f" ]; then
-              N=$(grep -c "^[[:space:]]*sorry" "$f" || true)
-              echo "$f: $N sorry [FORMAL_OPEN — expected and documented]"
+
+              N=$(grep -Ec \
+                '(^|[[:space:]])(sorry|admit)([[:space:]]|$)' \
+                "$f" || true)
+
+              echo "$f: $N possible sorry/admit occurrences [FORMAL_OPEN]"
+
+            else
+
+              echo "::warning::FORMAL_OPEN file not found: $f"
+
             fi
+
           done
 
+          echo 'FORMAL_OPEN files are informational.'
+          echo 'No formal verification claim is made for these files.'
+
       - name: Generate status report
+        if: always()
         working-directory: formalization
+        shell: bash
+        env:
+          TOOLCHAIN: ${{ steps.tc.outputs.version }}
         run: |
-          echo "=== HTSIE Formalization Status ===" > status_report.txt
-          echo "Date: $(date -u)" >> status_report.txt
-          echo "Lean: ${{ steps.tc.outputs.version }}" >> status_report.txt
-          echo "" >> status_report.txt
-          echo "Files built:" >> status_report.txt
-          find . -name "*.lean" | sort >> status_report.txt
+          {
+            echo '=== HTSIE Formalization Status ==='
+
+            echo "Date (UTC): $(date -u)"
+            echo "Commit: $GITHUB_SHA"
+            echo "Run: $GITHUB_RUN_ID"
+
+            echo "Lean toolchain: ${TOOLCHAIN:-unavailable}"
+
+            echo "Build status: ${{ job.status }}"
+
+            echo ''
+            echo 'Lean source inventory:'
+
+            find . -type f -name '*.lean' | sort
+
+            echo ''
+            echo '=== Evidence limitations ==='
+
+            echo 'Lean build and text audit do not establish full formal verification.'
+
+            echo 'FORMAL_OPEN files remain outside completed proof claims.'
+
+            echo 'No independent computational or physical validation is claimed.'
+
+          } > status_report.txt
+
           cat status_report.txt
 
       - name: Upload status report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: formalization-status
+          name: formalization-status-${{ github.run_id }}
           path: formalization/status_report.txt
-          if-no-files-found: ignore
+          retention-days: 30
+          if-no-files-found: warn
