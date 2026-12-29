@@ -12569,5 +12569,405 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.15:
+Endpoint-Compatible Flux Regularity Interface
+============================================================
+
+Purpose:
+
+Provide a reusable regularity interface
+for the canonical interior radial flux.
+
+The original flux:
+
+  J(xi) = xi^2 * theta'(xi)
+
+is C1 on [0,r), but discontinuous at r
+under the constant extension.
+
+The auxiliary extension:
+
+  Jhat(xi) = -B(xi)
+
+is globally C1 and agrees with J
+throughout [0,r).
+
+This section packages the established
+results without strengthening their
+mathematical scope.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.15.1:
+Endpoint-Compatible Flux Regularity Predicate
+------------------------------------------------------------
+-/
+
+/--
+  A flux function F admits a global
+  continuously differentiable extension
+  agreeing with F on [0,r).
+
+  The endpoint r itself is not required
+  to satisfy F(r) = Fhat(r).
+
+  [FORMAL_DEF]
+-/
+def LaneEmdenN3FluxC1ExtendableOn
+    (F : ℝ → ℝ)
+    (r : ℝ) : Prop :=
+
+  ∃ Fhat : ℝ → ℝ,
+
+    Differentiable ℝ Fhat
+    ∧
+    Continuous (deriv Fhat)
+    ∧
+    (∀ xi ∈ Set.Ico 0 r,
+      F xi = Fhat xi)
+
+/-!
+------------------------------------------------------------
+Section 15.7.15.2:
+Canonical Flux Satisfies the Predicate
+------------------------------------------------------------
+-/
+
+/--
+  The canonical interior flux admits
+  a global C1 extension.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_C1_extendable :
+
+    LaneEmdenN3FluxC1ExtendableOn
+      (laneEmdenN3Flux
+        laneEmdenN3RealSolution)
+      laneEmdenN3Radius := by
+
+  refine
+    ⟨laneEmdenN3CanonicalFluxExtension,
+      laneEmdenN3CanonicalFluxExtension_differentiable,
+      laneEmdenN3CanonicalFluxExtension_deriv_continuous,
+      ?_⟩
+
+  intro xi hxi
+
+  exact
+    (laneEmdenN3CanonicalFluxExtension_eq_flux_Ico
+      xi hxi.1 hxi.2).symm
+
+/-!
+------------------------------------------------------------
+Section 15.7.15.3:
+General Extension Implies Interior Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  If F agrees with a differentiable
+  extension on [0,r), then F is
+  differentiable at every point
+  strictly inside (0,r).
+
+  The center xi=0 is deliberately
+  excluded from this general theorem,
+  because equality on [0,r) alone
+  does not control F to the left of 0.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem LaneEmdenN3FluxC1ExtendableOn.differentiableAt_interior
+    {F : ℝ → ℝ}
+    {r : ℝ}
+    (hF : LaneEmdenN3FluxC1ExtendableOn F r)
+    {xi : ℝ}
+    (hxi : 0 < xi)
+    (hxir : xi < r) :
+
+    DifferentiableAt ℝ F xi := by
+
+  obtain ⟨Fhat, hdiff, hcont, heq⟩ := hF
+
+  have hlocal :
+      F =ᶠ[nhds xi] Fhat := by
+
+    have hopen :
+        Set.Ioo 0 r ∈ nhds xi :=
+      (isOpen_Ioo.mem_nhds ⟨hxi, hxir⟩)
+
+    filter_upwards [hopen]
+      with y hy
+
+    exact heq y ⟨le_of_lt hy.1, hy.2⟩
+
+  exact
+    (hdiff xi).congr_of_eventuallyEq
+      hlocal.symm
+
+/-!
+------------------------------------------------------------
+Section 15.7.15.4:
+General Extension Implies Interior Derivative Equality
+------------------------------------------------------------
+-/
+
+/--
+  The derivative of F agrees with
+  that of its extension at strictly
+  interior points.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem LaneEmdenN3FluxC1ExtendableOn.deriv_eq_interior
+    {F : ℝ → ℝ}
+    {r : ℝ}
+    (hF : LaneEmdenN3FluxC1ExtendableOn F r)
+    {xi : ℝ}
+    (hxi : 0 < xi)
+    (hxir : xi < r) :
+
+    ∃ Fhat : ℝ → ℝ,
+      Differentiable ℝ Fhat
+      ∧
+      Continuous (deriv Fhat)
+      ∧
+      deriv F xi = deriv Fhat xi := by
+
+  obtain ⟨Fhat, hdiff, hcont, heq⟩ := hF
+
+  refine ⟨Fhat, hdiff, hcont, ?_⟩
+
+  have hlocal :
+      F =ᶠ[nhds xi] Fhat := by
+
+    have hopen :
+        Set.Ioo 0 r ∈ nhds xi :=
+      (isOpen_Ioo.mem_nhds ⟨hxi, hxir⟩)
+
+    filter_upwards [hopen]
+      with y hy
+
+    exact heq y ⟨le_of_lt hy.1, hy.2⟩
+
+  exact
+    Filter.EventuallyEq.deriv_eq hlocal
+
+/-!
+------------------------------------------------------------
+Section 15.7.15.5:
+Canonical Interior Flux Derivative Formula
+------------------------------------------------------------
+-/
+
+/--
+  The canonical flux derivative
+  agrees with the derivative of
+  its auxiliary C1 extension at
+  every strictly positive interior
+  radius.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_deriv_eq_extension_interior
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    deriv
+      (laneEmdenN3Flux
+        laneEmdenN3RealSolution)
+      xi =
+    deriv
+      laneEmdenN3CanonicalFluxExtension xi := by
+
+  rw [
+    laneEmdenN3Canonical_flux_deriv_eq_positive
+      xi hxi hxir,
+    laneEmdenN3CanonicalFluxExtension_deriv
+      xi
+  ]
+
+/-!
+------------------------------------------------------------
+Section 15.7.15.6:
+Canonical Center Derivative Agreement
+------------------------------------------------------------
+-/
+
+/--
+  The canonical flux and its
+  auxiliary extension also have
+  the same derivative at xi=0.
+
+  This is a canonical-specific result
+  using the previously established
+  center derivative theorem.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_deriv_eq_extension_zero :
+
+    deriv
+      (laneEmdenN3Flux
+        laneEmdenN3RealSolution)
+      0 =
+    deriv
+      laneEmdenN3CanonicalFluxExtension
+      0 := by
+
+  rw [
+    laneEmdenN3Canonical_flux_deriv_zero,
+    laneEmdenN3CanonicalFluxExtension_deriv
+      0
+  ]
+
+  simp [laneEmdenN3CanonicalFluxDerivative]
+
+/-!
+------------------------------------------------------------
+Section 15.7.15.7:
+Unified Derivative Agreement
+------------------------------------------------------------
+-/
+
+/--
+  The original canonical flux
+  and its C1 extension have the
+  same ordinary derivative
+  throughout [0,r).
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_deriv_eq_extension_Ico
+    (xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    deriv
+      (laneEmdenN3Flux
+        laneEmdenN3RealSolution)
+      xi =
+    deriv
+      laneEmdenN3CanonicalFluxExtension xi := by
+
+  by_cases hzero : xi = 0
+
+  · subst xi
+
+    exact
+      laneEmdenN3Canonical_flux_deriv_eq_extension_zero
+
+  · have hpos : 0 < xi :=
+      lt_of_le_of_ne hxi (Ne.symm hzero)
+
+    exact
+      laneEmdenN3Canonical_flux_deriv_eq_extension_interior
+        xi hpos hxir
+
+/-!
+------------------------------------------------------------
+Section 15.7.15.8:
+Endpoint-Compatible Regularity Package
+------------------------------------------------------------
+-/
+
+/--
+  The canonical interior flux admits
+  a global C1 extension, and its
+  ordinary derivative agrees with
+  the extension derivative on [0,r).
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_endpoint_compatible_C1 :
+
+    LaneEmdenN3FluxC1ExtendableOn
+      (laneEmdenN3Flux
+        laneEmdenN3RealSolution)
+      laneEmdenN3Radius
+    ∧
+    (∀ xi ∈ Set.Ico 0 laneEmdenN3Radius,
+      deriv
+        (laneEmdenN3Flux
+          laneEmdenN3RealSolution)
+        xi =
+      deriv
+        laneEmdenN3CanonicalFluxExtension
+        xi) := by
+
+  constructor
+
+  · exact
+      laneEmdenN3Canonical_flux_C1_extendable
+
+  · intro xi hxi
+
+    exact
+      laneEmdenN3Canonical_flux_deriv_eq_extension_Ico
+        xi hxi.1 hxi.2
+
+/-!
+============================================================
+Section 15.7.15: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  LaneEmdenN3FluxC1ExtendableOn
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3Canonical_flux_C1_extendable
+
+  LaneEmdenN3FluxC1ExtendableOn.differentiableAt_interior
+
+  LaneEmdenN3FluxC1ExtendableOn.deriv_eq_interior
+
+  laneEmdenN3Canonical_flux_deriv_eq_extension_interior
+
+  laneEmdenN3Canonical_flux_deriv_eq_extension_zero
+
+  laneEmdenN3Canonical_flux_deriv_eq_extension_Ico
+
+  laneEmdenN3Canonical_flux_endpoint_compatible_C1
+
+MATHEMATICAL SCOPE:
+
+  The canonical flux admits a global
+  C1 extension from [0,r).
+
+  The extension agrees with the
+  original flux on [0,r).
+
+  Their ordinary derivatives agree
+  throughout [0,r).
+
+  The original flux remains
+  discontinuous at r.
+
+FORMAL_OPEN:
+
+  Audit the existing
+  LaneEmdenN3FluxC1On predicate.
+
+  Determine whether its endpoint
+  conditions require revision.
+
+  Broader local ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
