@@ -225,4 +225,201 @@ FORMAL_OPEN:
 No sorry or additional axioms.
 -/
 
+/-!
+============================================================
+Section 2: Kernel Bounds and Exact Integral
+============================================================
+
+For xi > 0 and 0 <= s <= xi, the kernel
+
+  K(xi,s) = s * (1 - s/xi)
+
+satisfies:
+
+  0 <= K(xi,s) <= s
+
+Its exact integral is:
+
+  integral_0^xi K(xi,s) ds = xi^2 / 6
+
+These results provide the quantitative
+foundation for later fixed-point estimates.
+-/
+
+/-!
+------------------------------------------------------------
+Section 2.1: Kernel Nonnegativity
+------------------------------------------------------------
+-/
+
+/--
+  The regularized kernel is nonnegative
+  on the integration interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Kernel_nonneg
+    (xi s : ℝ)
+    (hxi : 0 < xi)
+    (hs : 0 ≤ s)
+    (hsxi : s ≤ xi) :
+
+    0 ≤ laneEmdenN3Kernel xi s := by
+
+  unfold laneEmdenN3Kernel
+
+  have hratio :
+      s / xi ≤ 1 := by
+    exact (div_le_one hxi).2 hsxi
+
+  have hfactor :
+      0 ≤ 1 - s / xi := by
+    linarith
+
+  exact mul_nonneg hs hfactor
+
+/-!
+------------------------------------------------------------
+Section 2.2: Kernel Upper Bound
+------------------------------------------------------------
+-/
+
+/--
+  The regularized kernel is bounded
+  above by s.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Kernel_le
+    (xi s : ℝ)
+    (hxi : 0 < xi)
+    (hs : 0 ≤ s)
+    (hsxi : s ≤ xi) :
+
+    laneEmdenN3Kernel xi s ≤ s := by
+
+  unfold laneEmdenN3Kernel
+
+  have hratio :
+      0 ≤ s / xi := by
+    exact div_nonneg hs (le_of_lt hxi)
+
+  have hfactor :
+      1 - s / xi ≤ 1 := by
+    linarith
+
+  exact mul_le_of_le_one_right hs hfactor
+
+/-!
+------------------------------------------------------------
+Section 2.3: Algebraic Kernel Expansion
+------------------------------------------------------------
+-/
+
+/--
+  Expand the regularized kernel:
+
+    s * (1 - s/xi) = s - s^2/xi
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Kernel_expand
+    (xi s : ℝ) :
+
+    laneEmdenN3Kernel xi s =
+      s - s ^ 2 / xi := by
+
+  unfold laneEmdenN3Kernel
+
+  ring
+
+/-!
+------------------------------------------------------------
+Section 2.4: Exact Kernel Integral
+------------------------------------------------------------
+
+For xi > 0:
+
+  integral_0^xi s ds = xi^2/2
+
+  integral_0^xi s^2 ds = xi^3/3
+
+Therefore:
+
+  integral_0^xi K(xi,s) ds
+    = xi^2/2 - xi^2/3
+    = xi^2/6
+-/
+
+/--
+  Exact integral of the regularized kernel.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Kernel_integral
+    (xi : ℝ)
+    (hxi : 0 < xi) :
+
+    (∫ s in (0 : ℝ)..xi,
+      laneEmdenN3Kernel xi s) =
+        xi ^ 2 / 6 := by
+
+  have hxi_ne : xi ≠ 0 := ne_of_gt hxi
+
+  have hfun :
+      (fun s : ℝ => laneEmdenN3Kernel xi s) =
+      (fun s : ℝ => s - s ^ 2 / xi) := by
+    funext s
+    exact laneEmdenN3Kernel_expand xi s
+
+  rw [hfun]
+
+  have hint1 :
+      (∫ s in (0 : ℝ)..xi, s) =
+        xi ^ 2 / 2 := by
+    norm_num
+
+  have hint2 :
+      (∫ s in (0 : ℝ)..xi, s ^ 2) =
+        xi ^ 3 / 3 := by
+    norm_num
+
+  rw [intervalIntegral.integral_sub]
+
+  · rw [intervalIntegral.integral_div_const]
+    rw [hint1, hint2]
+
+    field_simp
+    ring
+
+  · exact
+      (continuous_id.intervalIntegrable 0 xi)
+
+  · exact
+      (continuous_id.pow 2).intervalIntegrable 0 xi
+
+/-!
+============================================================
+Section 2: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3Kernel_nonneg
+  laneEmdenN3Kernel_le
+  laneEmdenN3Kernel_expand
+  laneEmdenN3Kernel_integral
+
+FORMAL_OPEN:
+
+  Operator integral bounds
+  Operator self-mapping property
+  Lipschitz estimate
+  Contraction mapping
+  Local fixed-point existence
+  Local Lane-Emden solution existence
+
+No sorry or additional axioms are introduced.
+-/
+
 end Chandrasekhar.LaneEmdenExistence
