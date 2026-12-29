@@ -234,8 +234,6 @@ of an n=3 Lane-Emden solution.
 No sorry or additional axioms are introduced.
 -/
 
-end Chandrasekhar.LaneEmdenODE
-
 /-!
 ============================================================
 Section 6: Interval-Based Lane-Emden Solution
@@ -470,3 +468,223 @@ statements does not prove existence.
 
 No sorry or additional axioms are introduced.
 -/
+
+/-!
+============================================================
+Section 7: Integral Formulation
+============================================================
+
+For n = 3, the Lane-Emden equation can formally
+be written in flux form:
+
+  (xi^2 * theta'(xi))' = -xi^2 * theta(xi)^3
+
+Under suitable regularity and central-limit
+conditions, integration gives:
+
+  xi^2 * theta'(xi)
+    = - integral_0^xi s^2 * theta(s)^3 ds
+
+This section introduces the integral formulation.
+
+It does not yet prove equivalence with the ODE
+or establish existence of a solution.
+-/
+
+/--
+  Integrand appearing in the n=3
+  Lane-Emden flux integral.
+
+  f(s) = s^2 * theta(s)^3
+
+  [FORMAL_DEF]
+-/
+def laneEmdenN3Integrand
+    (theta : ℝ → ℝ)
+    (s : ℝ) : ℝ :=
+  s ^ 2 * (theta s) ^ 3
+
+/--
+  Integral of the n=3 Lane-Emden source term.
+
+  F(xi) = integral from 0 to xi of
+          s^2 * theta(s)^3 ds
+
+  [FORMAL_DEF]
+-/
+noncomputable def laneEmdenN3FluxIntegral
+    (theta : ℝ → ℝ)
+    (xi : ℝ) : ℝ :=
+  ∫ s in (0 : ℝ)..xi,
+    laneEmdenN3Integrand theta s
+
+/--
+  Integral form of the n=3 Lane-Emden equation
+  on the interval (0,r).
+
+  xi^2 * theta'(xi) = -F(xi)
+
+  [FORMAL_DEF]
+
+  This predicate alone does not assert
+  the central boundary conditions.
+-/
+def LaneEmdenN3IntegralEquationOn
+    (theta : ℝ → ℝ)
+    (r : ℝ) : Prop :=
+  0 < r ∧
+  ∀ xi : ℝ,
+    0 < xi →
+    xi < r →
+    xi ^ 2 * deriv theta xi =
+      -laneEmdenN3FluxIntegral theta xi
+
+/-!
+------------------------------------------------------------
+Section 7.1: Elementary Integral Properties
+------------------------------------------------------------
+-/
+
+/--
+  The Lane-Emden integrand vanishes at zero.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Integrand_zero
+    (theta : ℝ → ℝ) :
+    laneEmdenN3Integrand theta 0 = 0 := by
+  simp [laneEmdenN3Integrand]
+
+/--
+  The integral over the zero-length interval
+  is zero.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3FluxIntegral_zero
+    (theta : ℝ → ℝ) :
+    laneEmdenN3FluxIntegral theta 0 = 0 := by
+  simp [laneEmdenN3FluxIntegral]
+
+/-!
+------------------------------------------------------------
+Section 7.2: Extracting the Integral Equation
+------------------------------------------------------------
+-/
+
+/--
+  Extract the integral identity from an
+  assumed interval integral-equation solution.
+
+  [FORMAL_PENDING_CI]
+
+  This is an interface theorem, not an
+  ODE-to-integral conversion theorem.
+-/
+theorem integral_solution_flux_identity
+    (theta : ℝ → ℝ)
+    (r xi : ℝ)
+    (h : LaneEmdenN3IntegralEquationOn theta r)
+    (hxi : 0 < xi)
+    (hxir : xi < r) :
+    xi ^ 2 * deriv theta xi =
+      -laneEmdenN3FluxIntegral theta xi := by
+  exact h.2 xi hxi hxir
+
+/-!
+------------------------------------------------------------
+Section 7.3: Integral Formulation with Boundary Conditions
+------------------------------------------------------------
+-/
+
+/--
+  Integral-equation formulation together with
+  the central Lane-Emden boundary conditions.
+
+  [FORMAL_DEF]
+-/
+def IsLaneEmdenN3IntegralSolutionOn
+    (theta : ℝ → ℝ)
+    (r : ℝ) : Prop :=
+  LaneEmdenBC theta ∧
+  LaneEmdenN3IntegralEquationOn theta r
+
+/--
+  Extract the central boundary conditions
+  from an assumed integral solution.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem integral_solution_boundary_conditions
+    (theta : ℝ → ℝ)
+    (r : ℝ)
+    (h : IsLaneEmdenN3IntegralSolutionOn theta r) :
+    LaneEmdenBC theta := by
+  exact h.1
+
+/--
+  Extract the integral equation from an
+  assumed integral solution.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem integral_solution_equation
+    (theta : ℝ → ℝ)
+    (r : ℝ)
+    (h : IsLaneEmdenN3IntegralSolutionOn theta r) :
+    LaneEmdenN3IntegralEquationOn theta r := by
+  exact h.2
+
+/-!
+------------------------------------------------------------
+Section 7.4: Existence Goal
+------------------------------------------------------------
+-/
+
+/--
+  Existence goal for an integral-form
+  n=3 Lane-Emden solution.
+
+  [FORMAL_OPEN]
+
+  Defining this proposition does not
+  establish that it is true.
+-/
+def LaneEmdenN3IntegralExistenceGoal : Prop :=
+  ∃ (r : ℝ) (theta : ℝ → ℝ),
+    IsLaneEmdenN3IntegralSolutionOn theta r
+
+/-!
+============================================================
+Section 7: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  laneEmdenN3Integrand
+  laneEmdenN3FluxIntegral
+  LaneEmdenN3IntegralEquationOn
+  IsLaneEmdenN3IntegralSolutionOn
+  LaneEmdenN3IntegralExistenceGoal
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3Integrand_zero
+  laneEmdenN3FluxIntegral_zero
+  integral_solution_flux_identity
+  integral_solution_boundary_conditions
+  integral_solution_equation
+
+FORMAL_OPEN:
+
+  ODE-to-integral implication
+  Integral-to-ODE implication
+  Local existence of an integral solution
+  Regularity at xi = 0
+  Existence of the first positive zero
+
+No sorry or additional axioms are introduced.
+-/
+
+end Chandrasekhar.LaneEmdenODE
+
