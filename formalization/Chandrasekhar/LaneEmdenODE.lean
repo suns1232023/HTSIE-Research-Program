@@ -235,3 +235,238 @@ No sorry or additional axioms are introduced.
 -/
 
 end Chandrasekhar.LaneEmdenODE
+
+/-!
+============================================================
+Section 6: Interval-Based Lane-Emden Solution
+============================================================
+
+The physical n=3 Lane-Emden profile is studied
+on a positive radial interval.
+
+Instead of requiring the differential equation
+to hold for every positive real number, we define
+a solution on:
+
+  0 < xi < r
+
+with r > 0.
+
+The central boundary conditions remain:
+
+  theta(0) = 1
+  theta'(0) = 0
+
+This definition does not establish existence.
+-/
+
+/--
+  An n=3 Lane-Emden solution on the interval
+  (0,r), with central boundary conditions.
+
+  [FORMAL_DEF]
+-/
+def IsLaneEmdenSolutionOn
+    (theta : ℝ → ℝ)
+    (r : ℝ) : Prop :=
+
+  0 < r ∧
+
+  LaneEmdenBC theta ∧
+
+  ∀ xi : ℝ,
+    0 < xi →
+    xi < r →
+    LaneEmdenN3Equation theta xi
+
+/-!
+------------------------------------------------------------
+Section 6.1: Global-to-Interval Restriction
+------------------------------------------------------------
+-/
+
+/--
+  Every global n=3 Lane-Emden solution
+  restricts to an interval (0,r), for r > 0.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem global_solution_restricts_to_interval
+    (theta : ℝ → ℝ)
+    (r : ℝ)
+    (h : IsLaneEmdenSolution 3 theta)
+    (hr : 0 < r) :
+
+    IsLaneEmdenSolutionOn theta r := by
+
+  refine ⟨hr, h.1, ?_⟩
+
+  intro xi hxi hxir
+
+  exact h.2 xi hxi
+
+/-!
+------------------------------------------------------------
+Section 6.2: Boundary Conditions
+------------------------------------------------------------
+-/
+
+/--
+  An interval solution satisfies the
+  central boundary conditions.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem interval_solution_boundary_conditions
+    (theta : ℝ → ℝ)
+    (r : ℝ)
+    (h : IsLaneEmdenSolutionOn theta r) :
+
+    LaneEmdenBC theta := by
+
+  exact h.2.1
+
+/--
+  An interval solution has theta(0) = 1.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem interval_solution_central_value
+    (theta : ℝ → ℝ)
+    (r : ℝ)
+    (h : IsLaneEmdenSolutionOn theta r) :
+
+    theta 0 = 1 := by
+
+  exact h.2.1.1
+
+/--
+  An interval solution has theta'(0) = 0.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem interval_solution_central_derivative
+    (theta : ℝ → ℝ)
+    (r : ℝ)
+    (h : IsLaneEmdenSolutionOn theta r) :
+
+    deriv theta 0 = 0 := by
+
+  exact h.2.1.2
+
+/-!
+------------------------------------------------------------
+Section 6.3: Equation Inside the Interval
+------------------------------------------------------------
+-/
+
+/--
+  An interval solution satisfies the n=3
+  Lane-Emden equation at every xi in (0,r).
+
+  [FORMAL_PENDING_CI]
+-/
+theorem interval_solution_equation
+    (theta : ℝ → ℝ)
+    (r xi : ℝ)
+    (h : IsLaneEmdenSolutionOn theta r)
+    (hxi : 0 < xi)
+    (hxir : xi < r) :
+
+    LaneEmdenN3Equation theta xi := by
+
+  exact h.2.2 xi hxi hxir
+
+/-!
+------------------------------------------------------------
+Section 6.4: Local Existence Goal Equivalence
+------------------------------------------------------------
+
+The previously defined local existence goal is:
+
+  LaneEmdenN3LocalExistenceGoal
+
+The new interval formulation is:
+
+  exists r theta,
+    IsLaneEmdenSolutionOn theta r
+
+These propositions are equivalent by definition.
+
+This equivalence does not prove either
+existence proposition.
+-/
+
+/--
+  Equivalence between the original local
+  existence goal and the interval-based
+  existence formulation.
+
+  [FORMAL_PENDING_CI]
+
+  This is a logical equivalence, not
+  an existence theorem.
+-/
+theorem local_existence_goal_iff_interval_solution :
+
+    LaneEmdenN3LocalExistenceGoal ↔
+
+    ∃ (r : ℝ) (theta : ℝ → ℝ),
+      IsLaneEmdenSolutionOn theta r := by
+
+  constructor
+
+  · intro h
+
+    rcases h with
+      ⟨r, theta, hr, hbc, heq⟩
+
+    exact
+      ⟨r, theta, hr, hbc, heq⟩
+
+  · intro h
+
+    rcases h with
+      ⟨r, theta, hr, hbc, heq⟩
+
+    exact
+      ⟨r, theta, hr, hbc, heq⟩
+
+/-!
+============================================================
+Section 6: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  IsLaneEmdenSolutionOn
+
+FORMAL_PENDING_CI:
+
+  global_solution_restricts_to_interval
+
+  interval_solution_boundary_conditions
+
+  interval_solution_central_value
+
+  interval_solution_central_derivative
+
+  interval_solution_equation
+
+  local_existence_goal_iff_interval_solution
+
+FORMAL_OPEN:
+
+  Existence of an interval solution
+  Regularity at xi = 0
+  Extension toward the first positive zero
+  Existence of the first positive zero
+  Uniqueness of the physical n=3 solution
+
+Important:
+
+The logical equivalence of two existence
+statements does not prove existence.
+
+No sorry or additional axioms are introduced.
+-/
