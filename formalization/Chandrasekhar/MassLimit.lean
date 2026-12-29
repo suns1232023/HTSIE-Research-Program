@@ -198,6 +198,42 @@ theorem n3_length_scale_identity
     (le_of_lt hden)]
 
   rw [hrho_pow]
+
+  /-!
+============================================================
+Section 1B: Composition Scaling Exponents
+============================================================
+
+For positive x:
+
+  (x^(-4/3))^(3/2) = x^(-2)
+
+This is the exponent identity required
+for the mu_e^(-2) composition scaling.
+
+The lemma does not by itself establish
+the complete Chandrasekhar mass scaling.
+-/
+
+/--
+  Algebraic exponent identity for composition scaling.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem mu_e_scaling_exponent
+    (x : ℝ)
+    (hx : 0 < x) :
+
+    (x ^ (-(4 / 3 : ℝ))) ^
+      (3 / 2 : ℝ) =
+
+    x ^ (-(2 : ℝ)) := by
+
+  rw [Real.rpow_mul (le_of_lt hx)]
+
+  congr 1
+
+  norm_num
   
   /-!
   ============================================================
