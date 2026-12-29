@@ -11250,5 +11250,274 @@ FORMAL_OPEN:
 No sorry or additional axioms.
 -/
 
+/-!
+============================================================
+Section 15.7.11:
+Right-Endpoint Flux Obstruction
+============================================================
+
+Purpose:
+
+Analyze the canonical radial flux
+to the right of the verified interval.
+
+Previously established:
+
+  lim_{xi -> r-} J(xi) = -B(r)
+
+The canonical real-valued solution
+is extended constantly for xi >= r.
+
+We prove:
+
+1. The flux vanishes for xi > r.
+2. Its right limit at r equals zero.
+3. The left and right candidate limits
+   differ whenever B(r) is nonzero.
+
+The strict positivity of B(r) remains
+a separate proof obligation.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.11.1:
+Flux Vanishes to the Right
+------------------------------------------------------------
+-/
+
+/--
+  The canonical radial flux vanishes
+  strictly to the right of the
+  verified radial interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_right_zero
+    (xi : ℝ)
+    (hxi : laneEmdenN3Radius < xi) :
+
+    laneEmdenN3Flux
+      laneEmdenN3RealSolution xi = 0 := by
+
+  unfold laneEmdenN3Flux
+
+  rw [
+    laneEmdenN3RealSolution_deriv_right
+      xi hxi
+  ]
+
+  ring
+
+/-!
+------------------------------------------------------------
+Section 15.7.11.2:
+Eventual Flux Equality on the Right
+------------------------------------------------------------
+-/
+
+/--
+  The canonical flux is eventually
+  equal to zero when approaching
+  the right endpoint from above.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_eventually_zero_right :
+
+    (laneEmdenN3Flux
+      laneEmdenN3RealSolution)
+      =ᶠ[
+        nhdsWithin laneEmdenN3Radius
+          (Set.Ioi laneEmdenN3Radius)
+      ]
+      (fun _ : ℝ => (0 : ℝ)) := by
+
+  filter_upwards [self_mem_nhdsWithin]
+    with xi hxi
+
+  exact
+    laneEmdenN3Canonical_flux_right_zero
+      xi hxi
+
+/-!
+------------------------------------------------------------
+Section 15.7.11.3:
+Right Limit of the Canonical Flux
+------------------------------------------------------------
+-/
+
+/--
+  The canonical radial flux tends
+  to zero when approaching the
+  right endpoint from above.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_tendsto_right :
+
+    Filter.Tendsto
+      (laneEmdenN3Flux
+        laneEmdenN3RealSolution)
+      (nhdsWithin laneEmdenN3Radius
+        (Set.Ioi laneEmdenN3Radius))
+      (nhds 0) := by
+
+  exact
+    tendsto_congr'
+      laneEmdenN3Canonical_flux_eventually_zero_right
+      tendsto_const_nhds
+
+/-!
+------------------------------------------------------------
+Section 15.7.11.4:
+Endpoint Flux Integral Nonzero Condition
+------------------------------------------------------------
+-/
+
+/--
+  If B(r) is nonzero, then the
+  left-limit value of the flux
+  is different from zero.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_left_limit_ne_zero
+    (hB :
+      laneEmdenN3IntegralB
+        laneEmdenN3RealSolution
+        laneEmdenN3Radius ≠ 0) :
+
+    -laneEmdenN3IntegralB
+      laneEmdenN3RealSolution
+      laneEmdenN3Radius ≠ 0 := by
+
+  exact neg_ne_zero.mpr hB
+
+/-!
+------------------------------------------------------------
+Section 15.7.11.5:
+Distinct Endpoint Limit Values
+------------------------------------------------------------
+-/
+
+/--
+  Under the nonzero B(r) condition,
+  the values identified by the
+  left and right flux limits differ.
+
+  This theorem compares the values;
+  the actual one-sided limit theorems
+  were established separately.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_endpoint_limits_distinct
+    (hB :
+      laneEmdenN3IntegralB
+        laneEmdenN3RealSolution
+        laneEmdenN3Radius ≠ 0) :
+
+    -laneEmdenN3IntegralB
+      laneEmdenN3RealSolution
+      laneEmdenN3Radius ≠ (0 : ℝ) := by
+
+  exact
+    laneEmdenN3Canonical_flux_left_limit_ne_zero
+      hB
+
+/-!
+------------------------------------------------------------
+Section 15.7.11.6:
+Positive B Implies Distinct Limit Values
+------------------------------------------------------------
+-/
+
+/--
+  Strict positivity of B(r) is
+  sufficient to establish that
+  the two endpoint limit values
+  are different.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_endpoint_limits_distinct_of_pos
+    (hB :
+      0 <
+        laneEmdenN3IntegralB
+          laneEmdenN3RealSolution
+          laneEmdenN3Radius) :
+
+    -laneEmdenN3IntegralB
+      laneEmdenN3RealSolution
+      laneEmdenN3Radius ≠ (0 : ℝ) := by
+
+  apply
+    laneEmdenN3Canonical_flux_endpoint_limits_distinct
+
+  exact ne_of_gt hB
+
+/-!
+------------------------------------------------------------
+Section 15.7.11.7:
+Endpoint Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3Canonical_flux_tendsto_left
+
+#check laneEmdenN3Canonical_flux_tendsto_right
+
+#check laneEmdenN3Canonical_flux_endpoint_limits_distinct
+
+#check laneEmdenN3Canonical_flux_endpoint_limits_distinct_of_pos
+
+/-!
+============================================================
+Section 15.7.11: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3Canonical_flux_right_zero
+
+  laneEmdenN3Canonical_flux_eventually_zero_right
+
+  laneEmdenN3Canonical_flux_tendsto_right
+
+  laneEmdenN3Canonical_flux_left_limit_ne_zero
+
+  laneEmdenN3Canonical_flux_endpoint_limits_distinct
+
+  laneEmdenN3Canonical_flux_endpoint_limits_distinct_of_pos
+
+ESTABLISHED MATHEMATICAL SCOPE:
+
+  The right-sided flux limit is zero.
+
+  The left-sided flux limit is -B(r).
+
+  These limit values differ if B(r) != 0.
+
+FORMAL_OPEN:
+
+  Prove strict positivity of B(r).
+
+  Establish the resulting endpoint
+  discontinuity theorem.
+
+  Determine an appropriate smooth
+  continuation or one-sided formulation.
+
+  Broader local ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
