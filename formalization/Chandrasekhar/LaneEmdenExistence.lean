@@ -9712,5 +9712,292 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.6:
+Canonical Flux at the Singular Center
+============================================================
+
+Purpose:
+
+Analyze the radial flux
+
+  J(xi) = xi^2 * theta'(xi)
+
+at the singular center xi = 0.
+
+Previously established:
+
+1. J(xi) = 0 for xi < 0.
+2. J(0) = 0.
+3. J(xi) = -B(xi) for 0 < xi < r.
+4. B is differentiable at zero.
+5. B'(0) = 0.
+
+The final center derivative theorem will
+use the local equality of J with a
+piecewise differentiable function.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.6.1:
+Flux Vanishes on the Left
+------------------------------------------------------------
+-/
+
+/--
+  The canonical radial flux vanishes
+  strictly to the left of the center.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_left_zero
+    (xi : ℝ)
+    (hxi : xi < 0) :
+
+    laneEmdenN3Flux
+      laneEmdenN3RealSolution xi = 0 := by
+
+  unfold laneEmdenN3Flux
+
+  rw [
+    laneEmdenN3RealSolution_deriv_left
+      xi hxi
+  ]
+
+  ring
+
+/-!
+------------------------------------------------------------
+Section 15.7.6.2:
+Derivative of B at the Center
+------------------------------------------------------------
+-/
+
+/--
+  The auxiliary integral B has
+  derivative zero at the center.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_B_hasDerivAt_zero :
+
+    HasDerivAt
+      (laneEmdenN3IntegralB
+        laneEmdenN3RealSolution)
+      0
+      0 := by
+
+  have h :=
+    laneEmdenN3IntegralB_hasDerivAt_of_continuous
+      laneEmdenN3RealSolution
+      laneEmdenN3RealSolution_continuous
+      0
+
+  simpa using h
+
+/-!
+------------------------------------------------------------
+Section 15.7.6.3:
+Derivative of Negative B at the Center
+------------------------------------------------------------
+-/
+
+/--
+  The negative auxiliary integral
+  also has derivative zero at the center.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_negB_hasDerivAt_zero :
+
+    HasDerivAt
+      (fun xi : ℝ =>
+        -laneEmdenN3IntegralB
+          laneEmdenN3RealSolution xi)
+      0
+      0 := by
+
+  simpa using
+    laneEmdenN3Canonical_B_hasDerivAt_zero.neg
+
+/-!
+------------------------------------------------------------
+Section 15.7.6.4:
+Piecewise Flux Representation
+------------------------------------------------------------
+-/
+
+/--
+  Define the piecewise function
+  matching the canonical flux near
+  the singular center.
+
+  On xi <= 0, it is zero.
+
+  On xi > 0, it is -B(xi).
+
+  [FORMAL_DEF]
+-/
+noncomputable def laneEmdenN3CanonicalFluxNearZero
+    (xi : ℝ) : ℝ :=
+
+  if xi ≤ 0 then
+    0
+  else
+    -laneEmdenN3IntegralB
+      laneEmdenN3RealSolution xi
+
+/-!
+------------------------------------------------------------
+Section 15.7.6.5:
+Piecewise Flux Agreement
+------------------------------------------------------------
+-/
+
+/--
+  The canonical radial flux agrees
+  with the piecewise representation
+  throughout the half-open interval
+  extending from negative radii to r.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_eq_piecewise
+    (xi : ℝ)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    laneEmdenN3Flux
+      laneEmdenN3RealSolution xi =
+        laneEmdenN3CanonicalFluxNearZero xi := by
+
+  by_cases hxi : xi ≤ 0
+
+  · by_cases hzero : xi = 0
+
+    · subst xi
+
+      simp [
+        laneEmdenN3CanonicalFluxNearZero,
+        laneEmdenN3Flux_zero
+      ]
+
+    · have hneg : xi < 0 :=
+        lt_of_le_of_ne hxi hzero
+
+      rw [
+        laneEmdenN3Canonical_flux_left_zero
+          xi hneg
+      ]
+
+      simp [
+        laneEmdenN3CanonicalFluxNearZero,
+        hxi
+      ]
+
+  · have hpos : 0 < xi :=
+      lt_of_not_ge hxi
+
+    rw [
+      laneEmdenN3Canonical_flux_eq_neg_B_positive
+        xi hpos hxir
+    ]
+
+    simp [
+      laneEmdenN3CanonicalFluxNearZero,
+      not_le.mpr hpos
+    ]
+
+/-!
+------------------------------------------------------------
+Section 15.7.6.6:
+Center Derivative under Explicit Regularity
+------------------------------------------------------------
+-/
+
+/--
+  If the first derivative of the
+  canonical solution is differentiable
+  at the center, then its radial flux
+  has derivative zero there.
+
+  This is a sufficient condition,
+  not yet an unconditional result.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_hasDerivAt_zero_of_reg
+    (hreg :
+      DifferentiableAt ℝ
+        (deriv laneEmdenN3RealSolution)
+        0) :
+
+    HasDerivAt
+      (laneEmdenN3Flux
+        laneEmdenN3RealSolution)
+      0
+      0 := by
+
+  have hpow :
+      HasDerivAt
+        (fun xi : ℝ => xi ^ 2)
+        0
+        0 := by
+
+    convert (hasDerivAt_id (0 : ℝ)).pow 2
+      using 1 <;> norm_num
+
+  have hderiv :=
+    hreg.hasDerivAt
+
+  have hmul :=
+    hpow.mul hderiv
+
+  simpa [laneEmdenN3Flux] using hmul
+
+/-!
+============================================================
+Section 15.7.6: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  laneEmdenN3CanonicalFluxNearZero
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3Canonical_flux_left_zero
+
+  laneEmdenN3Canonical_B_hasDerivAt_zero
+
+  laneEmdenN3Canonical_negB_hasDerivAt_zero
+
+  laneEmdenN3Canonical_flux_eq_piecewise
+
+  laneEmdenN3Canonical_flux_hasDerivAt_zero_of_reg
+
+FORMAL_OPEN:
+
+  Prove the center flux derivative
+  without assuming differentiability
+  of theta' at zero.
+
+  Prove flux C1 regularity on
+  the relevant radial interval.
+
+  Resolve right-endpoint regularity.
+
+  Broader local ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
