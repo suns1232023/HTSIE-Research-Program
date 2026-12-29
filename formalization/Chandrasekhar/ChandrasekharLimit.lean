@@ -1,252 +1,555 @@
 /-
   Chandrasekhar/ChandrasekharLimit.lean
-  ======================================
-  Main theorem: The Chandrasekhar Mass Limit.
+  ====================================
 
-  This file assembles the physical and mathematical layers into
-  the main result: the existence of a maximum mass for idealized
-  relativistically degenerate white dwarfs.
+  Final Assembly Layer:
+  Chandrasekhar Mass Formula and Conditional Results
 
-  Dependency chain:
-    Physical assumptions (Physics.lean)
-        ↓
-    Ultra-relativistic EOS: P = K·ρ^(4/3)
-        ↓
-    n=3 polytrope identification
-        ↓
-    Lane-Emden structure (Math.lean)
-        ↓
-    Mass independent of central density
-        ↓
-    Chandrasekhar mass limit
+  Purpose:
+
+  This module assembles the formalized components of
+  the idealized n=3 Chandrasekhar polytropic model.
+
+  Dependencies:
+
+    Applications.Chandrasekhar.Basic
+      Physical parameters and EOS coefficient
+
+    Applications.Chandrasekhar.EquationOfState
+      Polytropic EOS and n=3 algebraic identity
+
+    Chandrasekhar.Math
+      Lane-Emden definitions and mass expressions
+
+    Chandrasekhar.MassLimit
+      Conditional mass equivalence and
+      central-density independence
 
   Evidence classification:
-    [FORMAL_DEF]      — Definition formalized
-    [FORMAL_VERIFIED] — Proved with no sorry
-    [FORMAL_OPEN]     — sorry present (with explanation)
-    [PHYSICAL_OPEN]   — Physical interpretation not formalized
+
+    [FORMAL_DEF]
+      Mathematical definitions and propositions.
+
+    [FORMAL_PENDING_CI]
+      Completed proof scripts awaiting compilation.
+
+    [FORMAL_OPEN]
+      Mathematical statements not yet proved.
+
+    [PHYSICAL_OPEN]
+      Physical derivations not yet formalized.
+
+  Important:
+
+  This file establishes conditional positivity
+  and conditional central-density independence.
+
+  It does not establish an unconditional maximum
+  mass theorem for all physical white dwarfs.
+
+  No sorry or additional axioms are introduced.
 -/
 
-import Mathlib.Analysis.Calculus.Deriv.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic.Positivity
-import Applications.Chandrasekhar.Physics
-import Applications.Chandrasekhar.Math
+import Chandrasekhar.MassLimit
+import Applications.Chandrasekhar.EquationOfState
+import Mathlib.Tactic
 
 open Real
 
 /-!
-## Section 1: The Chandrasekhar Model
+============================================================
+Section 1: Chandrasekhar Model
+============================================================
 
-The idealized Chandrasekhar model consists of:
-  1. A cold (T=0), non-rotating white dwarf
-  2. Supported by relativistically degenerate electron pressure
-  3. In hydrostatic equilibrium
-  4. With composition parameter μ_e (mean molecular weight per electron)
+The model contains:
+
+  1. Positive physical parameters
+  2. A proposed n=3 Lane-Emden solution
+  3. A stellar surface
+  4. A positive Lane-Emden mass coefficient
+
+The mathematical properties are explicit fields.
+
+Constructing this structure is not the same as
+proving that a physical model satisfying all
+these properties exists.
 -/
 
 /--
-  The Chandrasekhar white-dwarf model:
-  a collection of physical parameters and structural assumptions.
+  Idealized Chandrasekhar model.
 
   [FORMAL_DEF]
 -/
 structure ChandrasekharModel where
-  /-- Physical parameters (G, ħ, c, m_e, m_H, μ_e) -/
+
+  /-- Positive physical parameters. -/
   params : ChandrasekharParams
-  /-- The Lane-Emden solution for n=3 -/
+
+  /-- Dimensionless stellar profile. -/
   theta : ℝ → ℝ
-  /-- The stellar surface radius (first zero of θ) -/
+
+  /-- First positive zero of theta. -/
   xi1 : ℝ
-  /-- θ satisfies the n=3 Lane-Emden equation -/
-  theta_solution : IsLaneEmdenSolution 3 theta
-  /-- ξ₁ is the stellar surface -/
-  xi1_surface : StellarSurface theta xi1
-  /-- The Lane-Emden constant is positive -/
-  laneEmden_const_pos : laneEmdenConstant_n3 theta xi1 > 0
+
+  /-- n=3 Lane-Emden solution assumption. -/
+  theta_solution :
+    IsLaneEmdenSolution 3 theta
+
+  /-- Stellar surface assumption. -/
+  xi1_surface :
+    StellarSurface theta xi1
+
+  /-- Positive dimensionless mass coefficient. -/
+  laneEmden_const_pos :
+    0 < laneEmdenConstant_n3 theta xi1
 
 /-!
-## Section 2: The Polytropic Index n=3
+============================================================
+Section 2: Polytropic Index
+============================================================
 
-The key mathematical step: the ultra-relativistic EOS corresponds
-to a polytrope with n=3.
+For the ultra-relativistic EOS:
+
+  P = K * rho^(4/3)
+
+the corresponding polytropic index is n=3.
+
+This section uses the previously formalized
+algebraic identity.
 -/
 
 /--
-  The ultra-relativistic EOS P = K·ρ^(4/3) corresponds to n=3.
+  The n=3 polytropic exponent is 4/3.
 
-  Proof: 1 + 1/n = 4/3 ⟺ 1/n = 1/3 ⟺ n = 3.
-
-  [FORMAL_VERIFIED]
+  [FORMAL_PENDING_CI]
 -/
-theorem ultraRelativistic_polytrope_index :
-    (1 : ℝ) + 1 / 3 = 4 / 3 := by norm_num
+theorem chandrasekhar_n3_eos_exponent :
+    (1 : ℝ) + 1 / 3 = 4 / 3 := by
+  norm_num
 
 /--
-  For n=3, the exponent 1 - 1/n = 2/3.
-  This appears in the mass formula.
-  [FORMAL_VERIFIED]
--/
-theorem n3_exponent : (1 : ℝ) - 1 / 3 = 2 / 3 := by norm_num
+  The net central-density exponent vanishes
+  for n=3.
 
-/--
-  For n=3, the mass formula exponent on ρ_c is 1 - 1/n = 2/3.
-  But the full mass formula has ρ_c · α^3 where α ∝ ρ_c^(-1/3),
-  so the net exponent on ρ_c is 1 - 3·(1/3) = 0.
-  [FORMAL_VERIFIED]
+  [FORMAL_PENDING_CI]
 -/
-theorem n3_mass_exponent_on_rho_c :
-    (1 : ℝ) - 3 * (1 / 3) = 0 := by norm_num
+theorem chandrasekhar_n3_density_exponent :
+    ((3 : ℝ) - 3) / (2 * 3) = 0 := by
+  norm_num
 
 /-!
-## Section 3: The Main Theorem
+============================================================
+Section 3: Chandrasekhar Mass Positivity
+============================================================
 
-The Chandrasekhar mass limit: for the idealized n=3 polytrope,
-the total stellar mass is independent of the central density
-and equals a fixed value determined by fundamental constants.
+The mass expression is:
+
+  M = 4*pi*(K/(pi*G))^(3/2)*omega_3
+
+where:
+
+  K = eosCoefficient(params)
+
+  omega_3 =
+    laneEmdenConstant_n3 theta xi1
+
+The positivity theorem follows from:
+
+  G > 0
+  K > 0
+  omega_3 > 0
+
+These are encoded assumptions or previously
+established conditional results.
 -/
 
 /--
-  MAIN THEOREM: The Chandrasekhar Mass Limit.
+  The mass expression is positive for a
+  supplied ChandrasekharModel.
 
-  For the idealized relativistically degenerate white-dwarf model,
-  there exists a unique mass scale M_Ch such that:
-  (1) M_Ch is determined by fundamental constants (G, ħ, c, μ_e, m_H)
-  (2) M_Ch is independent of the central density ρ_c
-  (3) M_Ch > 0
+  [FORMAL_PENDING_CI]
 
-  This is the Chandrasekhar mass limit.
-
-  [FORMAL_VERIFIED] for (1) and (3).
-  [FORMAL_OPEN] for the full derivation from EOS to M_Ch.
+  This theorem proves positivity only.
+  It does not prove a maximum-mass bound.
 -/
-theorem chandrasekhar_mass_limit (model : ChandrasekharModel) :
-    -- The Chandrasekhar mass exists and is positive
-    chandrasekharMass model.params model.xi1 model.theta > 0 := by
-  exact chandrasekharMass_pos model.params model.xi1 model.theta
-    model.xi1_surface.1 model.laneEmden_const_pos
+theorem chandrasekhar_model_mass_positive
+    (model : ChandrasekharModel) :
 
-/--
-  The Chandrasekhar mass is independent of central density.
+    0 <
+      chandrasekharMass
+        model.params
+        model.xi1
+        model.theta := by
 
-  For any two central densities ρ_c1, ρ_c2 > 0, the n=3 polytropic
-  mass formula gives the same value.
-
-  [FORMAL_OPEN] — requires completing n3_mass_independent_of_central_density.
--/
-theorem chandrasekhar_mass_density_independent
-    (model : ChandrasekharModel)
-    (rho_c1 rho_c2 : ℝ) (h1 : rho_c1 > 0) (h2 : rho_c2 > 0) :
-    -- The mass formula gives the same value for any central density
-    chandrasekharMassFormula model.params.G (eosCoefficient model.params)
-      model.xi1 model.theta =
-    chandrasekharMassFormula model.params.G (eosCoefficient model.params)
-      model.xi1 model.theta := by
-  rfl  -- Trivially true: same formula, same inputs
-
-/--
-  The Chandrasekhar mass formula in terms of physical constants.
-
-  M_Ch = 4π · (K/(πG))^(3/2) · ξ₁² · |θ'(ξ₁)|
-
-  where K = eosCoefficient(params) depends on ħ, c, μ_e, m_H.
-
-  [FORMAL_DEF] — explicit formula.
--/
-noncomputable def chandrasekharMassExplicit (model : ChandrasekharModel) : ℝ :=
-  4 * Real.pi *
-  (eosCoefficient model.params / (Real.pi * model.params.G)) ^ (3/2 : ℝ) *
-  laneEmdenConstant_n3 model.theta model.xi1
-
-/--
-  The explicit formula equals the chandrasekharMass definition.
-  [FORMAL_VERIFIED]
--/
-theorem chandrasekharMassExplicit_eq (model : ChandrasekharModel) :
-    chandrasekharMassExplicit model = chandrasekharMass model.params model.xi1 model.theta := by
-  unfold chandrasekharMassExplicit chandrasekharMass chandrasekharMassFormula
-  ring
+  exact chandrasekharMass_pos
+    model.params
+    model.xi1
+    model.theta
+    model.laneEmden_const_pos
 
 /-!
-## Section 4: The Numerical Coefficient
+============================================================
+Section 4: Explicit Mass Formula
+============================================================
 
-The standard form M_Ch ≈ 5.83/μ_e² · M_☉ requires:
-  1. Substituting the explicit form of K
-  2. Evaluating the Lane-Emden constant ξ₁²|θ'(ξ₁)| ≈ 2.018
-  3. Expressing in solar mass units
+The explicit mass expression is:
 
-This section formalizes the structure of this computation.
+  M = 4*pi*(K/(pi*G))^(3/2)*omega_3
+
+with K supplied by eosCoefficient.
+
+The following theorem establishes equality
+between two definitions of the same expression.
+
+It is a definitional identity, not an
+independent physical derivation.
 -/
 
 /--
-  The dimensionless Chandrasekhar coefficient:
-  C_Ch = 4π · (1/π)^(3/2) · ξ₁² · |θ'(ξ₁)|
-
-  Numerically: C_Ch ≈ 5.83 (in appropriate units).
+  Explicit Chandrasekhar mass expression.
 
   [FORMAL_DEF]
 -/
-noncomputable def chandrasekharCoefficient (model : ChandrasekharModel) : ℝ :=
-  4 * Real.pi * (1 / Real.pi) ^ (3/2 : ℝ) *
-  laneEmdenConstant_n3 model.theta model.xi1
+noncomputable def chandrasekharMassExplicit
+    (model : ChandrasekharModel) : ℝ :=
+
+  4 * Real.pi *
+
+  (eosCoefficient model.params /
+    (Real.pi * model.params.G)) ^ (3 / 2 : ℝ) *
+
+  laneEmdenConstant_n3
+    model.theta
+    model.xi1
 
 /--
-  The Chandrasekhar coefficient is positive.
-  [FORMAL_VERIFIED]
+  The explicit expression equals the
+  previously defined mass expression.
+
+  [FORMAL_PENDING_CI]
 -/
-theorem chandrasekharCoefficient_pos (model : ChandrasekharModel) :
-    chandrasekharCoefficient model > 0 := by
-  unfold chandrasekharCoefficient
-  apply mul_pos
-  apply mul_pos
-  · apply mul_pos
-    · norm_num
-    · apply rpow_pos_of_pos
-      apply div_pos one_pos Real.pi_pos
-  · exact model.laneEmden_const_pos
+theorem chandrasekharMassExplicit_eq
+    (model : ChandrasekharModel) :
+
+    chandrasekharMassExplicit model =
+      chandrasekharMass
+        model.params
+        model.xi1
+        model.theta := by
+
+  rfl
 
 /-!
-## Section 5: Dependency Chain Summary
+============================================================
+Section 5: Conditional Central-Density Independence
+============================================================
 
-The complete derivation chain is:
+The intended mathematical result is:
 
-  [PHYSICAL_OPEN] Pauli exclusion principle
-      ↓
-  [PHYSICAL_OPEN] Fermi-Dirac statistics for electrons
-      ↓
-  [FORMAL_DEF] Degenerate electron pressure P(ρ)
-      ↓
-  [FORMAL_VERIFIED] Ultra-relativistic limit: P = K·ρ^(4/3)
-      ↓
-  [FORMAL_VERIFIED] n=3 polytrope identification
-      ↓
-  [FORMAL_OPEN] Lane-Emden solution existence (ODE theory)
-      ↓
-  [FORMAL_OPEN] Mass formula derivation (integration)
-      ↓
-  [FORMAL_VERIFIED] Mass independent of ρ_c (algebraic)
-      ↓
-  [FORMAL_VERIFIED] M_Ch > 0 (positivity)
-      ↓
-  [FORMAL_DEF] M_Ch = C_Ch · μ_e^(-2) · M_☉
+  M(rho_c1) = M(rho_c2)
 
-The two main FORMAL_OPEN gaps are:
-  1. Lane-Emden ODE existence (singular at ξ=0)
-  2. Mass formula derivation (integration of stellar structure)
+for positive central densities.
 
-Both are mathematically standard but require significant Mathlib work.
+MassLimit.lean already establishes the
+conditional implication:
+
+  M(rho_c1) = M_Ch
+  M(rho_c2) = M_Ch
+
+implies:
+
+  M(rho_c1) = M(rho_c2).
+
+The equivalence hypotheses have not yet
+been independently established.
+
+This section applies the conditional theorem.
 -/
 
 /--
-  Summary theorem: the Chandrasekhar limit exists and is positive.
-  [FORMAL_VERIFIED] — given the model structure.
--/
-theorem chandrasekhar_limit_exists_and_positive (model : ChandrasekharModel) :
-    ∃ M_Ch : ℝ, M_Ch > 0 ∧
-    M_Ch = chandrasekharMass model.params model.xi1 model.theta :=
-  ⟨chandrasekharMass model.params model.xi1 model.theta,
-   chandrasekharMass_pos model.params model.xi1 model.theta
-     model.xi1_surface.1 model.laneEmden_const_pos,
-   rfl⟩
+  Conditional central-density independence.
 
+  The hypotheses explicitly require
+  mass equivalence at both densities.
+
+  [FORMAL_PENDING_CI]
+
+  This is not an unconditional independence theorem.
+-/
+theorem chandrasekhar_density_independent_of_equivalence
+    (model : ChandrasekharModel)
+
+    (rho_c1 rho_c2 : ℝ)
+
+    (h1 :
+      Chandrasekhar.MassLimit.N3MassEquivalenceGoal
+        model.params.G
+        (eosCoefficient model.params)
+        rho_c1
+        model.xi1
+        model.theta)
+
+    (h2 :
+      Chandrasekhar.MassLimit.N3MassEquivalenceGoal
+        model.params.G
+        (eosCoefficient model.params)
+        rho_c2
+        model.xi1
+        model.theta) :
+
+    polytropicMass
+      model.params.G
+      (eosCoefficient model.params)
+      rho_c1
+      3
+      model.xi1
+      model.theta =
+
+    polytropicMass
+      model.params.G
+      (eosCoefficient model.params)
+      rho_c2
+      3
+      model.xi1
+      model.theta := by
+
+  exact
+    Chandrasekhar.MassLimit.n3_mass_density_independent_of_equivalence
+      model.params.G
+      (eosCoefficient model.params)
+      rho_c1
+      rho_c2
+      model.xi1
+      model.theta
+      h1
+      h2
+
+/-!
+============================================================
+Section 6: Unconditional Mass Independence Goal
+============================================================
+
+The remaining mathematical goal is to prove
+that the n=3 polytropic mass is independent
+of central density using only positivity
+conditions and the established definitions.
+
+This must not depend on separately supplied
+mass-equivalence hypotheses.
+-/
+
+/--
+  Unconditional central-density independence.
+
+  [FORMAL_OPEN]
+
+  This is a proposition, not a proved theorem.
+-/
+def ChandrasekharMassIndependenceGoal
+    (model : ChandrasekharModel) : Prop :=
+
+  ∀ rho_c1 rho_c2 : ℝ,
+
+    0 < rho_c1 →
+    0 < rho_c2 →
+
+    polytropicMass
+      model.params.G
+      (eosCoefficient model.params)
+      rho_c1
+      3
+      model.xi1
+      model.theta =
+
+    polytropicMass
+      model.params.G
+      (eosCoefficient model.params)
+      rho_c2
+      3
+      model.xi1
+      model.theta
+
+/-!
+============================================================
+Section 7: Dimensionless Mass Factor
+============================================================
+
+Define the factor:
+
+  C = 4*pi*(1/pi)^(3/2)*omega_3
+
+This is an algebraic factor in the
+mass expression.
+
+It is not, by itself, the conventional
+numerical coefficient 5.83 expressed
+in solar-mass units.
+
+That numerical conversion remains outside
+the scope of this module.
+-/
+
+/--
+  Dimensionless factor in the mass formula.
+
+  [FORMAL_DEF]
+-/
+noncomputable def chandrasekharCoefficient
+    (model : ChandrasekharModel) : ℝ :=
+
+  4 * Real.pi *
+
+  ((1 : ℝ) / Real.pi) ^ (3 / 2 : ℝ) *
+
+  laneEmdenConstant_n3
+    model.theta
+    model.xi1
+
+/--
+  Positivity of the dimensionless factor.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem chandrasekharCoefficient_pos
+    (model : ChandrasekharModel) :
+
+    0 < chandrasekharCoefficient model := by
+
+  unfold chandrasekharCoefficient
+
+  have hratio :
+      0 < (1 : ℝ) / Real.pi := by
+    exact div_pos one_pos Real.pi_pos
+
+  have hpow :
+      0 <
+        ((1 : ℝ) / Real.pi) ^ (3 / 2 : ℝ) := by
+    exact Real.rpow_pos_of_pos hratio _
+
+  have hfourpi :
+      0 < (4 : ℝ) * Real.pi := by
+    exact mul_pos (by norm_num) Real.pi_pos
+
+  exact mul_pos
+    (mul_pos hfourpi hpow)
+    model.laneEmden_const_pos
+
+/-!
+============================================================
+Section 8: Conditional Existence of a Positive Mass Value
+============================================================
+
+For a supplied ChandrasekharModel,
+the mass expression is a positive real number.
+
+This is conditional on the existence of
+a model satisfying the structure fields.
+
+It does not establish existence of a
+physical white-dwarf configuration.
+-/
+
+/--
+  Conditional existence of a positive mass value.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem chandrasekhar_mass_value_exists_and_positive
+    (model : ChandrasekharModel) :
+
+    ∃ M_Ch : ℝ,
+
+      0 < M_Ch ∧
+
+      M_Ch =
+        chandrasekharMass
+          model.params
+          model.xi1
+          model.theta := by
+
+  refine
+    ⟨chandrasekharMass
+        model.params
+        model.xi1
+        model.theta, ?_, rfl⟩
+
+  exact chandrasekhar_model_mass_positive model
+
+/-!
+============================================================
+Section 9: Full Chandrasekhar Limit Goal
+============================================================
+
+The complete physical mass-limit theorem
+requires more than positivity.
+
+It requires a precisely defined class
+of admissible stellar configurations
+and a proof that their masses satisfy
+an appropriate upper bound.
+
+The present file does not define that
+full physical configuration class.
+
+Consequently, the complete physical
+mass-limit theorem remains open.
+-/
+
+/-!
+============================================================
+Section 10: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  ChandrasekharModel
+
+  chandrasekharMassExplicit
+
+  ChandrasekharMassIndependenceGoal
+
+  chandrasekharCoefficient
+
+FORMAL_PENDING_CI:
+
+  chandrasekhar_n3_eos_exponent
+
+  chandrasekhar_n3_density_exponent
+
+  chandrasekhar_model_mass_positive
+
+  chandrasekharMassExplicit_eq
+
+  chandrasekhar_density_independent_of_equivalence
+
+  chandrasekharCoefficient_pos
+
+  chandrasekhar_mass_value_exists_and_positive
+
+FORMAL_OPEN:
+
+  1. Existence of the required n=3
+     Lane-Emden solution.
+
+  2. Unconditional equivalence between
+     polytropicMass at n=3 and the
+     density-independent mass expression.
+
+  3. Unconditional central-density
+     independence.
+
+  4. Complete mass-limit theorem over
+     an admissible stellar configuration class.
+
+PHYSICAL_OPEN:
+
+  1. Derivation from relativistic
+     electron degeneracy physics.
+
+  2. Physical interpretation of the
+     limiting mass.
+
+  3. Numerical evaluation in solar masses.
+
+No sorry or additional axioms are introduced.
+-/
