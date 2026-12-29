@@ -9435,5 +9435,282 @@ FORMAL_OPEN:
 
 No additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.5:
+Endpoint Regularity and Extension Audit
+============================================================
+
+Purpose:
+
+Analyze the constant extension used
+to construct the canonical real-valued
+Lane-Emden solution.
+
+The extension is constant:
+
+  for xi <= 0
+
+and:
+
+  for xi >= laneEmdenN3Radius
+
+We prove the corresponding values
+and derivatives away from the endpoints.
+
+No differentiability at the right
+endpoint is asserted.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.5.1:
+Clamp on the Left
+------------------------------------------------------------
+-/
+
+/--
+  The clamped coordinate equals zero
+  to the left of the radial interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Clamp_left
+    (xi : ℝ)
+    (hxi : xi ≤ 0) :
+
+    laneEmdenN3Clamp xi = 0 := by
+
+  unfold laneEmdenN3Clamp
+
+  have hxr : xi ≤ laneEmdenN3Radius :=
+    le_trans hxi (le_of_lt laneEmdenN3Radius_pos)
+
+  rw [min_eq_left hxr]
+
+  exact max_eq_left hxi
+
+/-!
+------------------------------------------------------------
+Section 15.7.5.2:
+Clamp on the Right
+------------------------------------------------------------
+-/
+
+/--
+  The clamped coordinate equals the
+  fixed radius to the right of the
+  radial interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Clamp_right
+    (xi : ℝ)
+    (hxi : laneEmdenN3Radius ≤ xi) :
+
+    laneEmdenN3Clamp xi =
+      laneEmdenN3Radius := by
+
+  unfold laneEmdenN3Clamp
+
+  rw [min_eq_right hxi]
+
+  exact
+    max_eq_right
+      (le_of_lt laneEmdenN3Radius_pos)
+
+/-!
+------------------------------------------------------------
+Section 15.7.5.3:
+Canonical Solution on the Left
+------------------------------------------------------------
+-/
+
+/--
+  The canonical real-valued extension
+  equals its central value to the
+  left of the radial interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_left_constant
+    (xi : ℝ)
+    (hxi : xi ≤ 0) :
+
+    laneEmdenN3RealSolution xi = 1 := by
+
+  unfold laneEmdenN3RealSolution
+  unfold laneEmdenN3Extend
+  unfold laneEmdenN3ClampPoint
+
+  rw [laneEmdenN3Clamp_left xi hxi]
+
+  exact laneEmdenN3RealSolution_center
+
+/-!
+------------------------------------------------------------
+Section 15.7.5.4:
+Canonical Solution on the Right
+------------------------------------------------------------
+-/
+
+/--
+  The canonical real-valued extension
+  equals its endpoint value to the
+  right of the radial interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_right_constant
+    (xi : ℝ)
+    (hxi : laneEmdenN3Radius ≤ xi) :
+
+    laneEmdenN3RealSolution xi =
+      laneEmdenN3RealSolution
+        laneEmdenN3Radius := by
+
+  unfold laneEmdenN3RealSolution
+  unfold laneEmdenN3Extend
+  unfold laneEmdenN3ClampPoint
+
+  rw [laneEmdenN3Clamp_right xi hxi]
+
+  rw [
+    laneEmdenN3Clamp_right
+      laneEmdenN3Radius
+      (le_refl laneEmdenN3Radius)
+  ]
+
+/-!
+------------------------------------------------------------
+Section 15.7.5.5:
+Derivative on the Left Exterior
+------------------------------------------------------------
+-/
+
+/--
+  The canonical extension has zero
+  derivative strictly to the left
+  of the radial interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_deriv_left
+    (xi : ℝ)
+    (hxi : xi < 0) :
+
+    deriv laneEmdenN3RealSolution xi = 0 := by
+
+  have heq :
+      laneEmdenN3RealSolution =ᶠ[nhds xi]
+        (fun _ : ℝ => (1 : ℝ)) := by
+
+    filter_upwards [eventually_lt_nhds hxi]
+      with x hx
+
+    exact
+      laneEmdenN3RealSolution_left_constant
+        x (le_of_lt hx)
+
+  rw [Filter.EventuallyEq.deriv_eq heq]
+
+  simp
+
+/-!
+------------------------------------------------------------
+Section 15.7.5.6:
+Derivative on the Right Exterior
+------------------------------------------------------------
+-/
+
+/--
+  The canonical extension has zero
+  derivative strictly to the right
+  of the radial interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_deriv_right
+    (xi : ℝ)
+    (hxi : laneEmdenN3Radius < xi) :
+
+    deriv laneEmdenN3RealSolution xi = 0 := by
+
+  have heq :
+      laneEmdenN3RealSolution =ᶠ[nhds xi]
+        (fun _ : ℝ =>
+          laneEmdenN3RealSolution
+            laneEmdenN3Radius) := by
+
+    filter_upwards [eventually_gt_nhds hxi]
+      with x hx
+
+    exact
+      laneEmdenN3RealSolution_right_constant
+        x (le_of_lt hx)
+
+  rw [Filter.EventuallyEq.deriv_eq heq]
+
+  simp
+
+/-!
+------------------------------------------------------------
+Section 15.7.5.7:
+Extension Interface Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3Clamp_left
+
+#check laneEmdenN3Clamp_right
+
+#check laneEmdenN3RealSolution_left_constant
+
+#check laneEmdenN3RealSolution_right_constant
+
+#check laneEmdenN3RealSolution_deriv_left
+
+#check laneEmdenN3RealSolution_deriv_right
+
+/-!
+============================================================
+Section 15.7.5: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3Clamp_left
+
+  laneEmdenN3Clamp_right
+
+  laneEmdenN3RealSolution_left_constant
+
+  laneEmdenN3RealSolution_right_constant
+
+  laneEmdenN3RealSolution_deriv_left
+
+  laneEmdenN3RealSolution_deriv_right
+
+FORMAL_OPEN:
+
+  Differentiability at the right endpoint
+
+  One-sided derivative at the right endpoint
+
+  Flux derivative at the singular center
+
+  Flux C1 regularity on the closed interval
+
+  Broader local ODE uniqueness
+
+  Global continuation
+
+  First positive zero existence
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
