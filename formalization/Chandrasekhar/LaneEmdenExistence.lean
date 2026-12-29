@@ -7226,5 +7226,346 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.5.5:
+Flux Integral to Regularized Integral Bridge
+============================================================
+
+Purpose:
+
+Connect the conditional ODE-to-flux-integral
+result from LaneEmdenODE.lean to the
+regularized integral expression used in
+the Banach fixed-point construction.
+
+Under explicit assumptions:
+
+1. theta is continuous on the real line.
+2. theta satisfies the original local ODE.
+3. theta satisfies the bridge regularity.
+4. theta belongs to the local unit ball.
+
+We prove:
+
+  theta(xi) = G_theta(xi)
+
+and consequently:
+
+  theta(xi) = T(theta)(xi)
+
+for every xi in [0, laneEmdenN3Radius].
+
+No unconditional ODE uniqueness is asserted.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.5.5.1:
+Flux Integral Identification
+------------------------------------------------------------
+-/
+
+/--
+  The flux integral from LaneEmdenODE.lean
+  agrees with auxiliary integral B from
+  LaneEmdenExistence.lean.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3FluxIntegral_eq_auxiliaryB
+    (theta : ℝ → ℝ)
+    (xi : ℝ) :
+
+    laneEmdenN3FluxIntegral theta xi =
+      laneEmdenN3IntegralB theta xi := by
+
+  rfl
+
+/-!
+------------------------------------------------------------
+Section 15.5.5.2:
+First Derivative from the Flux Formula
+------------------------------------------------------------
+-/
+
+/--
+  Under the original ODE and bridge
+  regularity assumptions, the first
+  derivative equals -B(xi)/xi^2
+  at every positive interior radius.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ODE_deriv_eq_auxiliaryB
+    (theta : ℝ → ℝ)
+    (hsol :
+      IsLaneEmdenSolutionOn
+        theta laneEmdenN3Radius)
+    (hreg :
+      LaneEmdenN3BridgeRegularOn
+        theta laneEmdenN3Radius)
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    deriv theta xi =
+      -laneEmdenN3IntegralB theta xi / xi ^ 2 := by
+
+  have hflux :=
+    laneEmdenN3_ode_flux_integral
+      theta laneEmdenN3Radius xi
+      hsol hreg hxi hxir
+
+  have hidentity :
+      xi ^ 2 * deriv theta xi =
+        -laneEmdenN3IntegralB theta xi := by
+
+    simpa [
+      laneEmdenN3Flux,
+      laneEmdenN3FluxIntegral_eq_auxiliaryB
+    ] using hflux
+
+  have hxi_ne : xi ≠ 0 :=
+    ne_of_gt hxi
+
+  apply (eq_div_iff (pow_ne_zero 2 hxi_ne)).2
+
+  nlinarith [hidentity]
+
+/-!
+------------------------------------------------------------
+Section 15.5.5.3:
+Equality of First Derivatives
+------------------------------------------------------------
+-/
+
+/--
+  The ODE solution and its regularized
+  integral expression have equal
+  derivatives throughout the positive
+  interior interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ODE_deriv_eq_regularized
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (hsol :
+      IsLaneEmdenSolutionOn
+        theta laneEmdenN3Radius)
+    (hreg :
+      LaneEmdenN3BridgeRegularOn
+        theta laneEmdenN3Radius)
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    deriv theta xi =
+      deriv
+        (laneEmdenN3RegularizedExpression theta)
+        xi := by
+
+  rw [
+    laneEmdenN3RegularizedExpression_deriv_of_continuous
+      theta hcont xi (ne_of_gt hxi)
+  ]
+
+  exact
+    laneEmdenN3ODE_deriv_eq_auxiliaryB
+      theta hsol hreg xi hxi hxir
+
+/-!
+------------------------------------------------------------
+Section 15.5.5.4:
+Equality with the Regularized Expression
+------------------------------------------------------------
+-/
+
+/--
+  Under the stated continuity, ODE,
+  bridge regularity, and unit-ball
+  assumptions, theta equals its
+  regularized integral expression
+  throughout the closed interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ODE_eq_regularized
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (hsol :
+      IsLaneEmdenSolutionOn
+        theta laneEmdenN3Radius)
+    (hreg :
+      LaneEmdenN3BridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hball :
+      LaneEmdenN3UnitBallOn
+        theta laneEmdenN3Radius) :
+
+    ∀ xi : ℝ,
+      0 ≤ xi →
+      xi ≤ laneEmdenN3Radius →
+      theta xi =
+        laneEmdenN3RegularizedExpression theta xi := by
+
+  apply laneEmdenN3_eq_of_deriv_eq
+
+  · exact hball.1
+
+  · exact
+      laneEmdenN3RegularizedExpression_continuousOn
+        theta hball
+
+  · rw [laneEmdenN3RegularizedExpression_zero]
+
+    exact hsol.2.1.1
+
+  · intro xi hxi hxir
+
+    exact
+      laneEmdenN3ODE_deriv_eq_regularized
+        theta hcont hsol hreg xi hxi hxir
+
+  · intro xi hxi hxir
+
+    exact hreg.2.1 xi hxi hxir
+
+  · intro xi hxi hxir
+
+    exact
+      (laneEmdenN3RegularizedExpression_hasDerivAt_of_continuous
+        theta hcont xi (ne_of_gt hxi)).differentiableAt
+
+/-!
+------------------------------------------------------------
+Section 15.5.5.5:
+ODE to Regularized Integral Operator
+------------------------------------------------------------
+-/
+
+/--
+  A local ODE solution satisfying
+  the explicit regularity and unit-ball
+  assumptions is a fixed point of the
+  regularized integral operator.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ODE_implies_regularized_fixedPoint
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (hsol :
+      IsLaneEmdenSolutionOn
+        theta laneEmdenN3Radius)
+    (hreg :
+      LaneEmdenN3BridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hball :
+      LaneEmdenN3UnitBallOn
+        theta laneEmdenN3Radius) :
+
+    IsLaneEmdenN3FixedPointOn
+      theta laneEmdenN3Radius := by
+
+  unfold IsLaneEmdenN3FixedPointOn
+
+  constructor
+
+  · exact laneEmdenN3Radius_pos
+
+  · intro xi hxi hxir
+
+    have hregularized :=
+      laneEmdenN3ODE_eq_regularized
+        theta hcont hsol hreg hball
+        xi hxi hxir
+
+    have hoperator :=
+      laneEmdenN3RegularizedExpression_eq_operator
+        theta hball xi hxi hxir
+
+    exact hoperator.symm.trans hregularized.symm
+
+/-!
+------------------------------------------------------------
+Section 15.5.5.6:
+Pointwise Fixed-Point Formula
+------------------------------------------------------------
+-/
+
+/--
+  Explicit pointwise version of the
+  conditional ODE-to-regularized-integral
+  conversion.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ODE_integral_equation
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (hsol :
+      IsLaneEmdenSolutionOn
+        theta laneEmdenN3Radius)
+    (hreg :
+      LaneEmdenN3BridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hball :
+      LaneEmdenN3UnitBallOn
+        theta laneEmdenN3Radius)
+    (xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi ≤ laneEmdenN3Radius) :
+
+    theta xi =
+      laneEmdenN3Operator theta xi := by
+
+  have hfixed :=
+    laneEmdenN3ODE_implies_regularized_fixedPoint
+      theta hcont hsol hreg hball
+
+  exact
+    (hfixed.2 xi hxi hxir).symm
+
+/-!
+============================================================
+Section 15.5.5: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3FluxIntegral_eq_auxiliaryB
+
+  laneEmdenN3ODE_deriv_eq_auxiliaryB
+
+  laneEmdenN3ODE_deriv_eq_regularized
+
+  laneEmdenN3ODE_eq_regularized
+
+  laneEmdenN3ODE_implies_regularized_fixedPoint
+
+  laneEmdenN3ODE_integral_equation
+
+FORMAL_OPEN:
+
+  Derive bridge regularity from
+  weaker local ODE assumptions
+
+  Establish uniqueness among all
+  admissible local ODE solutions
+
+  Remove unnecessary unit-ball
+  restrictions where justified
+
+  Global continuation
+
+  First positive zero existence
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
