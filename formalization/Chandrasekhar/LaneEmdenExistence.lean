@@ -13983,5 +13983,327 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.20:
+Endpoint Mean Value Theorem
+and Derivative Obstruction
+============================================================
+
+Purpose:
+
+Prepare the proof of nondifferentiability
+at the clamped right endpoint.
+
+Previously established:
+
+  lim_{xi -> r-} theta'(xi) = L
+
+where:
+
+  L = -B(r)/r^2 < 0
+
+This section establishes:
+
+1. The derivative is eventually
+   strictly negative near r from
+   the left.
+
+2. The mean value theorem applies
+   between every x in (0,r) and r.
+
+3. The resulting secant slope is
+   represented by an interior
+   derivative value.
+
+The final endpoint contradiction
+will be handled separately.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.20.1:
+Endpoint Derivative Limit Value
+------------------------------------------------------------
+-/
+
+/--
+  Name the established negative
+  derivative limit.
+
+  [FORMAL_DEF]
+-/
+noncomputable def laneEmdenN3CanonicalEndpointDerivLimit : ℝ :=
+
+  -laneEmdenN3IntegralB
+    laneEmdenN3RealSolution
+    laneEmdenN3Radius /
+    laneEmdenN3Radius ^ 2
+
+/-!
+------------------------------------------------------------
+Section 15.7.20.2:
+Strict Negativity of the Limit
+------------------------------------------------------------
+-/
+
+/--
+  The endpoint derivative limit
+  is strictly negative.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CanonicalEndpointDerivLimit_neg :
+
+    laneEmdenN3CanonicalEndpointDerivLimit < 0 := by
+
+  unfold laneEmdenN3CanonicalEndpointDerivLimit
+
+  exact
+    laneEmdenN3Canonical_deriv_left_limit_neg
+
+/-!
+------------------------------------------------------------
+Section 15.7.20.3:
+Derivative Convergence
+------------------------------------------------------------
+-/
+
+/--
+  The derivative tends to the
+  named endpoint limit from
+  the left.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_deriv_tendsto_endpointLimit :
+
+    Filter.Tendsto
+      (deriv laneEmdenN3RealSolution)
+      (nhdsWithin laneEmdenN3Radius
+        (Set.Iio laneEmdenN3Radius))
+      (nhds
+        laneEmdenN3CanonicalEndpointDerivLimit) := by
+
+  exact
+    laneEmdenN3Canonical_deriv_tendsto_left
+
+/-!
+------------------------------------------------------------
+Section 15.7.20.4:
+Eventually Negative Derivative
+------------------------------------------------------------
+-/
+
+/--
+  The ordinary derivative is
+  strictly negative sufficiently
+  close to r from the left.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_deriv_eventually_neg_left :
+
+    ∀ᶠ xi in
+      nhdsWithin laneEmdenN3Radius
+        (Set.Iio laneEmdenN3Radius),
+
+      deriv laneEmdenN3RealSolution xi < 0 := by
+
+  have hneg :
+      Set.Iio (0 : ℝ) ∈
+        nhds laneEmdenN3CanonicalEndpointDerivLimit := by
+
+    exact
+      isOpen_Iio.mem_nhds
+        laneEmdenN3CanonicalEndpointDerivLimit_neg
+
+  exact
+    laneEmdenN3Canonical_deriv_tendsto_endpointLimit.eventually
+      hneg
+
+/-!
+------------------------------------------------------------
+Section 15.7.20.5:
+Continuous Solution on [x,r]
+------------------------------------------------------------
+-/
+
+/--
+  The canonical solution is
+  continuous on every closed
+  interval [x,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_continuousOn_to_right
+    (x : ℝ) :
+
+    ContinuousOn
+      laneEmdenN3RealSolution
+      (Set.Icc x laneEmdenN3Radius) := by
+
+  exact
+    laneEmdenN3RealSolution_continuous.continuousOn
+
+/-!
+------------------------------------------------------------
+Section 15.7.20.6:
+Differentiability on (x,r)
+------------------------------------------------------------
+-/
+
+/--
+  The canonical solution is
+  differentiable throughout (x,r)
+  whenever x is nonnegative.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_differentiableOn_to_right
+    (x : ℝ)
+    (hx : 0 ≤ x)
+    (hxr : x < laneEmdenN3Radius) :
+
+    DifferentiableOn ℝ
+      laneEmdenN3RealSolution
+      (Set.Ioo x laneEmdenN3Radius) := by
+
+  intro xi hxi
+
+  have hpos : 0 < xi :=
+    lt_of_le_of_lt hx hxi.1
+
+  have hdiff :=
+    laneEmdenN3Canonical_differentiableAt
+      xi hpos hxi.2
+
+  exact hdiff.differentiableWithinAt
+
+/-!
+------------------------------------------------------------
+Section 15.7.20.7:
+Mean Value Theorem at the Endpoint
+------------------------------------------------------------
+-/
+
+/--
+  For every 0 <= x < r,
+  there exists c in (x,r)
+  such that:
+
+    theta'(c)
+      = (theta(r)-theta(x))/(r-x)
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_exists_endpoint_MVT
+    (x : ℝ)
+    (hx : 0 ≤ x)
+    (hxr : x < laneEmdenN3Radius) :
+
+    ∃ c ∈ Set.Ioo x laneEmdenN3Radius,
+
+      deriv laneEmdenN3RealSolution c =
+        (laneEmdenN3RealSolution
+          laneEmdenN3Radius -
+         laneEmdenN3RealSolution x) /
+        (laneEmdenN3Radius - x) := by
+
+  exact
+    exists_deriv_eq_slope
+      laneEmdenN3RealSolution
+      hxr
+      (laneEmdenN3Canonical_continuousOn_to_right x)
+      (laneEmdenN3Canonical_differentiableOn_to_right
+        x hx hxr)
+
+/-!
+------------------------------------------------------------
+Section 15.7.20.8:
+Mean Value Witness Is Interior
+------------------------------------------------------------
+-/
+
+/--
+  Any mean value witness between
+  x and r lies strictly inside
+  the positive radial interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_MVT_witness_interior
+    (x c : ℝ)
+    (hx : 0 ≤ x)
+    (hc : c ∈ Set.Ioo x laneEmdenN3Radius) :
+
+    0 < c ∧ c < laneEmdenN3Radius := by
+
+  constructor
+
+  · exact lt_of_le_of_lt hx hc.1
+
+  · exact hc.2
+
+/-!
+============================================================
+Section 15.7.20: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  laneEmdenN3CanonicalEndpointDerivLimit
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3CanonicalEndpointDerivLimit_neg
+
+  laneEmdenN3Canonical_deriv_tendsto_endpointLimit
+
+  laneEmdenN3Canonical_deriv_eventually_neg_left
+
+  laneEmdenN3Canonical_continuousOn_to_right
+
+  laneEmdenN3Canonical_differentiableOn_to_right
+
+  laneEmdenN3Canonical_exists_endpoint_MVT
+
+  laneEmdenN3Canonical_MVT_witness_interior
+
+MATHEMATICAL SCOPE:
+
+  The interior derivative has
+  a strictly negative left limit.
+
+  The derivative is eventually
+  negative near the endpoint.
+
+  The mean value theorem applies
+  on every [x,r] with 0 <= x < r.
+
+FORMAL_OPEN:
+
+  Convert eventual derivative
+  negativity into a uniform
+  negative secant-slope bound.
+
+  Prove the endpoint is not
+  differentiable.
+
+  Establish deriv theta r = 0.
+
+  Establish J(r) = 0.
+
+  Discharge the endpoint condition
+  from Section 15.7.17.
+
+  Prove failure of the original
+  LaneEmdenN3FluxC1On predicate.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
