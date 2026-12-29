@@ -10886,5 +10886,369 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.10:
+Right-Endpoint Flux Limit and Regularity Audit
+============================================================
+
+Purpose:
+
+Analyze the canonical radial flux
+as xi approaches the right endpoint
+from the left.
+
+Let:
+
+  r = laneEmdenN3Radius
+
+  J(xi) = xi^2 * theta'(xi)
+
+  B(xi) = integral_0^xi s^2 * theta(s)^3 ds
+
+Previously proved:
+
+  J(xi) = -B(xi) for 0 <= xi < r
+
+  J'(xi) = -xi^2 * theta(xi)^3
+  for 0 <= xi < r
+
+This section establishes:
+
+1. The left limit of J at r.
+2. The left limit of J' at r.
+3. The corresponding endpoint values
+   of the continuous expressions.
+
+No differentiability at r is asserted.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.10.1:
+Continuity of B at the Right Endpoint
+------------------------------------------------------------
+-/
+
+/--
+  The auxiliary integral B is continuous
+  at the right endpoint.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_B_continuousAt_right :
+
+    ContinuousAt
+      (laneEmdenN3IntegralB
+        laneEmdenN3RealSolution)
+      laneEmdenN3Radius := by
+
+  exact
+    (laneEmdenN3IntegralB_hasDerivAt_of_continuous
+      laneEmdenN3RealSolution
+      laneEmdenN3RealSolution_continuous
+      laneEmdenN3Radius).continuousAt
+
+/-!
+------------------------------------------------------------
+Section 15.7.10.2:
+Left Limit of Negative B
+------------------------------------------------------------
+-/
+
+/--
+  Negative B tends to its endpoint
+  value as xi approaches r from below.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_negB_tendsto_left :
+
+    Filter.Tendsto
+      (fun xi : ℝ =>
+        -laneEmdenN3IntegralB
+          laneEmdenN3RealSolution xi)
+      (nhdsWithin laneEmdenN3Radius
+        (Set.Iio laneEmdenN3Radius))
+      (nhds
+        (-laneEmdenN3IntegralB
+          laneEmdenN3RealSolution
+          laneEmdenN3Radius)) := by
+
+  have hcont :
+      ContinuousAt
+        (fun xi : ℝ =>
+          -laneEmdenN3IntegralB
+            laneEmdenN3RealSolution xi)
+        laneEmdenN3Radius := by
+
+    exact
+      laneEmdenN3Canonical_B_continuousAt_right.neg
+
+  exact
+    hcont.tendsto.mono_left
+      nhdsWithin_le_nhds
+
+/-!
+------------------------------------------------------------
+Section 15.7.10.3:
+Flux Equality Near the Right Endpoint
+------------------------------------------------------------
+-/
+
+/--
+  The canonical flux agrees with
+  negative B eventually as xi
+  approaches r from the left.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_eventuallyEq_left :
+
+    (laneEmdenN3Flux
+      laneEmdenN3RealSolution)
+      =ᶠ[
+        nhdsWithin laneEmdenN3Radius
+          (Set.Iio laneEmdenN3Radius)
+      ]
+      (fun xi : ℝ =>
+        -laneEmdenN3IntegralB
+          laneEmdenN3RealSolution xi) := by
+
+  have hpos :
+      Set.Ioi (0 : ℝ) ∈
+        nhds laneEmdenN3Radius := by
+
+    exact
+      (isOpen_Ioi.mem_nhds
+        laneEmdenN3Radius_pos)
+
+  filter_upwards
+    [self_mem_nhdsWithin,
+      Filter.mem_of_superset
+        (nhdsWithin_le_nhds hpos)
+        (by
+          intro xi hxi
+          exact hxi)]
+    with xi hxir hxi
+
+  exact
+    laneEmdenN3Canonical_flux_eq_neg_B_positive
+      xi hxi hxir
+
+/-!
+------------------------------------------------------------
+Section 15.7.10.4:
+Left Limit of the Canonical Flux
+------------------------------------------------------------
+-/
+
+/--
+  The canonical radial flux tends
+  to -B(r) from the left.
+
+  This theorem does not assert
+  continuity of the flux at r.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_tendsto_left :
+
+    Filter.Tendsto
+      (laneEmdenN3Flux
+        laneEmdenN3RealSolution)
+      (nhdsWithin laneEmdenN3Radius
+        (Set.Iio laneEmdenN3Radius))
+      (nhds
+        (-laneEmdenN3IntegralB
+          laneEmdenN3RealSolution
+          laneEmdenN3Radius)) := by
+
+  exact
+    (laneEmdenN3Canonical_negB_tendsto_left).congr'
+      laneEmdenN3Canonical_flux_eventuallyEq_left.symm
+
+/-!
+------------------------------------------------------------
+Section 15.7.10.5:
+Derivative Expression at the Endpoint
+------------------------------------------------------------
+-/
+
+/--
+  The continuous flux derivative
+  expression has the expected
+  endpoint value.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CanonicalFluxDerivative_right :
+
+    laneEmdenN3CanonicalFluxDerivative
+      laneEmdenN3Radius =
+      -laneEmdenN3Radius ^ 2 *
+        laneEmdenN3RealSolution
+          laneEmdenN3Radius ^ 3 := by
+
+  rfl
+
+/-!
+------------------------------------------------------------
+Section 15.7.10.6:
+Left Limit of the Derivative Expression
+------------------------------------------------------------
+-/
+
+/--
+  The explicit flux derivative
+  expression tends to its endpoint
+  value from the left.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CanonicalFluxDerivative_tendsto_left :
+
+    Filter.Tendsto
+      laneEmdenN3CanonicalFluxDerivative
+      (nhdsWithin laneEmdenN3Radius
+        (Set.Iio laneEmdenN3Radius))
+      (nhds
+        (laneEmdenN3CanonicalFluxDerivative
+          laneEmdenN3Radius)) := by
+
+  exact
+    (laneEmdenN3CanonicalFluxDerivative_continuous
+      laneEmdenN3Radius).tendsto.mono_left
+        nhdsWithin_le_nhds
+
+/-!
+------------------------------------------------------------
+Section 15.7.10.7:
+Derivative Equality Near the Endpoint
+------------------------------------------------------------
+-/
+
+/--
+  The derivative of the canonical
+  flux agrees eventually with its
+  explicit continuous expression
+  when approaching r from the left.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_deriv_eventuallyEq_left :
+
+    (deriv
+      (laneEmdenN3Flux
+        laneEmdenN3RealSolution))
+      =ᶠ[
+        nhdsWithin laneEmdenN3Radius
+          (Set.Iio laneEmdenN3Radius)
+      ]
+      laneEmdenN3CanonicalFluxDerivative := by
+
+  have hpos :
+      Set.Ioi (0 : ℝ) ∈
+        nhds laneEmdenN3Radius := by
+
+    exact
+      (isOpen_Ioi.mem_nhds
+        laneEmdenN3Radius_pos)
+
+  filter_upwards
+    [self_mem_nhdsWithin,
+      nhdsWithin_le_nhds hpos]
+    with xi hxir hxi
+
+  exact
+    laneEmdenN3Canonical_flux_deriv_eq_positive
+      xi hxi hxir
+
+/-!
+------------------------------------------------------------
+Section 15.7.10.8:
+Left Limit of the Flux Derivative
+------------------------------------------------------------
+-/
+
+/--
+  The derivative of the canonical
+  flux has a finite left limit
+  at the right endpoint.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_deriv_tendsto_left :
+
+    Filter.Tendsto
+      (deriv
+        (laneEmdenN3Flux
+          laneEmdenN3RealSolution))
+      (nhdsWithin laneEmdenN3Radius
+        (Set.Iio laneEmdenN3Radius))
+      (nhds
+        (laneEmdenN3CanonicalFluxDerivative
+          laneEmdenN3Radius)) := by
+
+  exact
+    laneEmdenN3CanonicalFluxDerivative_tendsto_left.congr'
+      laneEmdenN3Canonical_flux_deriv_eventuallyEq_left.symm
+
+/-!
+============================================================
+Section 15.7.10: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3Canonical_B_continuousAt_right
+
+  laneEmdenN3Canonical_negB_tendsto_left
+
+  laneEmdenN3Canonical_flux_eventuallyEq_left
+
+  laneEmdenN3Canonical_flux_tendsto_left
+
+  laneEmdenN3CanonicalFluxDerivative_right
+
+  laneEmdenN3CanonicalFluxDerivative_tendsto_left
+
+  laneEmdenN3Canonical_flux_deriv_eventuallyEq_left
+
+  laneEmdenN3Canonical_flux_deriv_tendsto_left
+
+ESTABLISHED MATHEMATICAL SCOPE:
+
+  The canonical flux has a finite
+  left limit at the right endpoint.
+
+  Its derivative also has a finite
+  left limit at the right endpoint.
+
+  No two-sided endpoint derivative
+  or endpoint continuity is asserted.
+
+FORMAL_OPEN:
+
+  Determine the actual flux value at r.
+
+  Establish whether the constant
+  extension is differentiable at r.
+
+  Determine the appropriate closed-
+  interval C1 formulation.
+
+  Broader local ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
+
    
 end Chandrasekhar.LaneEmdenExistence
