@@ -1760,5 +1760,424 @@ theorem laneEmdenN3Operator_unitBall_selfMap
   exact
     laneEmdenN3Operator_unitBall_of_continuousOn
       theta r hr hrhalf hball hcont  
+
+ /-!
+============================================================
+Section 6: Lipschitz and Contraction Estimates
+============================================================
+
+For theta and phi in the unit ball:
+
+  |theta(s)| <= 2
+  |phi(s)| <= 2
+
+The cubic nonlinearity satisfies:
+
+  |theta(s)^3 - phi(s)^3|
+    <= 12 * |theta(s) - phi(s)|
+
+The operator satisfies:
+
+  |T(theta)(xi) - T(phi)(xi)|
+    <= 2 * xi^2 * D
+
+where D bounds the pointwise difference.
+
+For 0 < r <= 1/2:
+
+  |T(theta)(xi) - T(phi)(xi)| <= D/2
+
+No fixed-point existence is asserted.
+-/
+
+/-!
+------------------------------------------------------------
+Section 6.1: Cubic Lipschitz Estimate
+------------------------------------------------------------
+-/
+
+/--
+  The cubic function is Lipschitz with
+  constant 12 on [-2,2].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_cube_diff_bound
+    (a b : ℝ)
+    (ha : |a| ≤ 2)
+    (hb : |b| ≤ 2) :
+    |a ^ 3 - b ^ 3| ≤ 12 * |a - b| := by
+
+  have ha2 : a ^ 2 ≤ 4 := by
+    have h := sq_abs a
+    nlinarith [sq_nonneg (|a| - 2)]
+
+  have hb2 : b ^ 2 ≤ 4 := by
+    nlinarith [sq_nonneg (|b| - 2)]
+
+  have hab : |a * b| ≤ 4 := by
+    rw [abs_mul]
+    nlinarith [abs_nonneg a, abs_nonneg b]
+
+  have hfactor :
+      |a ^ 2 + a * b + b ^ 2| ≤ 12 := by
+    have hnonneg :
+        0 ≤ a ^ 2 + a * b + b ^ 2 := by
+      nlinarith [sq_nonneg (a + b),
+        sq_nonneg (a - b)]
+    rw [abs_of_nonneg hnonneg]
+    have hmul : a * b ≤ 4 := le_trans (le_abs_self _) hab
+    linarith
+
+  have hidentity :
+      a ^ 3 - b ^ 3 =
+        (a - b) * (a ^ 2 + a * b + b ^ 2) := by
+    ring
+
+  rw [hidentity, abs_mul]
+
+  calc
+    |a - b| * |a ^ 2 + a * b + b ^ 2|
+        ≤ |a - b| * 12 := by
+          exact mul_le_mul_of_nonneg_left
+            hfactor (abs_nonneg _)
+    _ = 12 * |a - b| := by ring
+
+/-!
+------------------------------------------------------------
+Section 6.2: Uniform Difference Predicate
+------------------------------------------------------------
+-/
+
+/--
+  A uniform pointwise difference bound
+  on the closed interval [0,r].
+
+  [FORMAL_DEF]
+-/
+def LaneEmdenN3DifferenceBoundOn
+    (theta phi : ℝ → ℝ)
+    (r D : ℝ) : Prop :=
+  0 ≤ D ∧
+  ∀ s : ℝ,
+    0 ≤ s →
+    s ≤ r →
+    |theta s - phi s| ≤ D
+
+/--
+  Cubic difference bound for two functions
+  belonging to the unit ball.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_cube_diff_bound_on
+    (theta phi : ℝ → ℝ)
+    (r s D : ℝ)
+    (hθ : LaneEmdenN3UnitBallOn theta r)
+    (hφ : LaneEmdenN3UnitBallOn phi r)
+    (hD : LaneEmdenN3DifferenceBoundOn theta phi r D)
+    (hs : 0 ≤ s)
+    (hsr : s ≤ r) :
+    |theta s ^ 3 - phi s ^ 3| ≤ 12 * D := by
+
+  have hθ2 :=
+    laneEmdenN3UnitBall_abs_le_two
+      theta r s hθ hs hsr
+
+  have hφ2 :=
+    laneEmdenN3UnitBall_abs_le_two
+      phi r s hφ hs hsr
+
+  have hc :=
+    laneEmdenN3_cube_diff_bound
+      (theta s) (phi s) hθ2 hφ2
+
+  have hd := hD.2 s hs hsr
+
+  nlinarith
+
+/-!
+------------------------------------------------------------
+Section 6.3: Operator Difference Integrand
+------------------------------------------------------------
+-/
+
+/--
+  Difference of the two operator integrands.
+
+  [FORMAL_DEF]
+-/
+noncomputable def laneEmdenN3DifferenceIntegrand
+    (theta phi : ℝ → ℝ)
+    (xi s : ℝ) : ℝ :=
+  laneEmdenN3OperatorIntegrand theta xi s -
+    laneEmdenN3OperatorIntegrand phi xi s
+
+/--
+  Pointwise bound for the difference integrand.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3DifferenceIntegrand_abs_le
+    (theta phi : ℝ → ℝ)
+    (r xi s D : ℝ)
+    (hxi : 0 < xi)
+    (hs : 0 ≤ s)
+    (hsxi : s ≤ xi)
+    (hxir : xi ≤ r)
+    (hθ : LaneEmdenN3UnitBallOn theta r)
+    (hφ : LaneEmdenN3UnitBallOn phi r)
+    (hD : LaneEmdenN3DifferenceBoundOn theta phi r D) :
+    |laneEmdenN3DifferenceIntegrand theta phi xi s|
+      ≤ laneEmdenN3Kernel xi s * (12 * D) := by
+
+  have hK :=
+    laneEmdenN3Kernel_nonneg xi s hxi hs hsxi
+
+  have hc :=
+    laneEmdenN3_cube_diff_bound_on
+      theta phi r s D hθ hφ hD
+      hs (le_trans hsxi hxir)
+
+  unfold laneEmdenN3DifferenceIntegrand
+  unfold laneEmdenN3OperatorIntegrand
+
+  have heq :
+      laneEmdenN3Kernel xi s * theta s ^ 3 -
+        laneEmdenN3Kernel xi s * phi s ^ 3 =
+      laneEmdenN3Kernel xi s *
+        (theta s ^ 3 - phi s ^ 3) := by
+    ring
+
+  rw [heq, abs_mul, abs_of_nonneg hK]
+
+  exact mul_le_mul_of_nonneg_left hc hK
+
+/-!
+------------------------------------------------------------
+Section 6.4: Operator Difference Identity
+------------------------------------------------------------
+-/
+
+/--
+  The difference of two operator values
+  equals minus the integral of the
+  difference integrand.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Operator_difference
+    (theta phi : ℝ → ℝ)
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hθ :
+      ContinuousOn theta (Set.Icc 0 xi))
+    (hφ :
+      ContinuousOn phi (Set.Icc 0 xi)) :
+    laneEmdenN3Operator theta xi -
+      laneEmdenN3Operator phi xi =
+    -(∫ s in (0 : ℝ)..xi,
+        laneEmdenN3DifferenceIntegrand theta phi xi s) := by
+
+  have hθi :
+      IntervalIntegrable
+        (laneEmdenN3OperatorIntegrand theta xi)
+        volume 0 xi := by
+    apply ContinuousOn.intervalIntegrable
+    unfold laneEmdenN3OperatorIntegrand
+    unfold laneEmdenN3Kernel
+    fun_prop
+
+  have hφi :
+      IntervalIntegrable
+        (laneEmdenN3OperatorIntegrand phi xi)
+        volume 0 xi := by
+    apply ContinuousOn.intervalIntegrable
+    unfold laneEmdenN3OperatorIntegrand
+    unfold laneEmdenN3Kernel
+    fun_prop
+
+  unfold laneEmdenN3Operator
+  rw [if_pos hxi, if_pos hxi]
+
+  unfold laneEmdenN3DifferenceIntegrand
+
+  rw [intervalIntegral.integral_sub hθi hφi]
+
+  ring
+
+/-!
+------------------------------------------------------------
+Section 6.5: Pointwise Lipschitz Estimate
+------------------------------------------------------------
+-/
+
+/--
+  Pointwise Lipschitz estimate:
+
+    |T(theta)(xi) - T(phi)(xi)|
+      <= 2 * xi^2 * D
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_operator_pointwise_lipschitz
+    (theta phi : ℝ → ℝ)
+    (r xi D : ℝ)
+    (hr : 0 < r)
+    (hxi : 0 ≤ xi)
+    (hxir : xi ≤ r)
+    (hθ : LaneEmdenN3UnitBallOn theta r)
+    (hφ : LaneEmdenN3UnitBallOn phi r)
+    (hD : LaneEmdenN3DifferenceBoundOn theta phi r D) :
+    |laneEmdenN3Operator theta xi -
+      laneEmdenN3Operator phi xi|
+      ≤ 2 * xi ^ 2 * D := by
+
+  by_cases hzero : xi = 0
+
+  · subst xi
+    simp [laneEmdenN3Operator]
+    nlinarith [hD.1]
+
+  · have hxi_pos : 0 < xi := by
+      exact lt_of_le_of_ne hxi (Ne.symm hzero)
+
+    have hθcont :
+        ContinuousOn theta (Set.Icc 0 xi) :=
+      hθ.1.mono (by
+        intro s hs
+        exact ⟨hs.1, le_trans hs.2 hxir⟩)
+
+    have hφcont :
+        ContinuousOn phi (Set.Icc 0 xi) :=
+      hφ.1.mono (by
+        intro s hs
+        exact ⟨hs.1, le_trans hs.2 hxir⟩)
+
+    have hint :
+        IntervalIntegrable
+          (laneEmdenN3DifferenceIntegrand theta phi xi)
+          volume 0 xi := by
+      unfold laneEmdenN3DifferenceIntegrand
+      apply ContinuousOn.intervalIntegrable
+      unfold laneEmdenN3OperatorIntegrand
+      unfold laneEmdenN3Kernel
+      fun_prop
+
+    have hnorm :
+        |∫ s in (0 : ℝ)..xi,
+          laneEmdenN3DifferenceIntegrand theta phi xi s|
+        ≤
+        ∫ s in (0 : ℝ)..xi,
+          laneEmdenN3Kernel xi s * (12 * D) := by
+
+      apply intervalIntegral.norm_integral_le_of_norm_le
+        (le_of_lt hxi_pos) hint
+
+      intro s hs
+
+      exact
+        laneEmdenN3DifferenceIntegrand_abs_le
+          theta phi r xi s D
+          hxi_pos hs.1 hs.2 hxir
+          hθ hφ hD
+
+    have hkernel :
+        (∫ s in (0 : ℝ)..xi,
+          laneEmdenN3Kernel xi s * (12 * D)) =
+          (xi ^ 2 / 6) * (12 * D) := by
+
+      rw [intervalIntegral.integral_mul_const]
+      rw [laneEmdenN3Kernel_integral xi hxi_pos]
+
+    rw [laneEmdenN3Operator_difference
+      theta phi xi hxi_pos hθcont hφcont]
+
+    rw [abs_neg]
+
+    calc
+      |∫ s in (0 : ℝ)..xi,
+        laneEmdenN3DifferenceIntegrand theta phi xi s|
+          ≤
+        ∫ s in (0 : ℝ)..xi,
+          laneEmdenN3Kernel xi s * (12 * D) := hnorm
+      _ = (xi ^ 2 / 6) * (12 * D) := hkernel
+      _ = 2 * xi ^ 2 * D := by ring
+
+/-!
+------------------------------------------------------------
+Section 6.6: Uniform Contraction Estimate
+------------------------------------------------------------
+-/
+
+/--
+  Uniform contraction estimate for
+  0 < r <= 1/2.
+
+  The contraction constant is 1/2.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_operator_contraction
+    (theta phi : ℝ → ℝ)
+    (r D : ℝ)
+    (hr : 0 < r)
+    (hrhalf : r ≤ (1 / 2 : ℝ))
+    (hθ : LaneEmdenN3UnitBallOn theta r)
+    (hφ : LaneEmdenN3UnitBallOn phi r)
+    (hD : LaneEmdenN3DifferenceBoundOn theta phi r D) :
+    ∀ xi : ℝ,
+      0 ≤ xi →
+      xi ≤ r →
+      |laneEmdenN3Operator theta xi -
+        laneEmdenN3Operator phi xi|
+        ≤ D / 2 := by
+
+  intro xi hxi hxir
+
+  have hpoint :=
+    laneEmdenN3_operator_pointwise_lipschitz
+      theta phi r xi D
+      hr hxi hxir hθ hφ hD
+
+  have hDnonneg : 0 ≤ D := hD.1
+
+  have hxi_half : xi ≤ (1 / 2 : ℝ) :=
+    le_trans hxir hrhalf
+
+  have hsq : xi ^ 2 ≤ (1 / 2 : ℝ) ^ 2 := by
+    nlinarith [sq_nonneg xi]
+
+  nlinarith
+
+/-!
+============================================================
+Section 6: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  LaneEmdenN3DifferenceBoundOn
+  laneEmdenN3DifferenceIntegrand
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3_cube_diff_bound
+  laneEmdenN3_cube_diff_bound_on
+  laneEmdenN3DifferenceIntegrand_abs_le
+  laneEmdenN3Operator_difference
+  laneEmdenN3_operator_pointwise_lipschitz
+  laneEmdenN3_operator_contraction
+
+FORMAL_OPEN:
+
+  Complete metric-space construction
+  Banach fixed-point application
+  Fixed-point existence and uniqueness
+  Fixed-point-to-integral bridge
+  Local Lane-Emden solution existence
+
+No sorry or additional axioms are introduced.
+-/ 
    
 end Chandrasekhar.LaneEmdenExistence
