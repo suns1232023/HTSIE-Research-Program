@@ -686,5 +686,104 @@ FORMAL_OPEN:
 No sorry or additional axioms are introduced.
 -/
 
+/-!
+============================================================
+Section 8: ODE-to-Integral Conversion
+============================================================
+
+For the n=3 Lane-Emden equation, define:
+
+  J(xi) = xi^2 * theta'(xi)
+
+The main differential identity is:
+
+  J'(xi) = -xi^2 * theta(xi)^3
+
+This identity is established under explicit
+twice-differentiability assumptions.
+-/
+
+/--
+  Lane-Emden radial flux.
+
+  J(xi) = xi^2 * theta'(xi)
+
+  [FORMAL_DEF]
+-/
+noncomputable def laneEmdenN3Flux
+    (theta : ℝ → ℝ)
+    (xi : ℝ) : ℝ :=
+  xi ^ 2 * deriv theta xi
+
+  /--
+  Derivative of the radial flux.
+
+  J'(xi) =
+    2*xi*theta'(xi) + xi^2*theta''(xi)
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Flux_deriv
+    (theta : ℝ → ℝ)
+    (xi : ℝ)
+    (hderiv : DifferentiableAt ℝ theta xi)
+    (hderiv2 : DifferentiableAt ℝ (deriv theta) xi) :
+
+    deriv (laneEmdenN3Flux theta) xi =
+      2 * xi * deriv theta xi +
+      xi ^ 2 * deriv (deriv theta) xi := by
+
+  unfold laneEmdenN3Flux
+
+  convert
+    (HasDerivAt.mul
+      (show HasDerivAt (fun x : ℝ => x ^ 2)
+        (2 * xi) xi by
+        convert (hasDerivAt_id xi).pow 2 using 1 <;> ring)
+      (hderiv2.hasDerivAt)).deriv
+    using 1 <;> ring
+
+    /--
+  The n=3 Lane-Emden ODE implies the
+  radial flux derivative identity.
+
+  J'(xi) = -xi^2 * theta(xi)^3
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Flux_deriv_eq
+    (theta : ℝ → ℝ)
+    (r xi : ℝ)
+    (hsol : IsLaneEmdenSolutionOn theta r)
+    (hxi : 0 < xi)
+    (hxir : xi < r)
+    (hderiv : DifferentiableAt ℝ theta xi)
+    (hderiv2 : DifferentiableAt ℝ (deriv theta) xi) :
+
+    deriv (laneEmdenN3Flux theta) xi =
+      -laneEmdenN3Integrand theta xi := by
+
+  have hflux :=
+    laneEmdenN3Flux_deriv
+      theta xi hderiv hderiv2
+
+  have hode :
+      xi ^ 2 * deriv (deriv theta) xi +
+      2 * xi * deriv theta xi +
+      xi ^ 2 * theta xi ^ (3 : ℝ) = 0 := by
+
+    exact
+      (interval_solution_equation
+        theta r xi hsol hxi hxir).2
+
+  rw [hflux]
+
+  unfold laneEmdenN3Integrand
+
+  -- Convert the real exponent 3 to a natural power.
+  norm_num only [Real.rpow_ofNat] at hode
+
+  linarith
+
 end Chandrasekhar.LaneEmdenODE
 
