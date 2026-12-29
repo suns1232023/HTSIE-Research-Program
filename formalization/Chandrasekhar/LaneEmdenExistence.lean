@@ -3051,5 +3051,204 @@ FORMAL_OPEN:
 
 No sorry or additional axioms are introduced.
 -/
+
+/-!
+============================================================
+Section 8.7: Metric Contraction
+============================================================
+
+Goal:
+
+  dist (T f) (T g) <= (1/2) * dist f g
+
+where T is the closed-ball endomorphism.
+
+This connects the pointwise contraction
+estimate from Section 6 to the metric
+on the complete closed-ball space.
+
+No fixed-point existence is asserted.
+-/
+
+/-!
+------------------------------------------------------------
+Section 8.7.1: Uniform Difference of Extensions
+------------------------------------------------------------
+-/
+
+/--
+  The distance between two continuous maps
+  bounds the pointwise difference of their
+  extensions on the fixed interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Extensions_difference_bound
+    (f g : LaneEmdenN3FunctionSpace) :
+
+    LaneEmdenN3DifferenceBoundOn
+      (laneEmdenN3Extend f)
+      (laneEmdenN3Extend g)
+      laneEmdenN3Radius
+      (dist f g) := by
+
+  constructor
+
+  · exact dist_nonneg
+
+  · intro s hs hsr
+
+    let x : LaneEmdenN3Interval :=
+      ⟨s, ⟨hs, hsr⟩⟩
+
+    have hf :
+        laneEmdenN3Extend f s = f x := by
+      exact laneEmdenN3Extend_apply f x
+
+    have hg :
+        laneEmdenN3Extend g s = g x := by
+      exact laneEmdenN3Extend_apply g x
+
+    rw [hf, hg]
+
+    have hdist :
+        dist (f x) (g x) ≤ dist f g :=
+      ContinuousMap.dist_le_dist f g x
+
+    simpa [Real.dist_eq] using hdist
+
+/-!
+------------------------------------------------------------
+Section 8.7.2: Pointwise Operator Contraction
+------------------------------------------------------------
+-/
+
+/--
+  The lifted operator satisfies the
+  pointwise contraction estimate.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3BallOperator_pointwise_contraction
+    (f g : LaneEmdenN3BallSpace)
+    (x : LaneEmdenN3Interval) :
+
+    |(laneEmdenN3BallOperator f).1 x -
+      (laneEmdenN3BallOperator g).1 x|
+      ≤ dist f.1 g.1 / 2 := by
+
+  have hfball :=
+    laneEmdenN3ClosedBall_to_unitBall f.1 f.2
+
+  have hgball :=
+    laneEmdenN3ClosedBall_to_unitBall g.1 g.2
+
+  have hD :=
+    laneEmdenN3Extensions_difference_bound
+      f.1 g.1
+
+  have hcontract :=
+    laneEmdenN3_operator_contraction
+      (laneEmdenN3Extend f.1)
+      (laneEmdenN3Extend g.1)
+      laneEmdenN3Radius
+      (dist f.1 g.1)
+      laneEmdenN3Radius_pos
+      laneEmdenN3Radius_le_half
+      hfball hgball hD
+
+  have hx0 : 0 ≤ (x : ℝ) := x.property.1
+
+  have hxr :
+      (x : ℝ) ≤ laneEmdenN3Radius :=
+    x.property.2
+
+  have hpoint :=
+    hcontract (x : ℝ) hx0 hxr
+
+  simpa [laneEmdenN3BallOperator_apply]
+    using hpoint
+
+/-!
+------------------------------------------------------------
+Section 8.7.3: Continuous-Map Metric Contraction
+------------------------------------------------------------
+-/
+
+/--
+  The ball operator is contractive in the
+  uniform metric, with constant 1/2.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3BallOperator_metric_contraction
+    (f g : LaneEmdenN3BallSpace) :
+
+    dist
+      (laneEmdenN3BallOperator f)
+      (laneEmdenN3BallOperator g)
+      ≤ (1 / 2 : ℝ) * dist f g := by
+
+  have hpoint :
+      ∀ x : LaneEmdenN3Interval,
+        dist
+          ((laneEmdenN3BallOperator f).1 x)
+          ((laneEmdenN3BallOperator g).1 x)
+          ≤ dist f.1 g.1 / 2 := by
+
+    intro x
+
+    have h :=
+      laneEmdenN3BallOperator_pointwise_contraction
+        f g x
+
+    simpa [Real.dist_eq] using h
+
+  have hmetric :
+      dist
+        (laneEmdenN3BallOperator f).1
+        (laneEmdenN3BallOperator g).1
+        ≤ dist f.1 g.1 / 2 := by
+
+    apply
+      (ContinuousMap.dist_le
+        (f := (laneEmdenN3BallOperator f).1)
+        (g := (laneEmdenN3BallOperator g).1)
+        (C := dist f.1 g.1 / 2)
+        (by positivity)).2
+
+    exact hpoint
+
+  change
+    dist
+      (laneEmdenN3BallOperator f).1
+      (laneEmdenN3BallOperator g).1
+      ≤
+    (1 / 2 : ℝ) * dist f.1 g.1
+
+  nlinarith
+
+/-!
+============================================================
+Section 8.7: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3Extensions_difference_bound
+  laneEmdenN3BallOperator_pointwise_contraction
+  laneEmdenN3BallOperator_metric_contraction
+
+FORMAL_OPEN:
+
+  Banach fixed-point application
+  Fixed-point existence
+  Fixed-point uniqueness
+  Fixed-point-to-integral bridge
+  Local Lane-Emden solution existence
+  First positive zero existence
+
+No sorry or additional axioms are introduced.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
