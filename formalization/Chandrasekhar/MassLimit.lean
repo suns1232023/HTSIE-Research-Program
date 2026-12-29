@@ -248,7 +248,140 @@ def N3MassEquivalenceGoal
 
   chandrasekharMassFormula
     G K xi1 theta
+    
+/--
+  The n=3 polytropic mass equals the
+  density-independent Chandrasekhar mass formula.
 
+  Assumptions:
+    G > 0
+    K > 0
+    rho_c > 0
+
+  This theorem uses the previously established
+  n3_length_scale_identity.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem n3_mass_equivalence
+    (G K rho_c xi1 : ℝ)
+    (theta : ℝ → ℝ)
+    (hG : 0 < G)
+    (hK : 0 < K)
+    (hrho : 0 < rho_c) :
+
+    polytropicMass
+      G K rho_c 3 xi1 theta =
+
+    chandrasekharMassFormula
+      G K xi1 theta := by
+
+  -- Step 1: Positivity of the normalized coefficient.
+
+  have hA :
+      0 < K / (Real.pi * G) := by
+    apply div_pos hK
+    exact mul_pos Real.pi_pos hG
+
+  -- Step 2: Positivity of the density power.
+
+  have hden :
+      0 < rho_c ^ (2 / 3 : ℝ) := by
+    exact Real.rpow_pos_of_pos hrho _
+
+  -- Step 3: Simplify the n=3 length-scale base.
+
+  have hfrac :
+      4 * K /
+        (4 * Real.pi * G *
+          rho_c ^ (2 / 3 : ℝ)) =
+
+      (K / (Real.pi * G)) /
+        rho_c ^ (2 / 3 : ℝ) := by
+
+    apply (div_eq_div_iff
+      (by positivity)
+      (by positivity)).2
+
+    ring
+
+  -- Step 4: Establish the complete length-scale identity.
+
+  have hscale :
+      (((3 : ℝ) + 1) * K /
+        (4 * Real.pi * G *
+          rho_c ^ (1 - 1 / (3 : ℝ)))) ^
+            (1 / 2 : ℝ) ^ 3 =
+
+      (K / (Real.pi * G)) ^
+        (3 / 2 : ℝ) / rho_c := by
+
+    have hbase :
+        ((3 : ℝ) + 1) * K /
+          (4 * Real.pi * G *
+            rho_c ^ (1 - 1 / (3 : ℝ))) =
+
+        (K / (Real.pi * G)) /
+          rho_c ^ (2 / 3 : ℝ) := by
+
+      rw [show
+        (1 : ℝ) - 1 / 3 = 2 / 3
+        by norm_num]
+
+      calc
+        ((3 : ℝ) + 1) * K /
+            (4 * Real.pi * G *
+              rho_c ^ (2 / 3 : ℝ))
+            =
+          4 * K /
+            (4 * Real.pi * G *
+              rho_c ^ (2 / 3 : ℝ)) := by
+                ring
+
+        _ =
+          (K / (Real.pi * G)) /
+            rho_c ^ (2 / 3 : ℝ) := hfrac
+
+    rw [hbase]
+
+    exact n3_length_scale_identity
+      (K / (Real.pi * G))
+      rho_c
+      hA
+      hrho
+
+  -- Step 5: Expand the two mass definitions.
+
+  change
+    4 * Real.pi * rho_c *
+
+      ((((3 : ℝ) + 1) * K /
+        (4 * Real.pi * G *
+          rho_c ^ (1 - 1 / (3 : ℝ)))) ^
+            (1 / 2 : ℝ)) ^ 3 *
+
+      laneEmdenConstant_n3 theta xi1 =
+
+    4 * Real.pi *
+
+      (K / (Real.pi * G)) ^
+        (3 / 2 : ℝ) *
+
+      laneEmdenConstant_n3 theta xi1
+
+  -- Step 6: Substitute the length-scale identity.
+
+  rw [hscale]
+
+  -- Step 7: Cancel the positive central density.
+
+  have hrho_ne : rho_c ≠ 0 :=
+    ne_of_gt hrho
+
+  field_simp [hrho_ne]
+
+  ring
+  
 /-!
 ============================================================
 Section 3: Conditional Mass Equivalence
