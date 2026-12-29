@@ -6082,5 +6082,273 @@ No new mathematical claims.
 #check laneEmdenN3RealSolution_hasDerivAt_zero
 
 #check laneEmdenN3RealSolution_center
+
+/-!
+============================================================
+Section 15.4:
+Connection to the Original Local Existence Goal
+============================================================
+
+Purpose:
+
+Connect the local n=3 Lane-Emden solution
+constructed in LaneEmdenExistence.lean
+to the original existence goal defined
+in LaneEmdenODE.lean.
+
+Previously established:
+
+1. A canonical local solution exists.
+2. theta(0) = 1.
+3. theta'(0) = 0.
+4. The normalized n=3 Lane-Emden ODE
+   holds for 0 < xi < laneEmdenN3Radius.
+
+This section proves:
+
+1. The original central boundary conditions.
+2. The expanded Lane-Emden equation.
+3. The interval solution predicate.
+4. The original local existence goal.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.4.1:
+Original Central Boundary Conditions
+------------------------------------------------------------
+-/
+
+/--
+  The canonical local solution satisfies
+  the original Lane-Emden central
+  boundary conditions.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_original_BC :
+
+    LaneEmdenBC laneEmdenN3RealSolution := by
+
+  constructor
+
+  · exact
+      laneEmdenN3RealSolution_center
+
+  · exact
+      laneEmdenN3RealSolution_hasDerivAt_zero.deriv
+
+/-!
+------------------------------------------------------------
+Section 15.4.2:
+Expanded Lane-Emden Equation
+------------------------------------------------------------
+-/
+
+/--
+  The canonical local solution satisfies
+  the expanded n=3 Lane-Emden equation
+  at every positive interior radius.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_expanded_ODE
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    xi ^ 2 *
+        deriv (deriv laneEmdenN3RealSolution) xi +
+      2 * xi *
+        deriv laneEmdenN3RealSolution xi +
+      xi ^ 2 *
+        laneEmdenN3RealSolution xi ^ 3 = 0 := by
+
+  have hode :=
+    laneEmdenN3RealSolution_ODE
+      xi hxi hxir
+
+  have hxi_ne : xi ≠ 0 :=
+    ne_of_gt hxi
+
+  calc
+    xi ^ 2 *
+        deriv (deriv laneEmdenN3RealSolution) xi +
+      2 * xi *
+        deriv laneEmdenN3RealSolution xi +
+      xi ^ 2 *
+        laneEmdenN3RealSolution xi ^ 3
+        =
+      xi ^ 2 *
+        (deriv (deriv laneEmdenN3RealSolution) xi +
+          (2 / xi) *
+            deriv laneEmdenN3RealSolution xi +
+          laneEmdenN3RealSolution xi ^ 3) := by
+            field_simp [hxi_ne]
+            ring
+
+    _ = 0 := by
+      rw [hode]
+      ring
+
+/-!
+------------------------------------------------------------
+Section 15.4.3:
+Original Equation Predicate
+------------------------------------------------------------
+-/
+
+/--
+  The canonical local solution satisfies
+  the original LaneEmdenN3Equation
+  predicate on the positive interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_original_equation
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    LaneEmdenN3Equation
+      laneEmdenN3RealSolution xi := by
+
+  unfold LaneEmdenN3Equation
+
+  constructor
+
+  · exact hxi
+
+  · have hexpanded :=
+      laneEmdenN3RealSolution_expanded_ODE
+        xi hxi hxir
+
+    norm_num only [Real.rpow_ofNat]
+
+    exact hexpanded
+
+/-!
+------------------------------------------------------------
+Section 15.4.4:
+Original Interval Solution Predicate
+------------------------------------------------------------
+-/
+
+/--
+  The canonical local solution satisfies
+  the original interval-based
+  Lane-Emden solution predicate.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_original_interval :
+
+    IsLaneEmdenSolutionOn
+      laneEmdenN3RealSolution
+      laneEmdenN3Radius := by
+
+  refine
+    ⟨laneEmdenN3Radius_pos,
+      laneEmdenN3RealSolution_original_BC,
+      ?_⟩
+
+  intro xi hxi hxir
+
+  exact
+    laneEmdenN3RealSolution_original_equation
+      xi hxi hxir
+
+/-!
+------------------------------------------------------------
+Section 15.4.5:
+Original Local Existence Goal
+------------------------------------------------------------
+-/
+
+/--
+  The original local existence goal
+  defined in LaneEmdenODE.lean
+  is satisfied by the canonical solution.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3OriginalLocalExistenceGoal_proved :
+
+    LaneEmdenN3LocalExistenceGoal := by
+
+  unfold LaneEmdenN3LocalExistenceGoal
+
+  refine
+    ⟨laneEmdenN3Radius,
+      laneEmdenN3RealSolution,
+      laneEmdenN3Radius_pos,
+      laneEmdenN3RealSolution_original_BC,
+      ?_⟩
+
+  intro xi hxi hxir
+
+  exact
+    laneEmdenN3RealSolution_original_equation
+      xi hxi hxir
+
+/-!
+------------------------------------------------------------
+Section 15.4.6:
+Existence in the Original Interval Formulation
+------------------------------------------------------------
+-/
+
+/--
+  There exists a positive radius and
+  a function satisfying the original
+  interval-based Lane-Emden predicate.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3OriginalIntervalSolution_exists :
+
+    ∃ (r : ℝ) (theta : ℝ → ℝ),
+      IsLaneEmdenSolutionOn theta r := by
+
+  exact
+    ⟨laneEmdenN3Radius,
+      laneEmdenN3RealSolution,
+      laneEmdenN3RealSolution_original_interval⟩
+
+/-!
+============================================================
+Section 15.4: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3RealSolution_original_BC
+
+  laneEmdenN3RealSolution_expanded_ODE
+
+  laneEmdenN3RealSolution_original_equation
+
+  laneEmdenN3RealSolution_original_interval
+
+  laneEmdenN3OriginalLocalExistenceGoal_proved
+
+  laneEmdenN3OriginalIntervalSolution_exists
+
+FORMAL_OPEN:
+
+  ODE-to-regularized-integral equivalence
+
+  Unconditional local ODE uniqueness
+
+  Global continuation
+
+  First positive zero existence
+
+  Global physical Chandrasekhar n=3 solution
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
