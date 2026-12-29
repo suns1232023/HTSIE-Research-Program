@@ -4159,5 +4159,87 @@ FORMAL_OPEN:
 
 No sorry or additional axioms are introduced.
 -/
+
+/-!
+============================================================
+Section 11.5: Central Normalization
+============================================================
+
+We establish the exact central value
+of the unique local integral solution.
+
+The proof reuses the operator normalization
+already verified in Section 1.2.
+
+No additional assumptions are introduced.
+-/
+
+/--
+  The unique local integral solution
+  satisfies the exact central condition:
+
+    theta(0) = 1
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_center :
+
+    laneEmdenN3RealSolution 0 = 1 := by
+
+  rw [laneEmdenN3RealSolution_fixedPoint_zero]
+
+  exact
+    laneEmdenN3Operator_zero
+      laneEmdenN3RealSolution
+
+/--
+  The continuous-map solution also
+  satisfies the central normalization.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalSolution_center :
+
+    laneEmdenN3LocalSolution
+      ⟨0, by
+        constructor
+        · exact le_refl 0
+        · exact le_of_lt laneEmdenN3Radius_pos
+      ⟩ = 1 := by
+
+  have h :=
+    laneEmdenN3RealSolution_center
+
+  have hext :=
+    laneEmdenN3RealSolution_apply
+      ⟨0, by
+        constructor
+        · exact le_refl 0
+        · exact le_of_lt laneEmdenN3Radius_pos
+      ⟩
+
+  rw [hext] at h
+
+  exact h
+
+/-!
+============================================================
+Section 11.5: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3RealSolution_center
+  laneEmdenN3LocalSolution_center
+
+FORMAL_OPEN:
+
+  Central derivative theta'(0) = 0
+  Explicit integral representation
+  Local Lane-Emden ODE regularity
+  First positive zero existence
+
+No sorry or additional axioms are introduced.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
