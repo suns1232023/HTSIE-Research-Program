@@ -13066,5 +13066,387 @@ No theorem definitions are modified.
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.17:
+Original Flux Regularity Obstruction
+============================================================
+
+Purpose:
+
+Audit the original strong flux regularity
+predicate using its actual definition:
+
+  LaneEmdenN3FluxC1On theta r
+
+which requires:
+
+  0 < r
+
+and:
+
+  ContDiffOn R 1 (laneEmdenN3Flux theta)
+    (Set.Icc 0 r)
+
+Previously established:
+
+  lim_{xi -> r-} J(xi) = -B(r)
+
+  B(r) > 0
+
+  J is not continuous at r globally.
+
+Important distinction:
+
+Global discontinuity does not by itself
+imply failure of relative continuity
+on the closed interval [0,r].
+
+This section proves the precise
+endpoint compatibility obligation.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.17.1:
+Strong Regularity Implies Closed-Interval
+Continuity
+------------------------------------------------------------
+-/
+
+/--
+  The original flux regularity predicate
+  implies continuity of the canonical
+  flux relative to the closed interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_strongFluxC1_continuousOn
+    (hreg :
+      LaneEmdenN3FluxC1On
+        laneEmdenN3RealSolution
+        laneEmdenN3Radius) :
+
+    ContinuousOn
+      (laneEmdenN3Flux
+        laneEmdenN3RealSolution)
+      (Set.Icc 0 laneEmdenN3Radius) := by
+
+  rcases hreg with ⟨hr, hC1⟩
+
+  exact hC1.continuousOn
+
+/-!
+------------------------------------------------------------
+Section 15.7.17.2:
+Continuity at the Right Endpoint
+Within the Closed Interval
+------------------------------------------------------------
+-/
+
+/--
+  Strong regularity implies continuity
+  at r relative to [0,r].
+
+  This is not ordinary global
+  continuity at r.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_strongFluxC1_continuousWithinAt
+    (hreg :
+      LaneEmdenN3FluxC1On
+        laneEmdenN3RealSolution
+        laneEmdenN3Radius) :
+
+    ContinuousWithinAt
+      (laneEmdenN3Flux
+        laneEmdenN3RealSolution)
+      (Set.Icc 0 laneEmdenN3Radius)
+      laneEmdenN3Radius := by
+
+  have hcont :=
+    laneEmdenN3Canonical_strongFluxC1_continuousOn
+      hreg
+
+  exact
+    hcont
+      laneEmdenN3Radius
+      ⟨le_of_lt laneEmdenN3Radius_pos, le_refl _⟩
+
+/-!
+------------------------------------------------------------
+Section 15.7.17.3:
+Left-Interior Continuity
+------------------------------------------------------------
+-/
+
+/--
+  Strong regularity implies continuity
+  at r relative to the open interval
+  (0,r).
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_strongFluxC1_continuousWithinAt_Ioo
+    (hreg :
+      LaneEmdenN3FluxC1On
+        laneEmdenN3RealSolution
+        laneEmdenN3Radius) :
+
+    ContinuousWithinAt
+      (laneEmdenN3Flux
+        laneEmdenN3RealSolution)
+      (Set.Ioo 0 laneEmdenN3Radius)
+      laneEmdenN3Radius := by
+
+  have hcont :=
+    laneEmdenN3Canonical_strongFluxC1_continuousWithinAt
+      hreg
+
+  apply hcont.mono
+
+  intro xi hxi
+
+  exact ⟨le_of_lt hxi.1, le_of_lt hxi.2⟩
+
+/-!
+------------------------------------------------------------
+Section 15.7.17.4:
+Left-Interior Limit
+------------------------------------------------------------
+-/
+
+/--
+  The canonical flux tends to -B(r)
+  when approaching r through (0,r).
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_tendsto_Ioo_right :
+
+    Filter.Tendsto
+      (laneEmdenN3Flux
+        laneEmdenN3RealSolution)
+      (nhdsWithin laneEmdenN3Radius
+        (Set.Ioo 0 laneEmdenN3Radius))
+      (nhds
+        (-laneEmdenN3IntegralB
+          laneEmdenN3RealSolution
+          laneEmdenN3Radius)) := by
+
+  apply
+    laneEmdenN3Canonical_flux_tendsto_left.mono_left
+
+  apply nhdsWithin_mono
+
+  intro xi hxi
+
+  exact hxi.2
+
+/-!
+------------------------------------------------------------
+Section 15.7.17.5:
+Endpoint Value Forced by Strong Regularity
+------------------------------------------------------------
+-/
+
+/--
+  If the original strong regularity
+  predicate holds, the actual endpoint
+  flux value must equal -B(r).
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_strongFluxC1_endpoint_eq
+    (hreg :
+      LaneEmdenN3FluxC1On
+        laneEmdenN3RealSolution
+        laneEmdenN3Radius) :
+
+    laneEmdenN3Flux
+      laneEmdenN3RealSolution
+      laneEmdenN3Radius =
+    -laneEmdenN3IntegralB
+      laneEmdenN3RealSolution
+      laneEmdenN3Radius := by
+
+  have hactual :
+      Filter.Tendsto
+        (laneEmdenN3Flux
+          laneEmdenN3RealSolution)
+        (nhdsWithin laneEmdenN3Radius
+          (Set.Ioo 0 laneEmdenN3Radius))
+        (nhds
+          (laneEmdenN3Flux
+            laneEmdenN3RealSolution
+            laneEmdenN3Radius)) :=
+
+    (laneEmdenN3Canonical_strongFluxC1_continuousWithinAt_Ioo
+      hreg).tendsto
+
+  have hleft :=
+    laneEmdenN3Canonical_flux_tendsto_Ioo_right
+
+  haveI :
+      NeBot
+        (nhdsWithin laneEmdenN3Radius
+          (Set.Ioo 0 laneEmdenN3Radius)) := by
+
+    infer_instance
+
+  exact
+    (tendsto_nhds_unique hactual hleft)
+
+/-!
+------------------------------------------------------------
+Section 15.7.17.6:
+Endpoint Mismatch Obstructs Strong Regularity
+------------------------------------------------------------
+-/
+
+/--
+  If the actual endpoint flux value
+  differs from the interior left limit,
+  the original strong regularity
+  predicate cannot hold.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_not_strongFluxC1_of_endpoint_ne
+    (hendpoint :
+      laneEmdenN3Flux
+        laneEmdenN3RealSolution
+        laneEmdenN3Radius ≠
+      -laneEmdenN3IntegralB
+        laneEmdenN3RealSolution
+        laneEmdenN3Radius) :
+
+    ¬ LaneEmdenN3FluxC1On
+        laneEmdenN3RealSolution
+        laneEmdenN3Radius := by
+
+  intro hreg
+
+  exact
+    hendpoint
+      (laneEmdenN3Canonical_strongFluxC1_endpoint_eq
+        hreg)
+
+/-!
+------------------------------------------------------------
+Section 15.7.17.7:
+Zero Endpoint Flux Obstructs Strong Regularity
+------------------------------------------------------------
+-/
+
+/--
+  If the actual endpoint flux is zero,
+  strong regularity is impossible
+  because B(r) is strictly positive.
+
+  This theorem does not assume that
+  the endpoint value has already
+  been established.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_not_strongFluxC1_of_endpoint_zero
+    (hzero :
+      laneEmdenN3Flux
+        laneEmdenN3RealSolution
+        laneEmdenN3Radius = 0) :
+
+    ¬ LaneEmdenN3FluxC1On
+        laneEmdenN3RealSolution
+        laneEmdenN3Radius := by
+
+  apply
+    laneEmdenN3Canonical_not_strongFluxC1_of_endpoint_ne
+
+  rw [hzero]
+
+  exact
+    Ne.symm
+      laneEmdenN3Canonical_flux_endpoint_limits_ne
+
+/-!
+------------------------------------------------------------
+Section 15.7.17.8:
+Endpoint Value Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3Flux
+
+#check laneEmdenN3RealSolution
+
+#check laneEmdenN3RealSolution_deriv_right
+
+#check laneEmdenN3Canonical_B_pos
+
+#check laneEmdenN3Canonical_flux_tendsto_left
+
+#check laneEmdenN3Canonical_flux_not_continuousAt_right
+
+#check laneEmdenN3Canonical_flux_endpoint_compatible_C1
+
+/-!
+============================================================
+Section 15.7.17: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3Canonical_strongFluxC1_continuousOn
+
+  laneEmdenN3Canonical_strongFluxC1_continuousWithinAt
+
+  laneEmdenN3Canonical_strongFluxC1_continuousWithinAt_Ioo
+
+  laneEmdenN3Canonical_flux_tendsto_Ioo_right
+
+  laneEmdenN3Canonical_strongFluxC1_endpoint_eq
+
+  laneEmdenN3Canonical_not_strongFluxC1_of_endpoint_ne
+
+  laneEmdenN3Canonical_not_strongFluxC1_of_endpoint_zero
+
+MATHEMATICAL CONCLUSION:
+
+  Strong flux regularity forces:
+
+    J(r) = -B(r)
+
+  If J(r) differs from -B(r),
+  the original predicate fails.
+
+  Since B(r) > 0, J(r) = 0
+  is sufficient for failure.
+
+FORMAL_OPEN:
+
+  Establish the actual endpoint
+  value of the canonical flux.
+
+  Remove the endpoint-value condition
+  if supported by the canonical
+  solution definition.
+
+  Audit uniqueness theorems that
+  depend on LaneEmdenN3FluxC1On.
+
+  Broader local ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
+
    
 end Chandrasekhar.LaneEmdenExistence
