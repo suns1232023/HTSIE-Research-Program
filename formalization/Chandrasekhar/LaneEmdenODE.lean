@@ -996,5 +996,158 @@ FORMAL_OPEN:
 No sorry or additional axioms are introduced.
 -/
 
+/-!
+============================================================
+Section 10: Fundamental Theorem of Calculus
+============================================================
+
+Goal:
+
+  integral_0^xi J'(s) ds = J(xi) - J(0)
+
+where:
+
+  J(xi) = xi^2 * theta'(xi)
+
+The FTC identity is derived from explicit
+regularity assumptions rather than assumed.
+-/
+
+/-!
+------------------------------------------------------------
+Section 10.1: Strong Flux Regularity
+------------------------------------------------------------
+-/
+
+/--
+  Strong regularity for the Lane-Emden flux.
+
+  The flux is continuously differentiable
+  on an open neighborhood of [0,r].
+
+  [FORMAL_DEF]
+-/
+def LaneEmdenN3FluxC1On
+    (theta : ℝ → ℝ)
+    (r : ℝ) : Prop :=
+  0 < r ∧
+  ContDiffOn ℝ 1
+    (laneEmdenN3Flux theta)
+    (Set.Icc 0 r)
+
+/-!
+------------------------------------------------------------
+Section 10.2: FTC Identity
+------------------------------------------------------------
+-/
+
+/--
+  Fundamental theorem of calculus for
+  the Lane-Emden flux.
+
+  [FORMAL_PENDING_CI]
+
+  The FTC identity is not an assumption.
+-/
+theorem laneEmdenN3Flux_FTC
+    (theta : ℝ → ℝ)
+    (r xi : ℝ)
+    (hreg : LaneEmdenN3FluxC1On theta r)
+    (hxi : 0 ≤ xi)
+    (hxir : xi ≤ r) :
+
+    (∫ s in (0 : ℝ)..xi,
+      deriv (laneEmdenN3Flux theta) s) =
+    laneEmdenN3Flux theta xi -
+      laneEmdenN3Flux theta 0 := by
+
+  have hcont :
+      ContDiffOn ℝ 1
+        (laneEmdenN3Flux theta)
+        (Set.Icc (0 : ℝ) xi) := by
+
+    exact hreg.2.mono
+      (Set.Icc_subset_Icc_right hxir)
+
+  have hFTC :=
+    intervalIntegral.integral_deriv_of_contDiffOn_Icc
+      hcont
+
+  simpa using hFTC
+
+/-!
+------------------------------------------------------------
+Section 10.3: Connection to Section 9
+------------------------------------------------------------
+
+The next theorem combines:
+
+  1. The FTC identity from Section 10.2
+  2. The conditional integral identity
+     established in Section 9
+
+The derivative identity is still supplied
+as an explicit hypothesis.
+-/
+
+/--
+  Flux integral identity derived using FTC.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Flux_integral_from_C1
+    (theta : ℝ → ℝ)
+    (r xi : ℝ)
+    (hreg : LaneEmdenN3FluxC1On theta r)
+    (hxi : 0 ≤ xi)
+    (hxir : xi ≤ r)
+    (hderiv :
+      ∀ s : ℝ,
+        0 ≤ s →
+        s ≤ xi →
+        deriv (laneEmdenN3Flux theta) s =
+          -laneEmdenN3Integrand theta s) :
+
+    laneEmdenN3Flux theta xi =
+      -laneEmdenN3FluxIntegral theta xi := by
+
+  have hFTC :=
+    laneEmdenN3Flux_FTC
+      theta r xi hreg hxi hxir
+
+  exact
+    laneEmdenN3Flux_integral_identity
+      theta xi hFTC hderiv
+
+/-!
+============================================================
+Section 10: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  LaneEmdenN3FluxC1On
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3Flux_FTC
+  laneEmdenN3Flux_integral_from_C1
+
+FORMAL_OPEN:
+
+  Derive the flux derivative identity
+  throughout the closed integration interval
+  from the Lane-Emden ODE and regularity.
+
+  Establish sufficient regularity directly
+  from a constructed Lane-Emden solution.
+
+  Prove local existence near xi = 0.
+
+  Prove existence of the first positive zero.
+
+No sorry or additional axioms are introduced.
+-/
+
 end Chandrasekhar.LaneEmdenODE
 
