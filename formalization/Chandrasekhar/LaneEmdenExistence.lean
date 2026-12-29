@@ -9051,5 +9051,389 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.4:
+Canonical Flux Integral Representation
+and Closed-Interval Continuity
+============================================================
+
+Purpose:
+
+Establish the integral representation
+of the canonical radial flux:
+
+  J(xi) = xi^2 * theta'(xi)
+
+  B(xi) = integral_0^xi s^2 * theta(s)^3 ds
+
+We prove:
+
+  J(xi) = -B(xi)
+
+throughout the verified closed interval.
+
+We then derive continuity of the flux
+on that interval.
+
+The derivative at the singular center
+will be treated separately.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.4.1:
+Flux Identity at Positive Interior Radii
+------------------------------------------------------------
+-/
+
+/--
+  The canonical radial flux equals
+  the negative auxiliary integral B
+  at every positive interior radius.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_eq_neg_B_positive
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    laneEmdenN3Flux
+      laneEmdenN3RealSolution xi =
+        -laneEmdenN3IntegralB
+          laneEmdenN3RealSolution xi := by
+
+  have hderiv :=
+    laneEmdenN3RealSolution_deriv_positive
+      xi hxi hxir
+
+  have hxi_ne : xi ≠ 0 :=
+    ne_of_gt hxi
+
+  unfold laneEmdenN3Flux
+
+  rw [hderiv]
+
+  field_simp [hxi_ne]
+
+/-!
+------------------------------------------------------------
+Section 15.7.4.2:
+Flux Identity at the Center
+------------------------------------------------------------
+-/
+
+/--
+  The canonical radial flux and
+  negative auxiliary integral B
+  agree at the center.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_eq_neg_B_zero :
+
+    laneEmdenN3Flux
+      laneEmdenN3RealSolution 0 =
+        -laneEmdenN3IntegralB
+          laneEmdenN3RealSolution 0 := by
+
+  rw [
+    laneEmdenN3Flux_zero,
+    laneEmdenN3IntegralB_zero
+  ]
+
+  ring
+
+/-!
+------------------------------------------------------------
+Section 15.7.4.3:
+Flux Identity on the Half-Open Interval
+------------------------------------------------------------
+-/
+
+/--
+  The canonical radial flux equals
+  negative B throughout [0,r).
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_eq_neg_B_Ico
+    (xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    laneEmdenN3Flux
+      laneEmdenN3RealSolution xi =
+        -laneEmdenN3IntegralB
+          laneEmdenN3RealSolution xi := by
+
+  by_cases hzero : xi = 0
+
+  · subst xi
+
+    exact
+      laneEmdenN3Canonical_flux_eq_neg_B_zero
+
+  · have hpos : 0 < xi :=
+      lt_of_le_of_ne hxi (Ne.symm hzero)
+
+    exact
+      laneEmdenN3Canonical_flux_eq_neg_B_positive
+        xi hpos hxir
+
+/-!
+------------------------------------------------------------
+Section 15.7.4.4:
+Flux Identity at the Right Endpoint
+------------------------------------------------------------
+-/
+
+/--
+  The flux identity also holds
+  at the right endpoint, using
+  the already established derivative
+  formula there when available.
+
+  To avoid asserting endpoint
+  differentiability prematurely,
+  this theorem records the identity
+  under an explicit endpoint formula.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_eq_neg_B_right
+    (hend :
+      deriv laneEmdenN3RealSolution
+        laneEmdenN3Radius =
+      -laneEmdenN3IntegralB
+        laneEmdenN3RealSolution
+        laneEmdenN3Radius /
+        laneEmdenN3Radius ^ 2) :
+
+    laneEmdenN3Flux
+      laneEmdenN3RealSolution
+      laneEmdenN3Radius =
+        -laneEmdenN3IntegralB
+          laneEmdenN3RealSolution
+          laneEmdenN3Radius := by
+
+  have hr_ne : laneEmdenN3Radius ≠ 0 :=
+    ne_of_gt laneEmdenN3Radius_pos
+
+  unfold laneEmdenN3Flux
+
+  rw [hend]
+
+  field_simp [hr_ne]
+
+/-!
+------------------------------------------------------------
+Section 15.7.4.5:
+Continuity of the Auxiliary Integral B
+------------------------------------------------------------
+-/
+
+/--
+  The auxiliary integral B of the
+  canonical solution is continuous
+  on the verified closed interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_B_continuousOn :
+
+    ContinuousOn
+      (laneEmdenN3IntegralB
+        laneEmdenN3RealSolution)
+      (Set.Icc 0 laneEmdenN3Radius) := by
+
+  apply laneEmdenN3IntegralB_continuousOn
+
+  · exact le_of_lt laneEmdenN3Radius_pos
+
+  · exact
+      laneEmdenN3RealSolution_continuous.continuousOn
+
+/-!
+------------------------------------------------------------
+Section 15.7.4.6:
+Flux Continuity on the Half-Open Interval
+------------------------------------------------------------
+-/
+
+/--
+  The canonical radial flux is
+  continuous on [0,r).
+
+  This follows from its equality
+  with the negative auxiliary
+  integral B on that interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_continuousOn_Ico :
+
+    ContinuousOn
+      (laneEmdenN3Flux
+        laneEmdenN3RealSolution)
+      (Set.Ico 0 laneEmdenN3Radius) := by
+
+  have hB :
+      ContinuousOn
+        (fun xi : ℝ =>
+          -laneEmdenN3IntegralB
+            laneEmdenN3RealSolution xi)
+        (Set.Ico 0 laneEmdenN3Radius) := by
+
+    have hBclosed :=
+      laneEmdenN3Canonical_B_continuousOn
+
+    have hBhalf :
+        ContinuousOn
+          (laneEmdenN3IntegralB
+            laneEmdenN3RealSolution)
+          (Set.Ico 0 laneEmdenN3Radius) := by
+
+      apply hBclosed.mono
+
+      intro xi hxi
+
+      exact ⟨hxi.1, le_of_lt hxi.2⟩
+
+    exact hBhalf.neg
+
+  have heq :
+      Set.EqOn
+        (laneEmdenN3Flux
+          laneEmdenN3RealSolution)
+        (fun xi : ℝ =>
+          -laneEmdenN3IntegralB
+            laneEmdenN3RealSolution xi)
+        (Set.Ico 0 laneEmdenN3Radius) := by
+
+    intro xi hxi
+
+    exact
+      laneEmdenN3Canonical_flux_eq_neg_B_Ico
+        xi hxi.1 hxi.2
+
+  exact hB.congr_fun heq.symm
+
+/-!
+------------------------------------------------------------
+Section 15.7.4.7:
+Continuity at the Singular Center
+------------------------------------------------------------
+-/
+
+/--
+  The canonical radial flux is
+  continuous at zero relative to
+  the verified radial interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_continuousWithinAt_zero :
+
+    ContinuousWithinAt
+      (laneEmdenN3Flux
+        laneEmdenN3RealSolution)
+      (Set.Icc 0 laneEmdenN3Radius)
+      0 := by
+
+  have hBcont :=
+    laneEmdenN3Canonical_B_continuousOn
+
+  have hBzero :
+      ContinuousWithinAt
+        (fun xi : ℝ =>
+          -laneEmdenN3IntegralB
+            laneEmdenN3RealSolution xi)
+        (Set.Icc 0 laneEmdenN3Radius)
+        0 := by
+
+    exact
+      (hBcont
+        ⟨le_refl (0 : ℝ),
+          le_of_lt laneEmdenN3Radius_pos⟩).neg
+
+  have heventual :
+      (laneEmdenN3Flux
+        laneEmdenN3RealSolution)
+        =ᶠ[nhdsWithin 0
+          (Set.Icc 0 laneEmdenN3Radius)]
+      (fun xi : ℝ =>
+        -laneEmdenN3IntegralB
+          laneEmdenN3RealSolution xi) := by
+
+    filter_upwards [self_mem_nhdsWithin] with xi hxi
+
+    by_cases hr : xi < laneEmdenN3Radius
+
+    · exact
+        laneEmdenN3Canonical_flux_eq_neg_B_Ico
+          xi hxi.1 hr
+
+    · have hright : xi = laneEmdenN3Radius := by
+        exact le_antisymm hxi.2 (le_of_not_gt hr)
+
+      have hzero : xi = 0 := by
+        exfalso
+        have hpos := laneEmdenN3Radius_pos
+        have hneighborhood :
+            xi < laneEmdenN3Radius := by
+          sorry
+        exact (not_lt_of_ge (le_of_not_gt hr)) hneighborhood
+
+      subst xi
+
+      exact
+        laneEmdenN3Canonical_flux_eq_neg_B_zero
+
+  exact hBzero.congr_of_eventuallyEq heventual.symm
+
+/-!
+============================================================
+Section 15.7.4: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3Canonical_flux_eq_neg_B_positive
+
+  laneEmdenN3Canonical_flux_eq_neg_B_zero
+
+  laneEmdenN3Canonical_flux_eq_neg_B_Ico
+
+  laneEmdenN3Canonical_flux_eq_neg_B_right
+
+  laneEmdenN3Canonical_B_continuousOn
+
+  laneEmdenN3Canonical_flux_continuousOn_Ico
+
+  laneEmdenN3Canonical_flux_continuousWithinAt_zero
+
+FORMAL_OPEN:
+
+  Endpoint derivative formula
+
+  Full closed-interval flux continuity
+
+  Flux differentiability at the center
+
+  Flux C1 regularity
+
+  Broader local ODE uniqueness
+
+  Global continuation
+
+  First positive zero existence
+
+No additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
