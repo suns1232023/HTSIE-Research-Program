@@ -3496,5 +3496,243 @@ FORMAL_OPEN:
 
 No sorry or additional axioms are introduced.
 -/
+
+/-!
+============================================================
+Section 10: Fixed Point to Integral Solution
+============================================================
+
+We extract the continuous real-valued function
+from the unique Banach fixed point.
+
+We then establish:
+
+1. Continuity on the radial interval.
+2. Closed-ball membership.
+3. The pointwise integral-operator equation.
+4. The corresponding real-coordinate equation.
+5. Uniqueness within the closed ball.
+
+The differential Lane-Emden equation is not
+yet asserted.
+
+No sorry or additional axioms are introduced.
+-/
+
+/-!
+------------------------------------------------------------
+Section 10.1: Extract the Continuous Solution
+------------------------------------------------------------
+-/
+
+/--
+  The continuous function underlying the
+  unique Banach fixed point.
+
+  [FORMAL_DEF]
+-/
+noncomputable def laneEmdenN3LocalSolution :
+    LaneEmdenN3FunctionSpace :=
+  laneEmdenN3FixedPoint.1
+
+/--
+  The local solution is continuous on
+  the fixed radial interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalSolution_continuous :
+    Continuous
+      (laneEmdenN3LocalSolution :
+        LaneEmdenN3Interval → ℝ) := by
+
+  exact laneEmdenN3LocalSolution.continuous
+
+/-!
+------------------------------------------------------------
+Section 10.2: Closed-Ball Membership
+------------------------------------------------------------
+-/
+
+/--
+  The local solution belongs to the
+  previously constructed closed ball.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalSolution_mem_closedBall :
+    laneEmdenN3LocalSolution ∈
+      LaneEmdenN3ClosedBall := by
+
+  exact laneEmdenN3FixedPoint.2
+
+/--
+  The local solution satisfies the
+  original pointwise unit-ball condition
+  after continuous extension.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalSolution_unitBall :
+
+    LaneEmdenN3UnitBallOn
+      (laneEmdenN3Extend
+        laneEmdenN3LocalSolution)
+      laneEmdenN3Radius := by
+
+  exact
+    laneEmdenN3ClosedBall_to_unitBall
+      laneEmdenN3LocalSolution
+      laneEmdenN3LocalSolution_mem_closedBall
+
+/-!
+------------------------------------------------------------
+Section 10.3: Pointwise Fixed-Point Equation
+------------------------------------------------------------
+-/
+
+/--
+  The extracted continuous function
+  satisfies the regularized integral
+  operator equation at every point
+  of the radial interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalSolution_integral_eq
+    (x : LaneEmdenN3Interval) :
+
+    laneEmdenN3LocalSolution x =
+      laneEmdenN3Operator
+        (laneEmdenN3Extend
+          laneEmdenN3LocalSolution)
+        (x : ℝ) := by
+
+  have h :=
+    congrArg
+      (fun f : LaneEmdenN3BallSpace => f.1 x)
+      laneEmdenN3FixedPoint_eq
+
+  rw [laneEmdenN3BallOperator_apply] at h
+
+  exact h.symm
+
+/-!
+------------------------------------------------------------
+Section 10.4: Real-Coordinate Form
+------------------------------------------------------------
+-/
+
+/--
+  The fixed-point equation expressed
+  using an ordinary real coordinate
+  satisfying 0 <= xi <= 1/2.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalSolution_integral_eq_real
+    (xi : ℝ)
+    (hxi0 : 0 ≤ xi)
+    (hxir : xi ≤ laneEmdenN3Radius) :
+
+    laneEmdenN3Extend
+      laneEmdenN3LocalSolution xi =
+    laneEmdenN3Operator
+      (laneEmdenN3Extend
+        laneEmdenN3LocalSolution)
+      xi := by
+
+  let x : LaneEmdenN3Interval :=
+    ⟨xi, ⟨hxi0, hxir⟩⟩
+
+  have hext :
+      laneEmdenN3Extend
+        laneEmdenN3LocalSolution xi =
+      laneEmdenN3LocalSolution x := by
+
+    exact
+      laneEmdenN3Extend_apply
+        laneEmdenN3LocalSolution x
+
+  rw [hext]
+
+  exact laneEmdenN3LocalSolution_integral_eq x
+
+/-!
+------------------------------------------------------------
+Section 10.5: Uniqueness of Integral Solution
+------------------------------------------------------------
+-/
+
+/--
+  Any closed-ball function satisfying
+  the same pointwise operator equation
+  equals the canonical local solution.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalSolution_unique
+    (f : LaneEmdenN3BallSpace)
+    (hf :
+      ∀ x : LaneEmdenN3Interval,
+        f.1 x =
+          laneEmdenN3Operator
+            (laneEmdenN3Extend f.1)
+            (x : ℝ)) :
+
+    f.1 = laneEmdenN3LocalSolution := by
+
+  have hfixed :
+      laneEmdenN3BallOperator f = f := by
+
+    apply Subtype.ext
+    apply ContinuousMap.ext
+
+    intro x
+
+    have hx := hf x
+
+    rw [laneEmdenN3BallOperator_apply]
+
+    exact hx.symm
+
+  have hcanonical :
+      f = laneEmdenN3FixedPoint := by
+
+    exact
+      laneEmdenN3FixedPoint_unique
+        f hfixed
+
+  exact congrArg Subtype.val hcanonical
+
+/-!
+============================================================
+Section 10.1-10.5: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  laneEmdenN3LocalSolution
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3LocalSolution_continuous
+  laneEmdenN3LocalSolution_mem_closedBall
+  laneEmdenN3LocalSolution_unitBall
+  laneEmdenN3LocalSolution_integral_eq
+  laneEmdenN3LocalSolution_integral_eq_real
+  laneEmdenN3LocalSolution_unique
+
+FORMAL_OPEN:
+
+  Expand operator into explicit integrals
+  Establish central boundary conditions
+  Establish differentiability
+  Connect to the Lane-Emden ODE
+  Establish local ODE solution existence
+  Prove first positive zero existence
+
+No sorry or additional axioms are introduced.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
