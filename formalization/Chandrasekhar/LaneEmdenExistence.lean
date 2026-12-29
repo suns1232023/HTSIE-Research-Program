@@ -6062,5 +6062,132 @@ Section 14.2: Theorem Interface Audit
 #check laneEmdenN3RealSolution_ge_two_thirds
 
 #check laneEmdenN3LocalIntegralSolution_existsUnique
+
+/-!
+============================================================
+Section 15: Local ODE Uniqueness
+============================================================
+
+The ultimate goal is uniqueness of the
+n=3 Lane-Emden initial-value problem.
+
+We first establish the uniqueness bridge
+for continuous functions satisfying the
+regularized integral equation.
+
+The ODE-to-integral implication remains
+a separate mathematical obligation.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.1: Integral Uniqueness Bridge
+------------------------------------------------------------
+-/
+
+/--
+  A continuous function in the closed ball
+  satisfying the regularized integral equation
+  equals the canonical local solution.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3IntegralSolution_eq_canonical
+    (f : LaneEmdenN3FunctionSpace)
+    (hball : f ∈ LaneEmdenN3ClosedBall)
+    (hfixed :
+      ∀ x : LaneEmdenN3Interval,
+        f x =
+          laneEmdenN3Operator
+            (laneEmdenN3Extend f)
+            (x : ℝ)) :
+
+    f = laneEmdenN3LocalSolution := by
+
+  apply laneEmdenN3LocalIntegralSolution_unique
+
+  exact ⟨hball, hfixed⟩
+
+/--
+  Two continuous integral solutions
+  in the specified closed ball coincide.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3IntegralSolutions_eq
+    (f g : LaneEmdenN3FunctionSpace)
+    (hf : LaneEmdenN3IsLocalIntegralSolution f)
+    (hg : LaneEmdenN3IsLocalIntegralSolution g) :
+
+    f = g := by
+
+  have hfc :
+      f = laneEmdenN3LocalSolution :=
+    laneEmdenN3LocalIntegralSolution_unique f hf
+
+  have hgc :
+      g = laneEmdenN3LocalSolution :=
+    laneEmdenN3LocalIntegralSolution_unique g hg
+
+  exact hfc.trans hgc.symm
+
+/-!
+------------------------------------------------------------
+Section 15.2: ODE Uniqueness Under Integral Equivalence
+------------------------------------------------------------
+-/
+
+/--
+  Two local ODE solutions coincide on
+  the verified interval, provided both
+  also satisfy the established integral
+  solution predicate.
+
+  This is conditional uniqueness.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_unique_of_integral
+    (f g : LaneEmdenN3FunctionSpace)
+    (_hfODE :
+      IsLaneEmdenN3LocalODESolution
+        (laneEmdenN3Extend f))
+    (_hgODE :
+      IsLaneEmdenN3LocalODESolution
+        (laneEmdenN3Extend g))
+    (hfIntegral :
+      LaneEmdenN3IsLocalIntegralSolution f)
+    (hgIntegral :
+      LaneEmdenN3IsLocalIntegralSolution g) :
+
+    f = g := by
+
+  exact
+    laneEmdenN3IntegralSolutions_eq
+      f g hfIntegral hgIntegral
+
+/-!
+============================================================
+Section 15.1-15.2: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3IntegralSolution_eq_canonical
+  laneEmdenN3IntegralSolutions_eq
+  laneEmdenN3LocalODE_unique_of_integral
+
+FORMAL_OPEN:
+
+  ODE-to-integral equivalence
+  Unconditional local ODE uniqueness
+  Global continuation
+  First positive zero existence
+
+No sorry or additional axioms.
+-/
+
    
 end Chandrasekhar.LaneEmdenExistence
