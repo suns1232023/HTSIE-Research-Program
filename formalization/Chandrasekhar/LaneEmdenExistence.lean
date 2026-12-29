@@ -2179,5 +2179,253 @@ FORMAL_OPEN:
 
 No sorry or additional axioms are introduced.
 -/ 
+
+/-!
+============================================================
+Section 7: Complete Function Space and Closed Ball
+============================================================
+
+We fix the radial interval:
+
+  I = [0, 1/2]
+
+The ambient function space is:
+
+  X = C(I, Real)
+
+equipped with the uniform metric.
+
+The closed ball is centered at the
+constant function 1, with radius 1.
+
+This section prepares the application
+of Banach's fixed-point theorem.
+
+No fixed-point existence is asserted.
+-/
+
+/-!
+------------------------------------------------------------
+Section 7.1: Fixed Radial Interval
+------------------------------------------------------------
+-/
+
+/--
+  Fixed radius for the local existence proof.
+
+  [FORMAL_DEF]
+-/
+def laneEmdenN3Radius : ℝ :=
+  1 / 2
+
+/--
+  The fixed radius is positive.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Radius_pos :
+    0 < laneEmdenN3Radius := by
+  norm_num [laneEmdenN3Radius]
+
+/--
+  The fixed radius is at most 1/2.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Radius_le_half :
+    laneEmdenN3Radius ≤ (1 / 2 : ℝ) := by
+  norm_num [laneEmdenN3Radius]
+
+/--
+  Closed radial interval [0,1/2].
+
+  [FORMAL_DEF]
+-/
+def LaneEmdenN3Interval : Set ℝ :=
+  Set.Icc 0 laneEmdenN3Radius
+
+/-!
+------------------------------------------------------------
+Section 7.2: Continuous Function Space
+------------------------------------------------------------
+-/
+
+/--
+  Space of continuous real-valued functions
+  on the fixed radial interval.
+
+  [FORMAL_DEF]
+-/
+abbrev LaneEmdenN3FunctionSpace :=
+  C(LaneEmdenN3Interval, ℝ)
+
+/-!
+------------------------------------------------------------
+Section 7.3: Constant Center Function
+------------------------------------------------------------
+-/
+
+/--
+  Constant function equal to 1.
+
+  [FORMAL_DEF]
+-/
+def laneEmdenN3Center :
+    LaneEmdenN3FunctionSpace :=
+  ContinuousMap.const
+    LaneEmdenN3Interval
+    (1 : ℝ)
+
+/--
+  The center function evaluates to 1.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Center_apply
+    (x : LaneEmdenN3Interval) :
+    laneEmdenN3Center x = 1 := by
+  rfl
+
+/-!
+------------------------------------------------------------
+Section 7.4: Closed Ball
+------------------------------------------------------------
+-/
+
+/--
+  Closed unit ball centered at the
+  constant function 1.
+
+  [FORMAL_DEF]
+-/
+def LaneEmdenN3ClosedBall :
+    Set LaneEmdenN3FunctionSpace :=
+  Metric.closedBall laneEmdenN3Center 1
+
+/--
+  The center belongs to the closed ball.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Center_mem_closedBall :
+    laneEmdenN3Center ∈
+      LaneEmdenN3ClosedBall := by
+
+  unfold LaneEmdenN3ClosedBall
+
+  exact Metric.mem_closedBall_self
+    (by norm_num)
+
+/--
+  The closed ball is nonempty.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ClosedBall_nonempty :
+    LaneEmdenN3ClosedBall.Nonempty := by
+
+  exact
+    ⟨laneEmdenN3Center,
+      laneEmdenN3Center_mem_closedBall⟩
+
+/-!
+------------------------------------------------------------
+Section 7.5: Closed-Ball Subtype
+------------------------------------------------------------
+-/
+
+/--
+  Functions belonging to the closed ball.
+
+  [FORMAL_DEF]
+-/
+abbrev LaneEmdenN3BallSpace :=
+  {f : LaneEmdenN3FunctionSpace //
+    f ∈ LaneEmdenN3ClosedBall}
+
+/--
+  The closed-ball subtype is nonempty.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3BallSpace_nonempty :
+    Nonempty LaneEmdenN3BallSpace := by
+
+  exact
+    ⟨⟨laneEmdenN3Center,
+      laneEmdenN3Center_mem_closedBall⟩⟩
+
+/-!
+------------------------------------------------------------
+Section 7.6: Completeness
+------------------------------------------------------------
+
+The ambient continuous-function space
+uses the uniform metric on a compact domain.
+
+The closed-ball subtype inherits its
+metric from the ambient space.
+
+The following declarations check that
+Mathlib supplies the required instances.
+-/
+
+/--
+  The ambient continuous-function space
+  is complete.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3FunctionSpace_complete :
+    CompleteSpace LaneEmdenN3FunctionSpace := by
+
+  infer_instance
+
+/--
+  The closed-ball subtype is complete.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3BallSpace_complete :
+    CompleteSpace LaneEmdenN3BallSpace := by
+
+  infer_instance
+
+/-!
+============================================================
+Section 7: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  laneEmdenN3Radius
+  LaneEmdenN3Interval
+  LaneEmdenN3FunctionSpace
+  laneEmdenN3Center
+  LaneEmdenN3ClosedBall
+  LaneEmdenN3BallSpace
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3Radius_pos
+  laneEmdenN3Radius_le_half
+  laneEmdenN3Center_apply
+  laneEmdenN3Center_mem_closedBall
+  laneEmdenN3ClosedBall_nonempty
+  laneEmdenN3BallSpace_nonempty
+  laneEmdenN3FunctionSpace_complete
+  laneEmdenN3BallSpace_complete
+
+FORMAL_OPEN:
+
+  Connection to LaneEmdenN3UnitBallOn
+  Operator on continuous-function space
+  Operator maps closed ball into itself
+  Contraction in the uniform metric
+  Banach fixed-point application
+  Local Lane-Emden solution existence
+
+No sorry or additional axioms are introduced.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
