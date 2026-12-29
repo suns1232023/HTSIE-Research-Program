@@ -8190,5 +8190,280 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7:
+Local ODE Uniqueness Assumption Reduction
+============================================================
+
+Section 15.7.1:
+Automatic Unit-Ball Membership
+
+Purpose:
+
+Show that the local ODE solution
+predicate already implies the
+unit-ball condition.
+
+The predicate supplies:
+
+  2/3 <= theta(xi) <= 2
+
+on the verified closed interval.
+
+Therefore:
+
+  |theta(xi) - 1| <= 1
+
+The unit-ball assumption can be
+removed from uniqueness statements
+for this class of solutions.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.1.1:
+Pointwise Unit-Ball Bound
+------------------------------------------------------------
+-/
+
+/--
+  Every local ODE solution satisfies
+  the pointwise unit-ball bound.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_unitBall_pointwise
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi ≤ laneEmdenN3Radius) :
+
+    |theta xi - 1| ≤ 1 := by
+
+  rcases hlocal with
+    ⟨_, _, _, _, hbounds⟩
+
+  obtain ⟨hlower, hupper⟩ :=
+    hbounds xi hxi hxir
+
+  apply abs_le.mpr
+
+  constructor
+
+  · linarith
+
+  · linarith
+
+/-!
+------------------------------------------------------------
+Section 15.7.1.2:
+Automatic Unit-Ball Membership
+------------------------------------------------------------
+-/
+
+/--
+  The local ODE solution predicate
+  implies the full unit-ball condition.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_unitBall
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    LaneEmdenN3UnitBallOn
+      theta laneEmdenN3Radius := by
+
+  constructor
+
+  · exact hlocal.1.continuousOn
+
+  · intro xi hxi hxir
+
+    exact
+      laneEmdenN3LocalODE_unitBall_pointwise
+        theta hlocal xi hxi hxir
+
+/-!
+------------------------------------------------------------
+Section 15.7.1.3:
+Closed-Ball Membership of the Restriction
+------------------------------------------------------------
+-/
+
+/--
+  Every local ODE solution restricts
+  to a member of the Banach closed ball.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_restrict_mem_closedBall
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    laneEmdenN3Restrict theta hlocal.1
+      ∈ LaneEmdenN3ClosedBall := by
+
+  exact
+    laneEmdenN3Restrict_mem_closedBall
+      theta
+      hlocal.1
+      (laneEmdenN3LocalODE_unitBall theta hlocal)
+
+/-!
+------------------------------------------------------------
+Section 15.7.1.4:
+Canonical Equality without Explicit Ball Assumption
+------------------------------------------------------------
+-/
+
+/--
+  A local ODE solution satisfying
+  the original interval ODE interface
+  and bridge regularity agrees with
+  the canonical solution.
+
+  The unit-ball assumption is now
+  derived rather than supplied.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_eq_canonical_of_bridge
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hsol :
+      IsLaneEmdenSolutionOn
+        theta laneEmdenN3Radius)
+    (hreg :
+      LaneEmdenN3BridgeRegularOn
+        theta laneEmdenN3Radius)
+    (xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi ≤ laneEmdenN3Radius) :
+
+    theta xi =
+      laneEmdenN3RealSolution xi := by
+
+  exact
+    laneEmdenN3ODE_eq_canonical
+      theta
+      hlocal.1
+      hsol
+      hreg
+      (laneEmdenN3LocalODE_unitBall theta hlocal)
+      xi hxi hxir
+
+/-!
+------------------------------------------------------------
+Section 15.7.1.5:
+Conditional Uniqueness without Explicit Ball Assumptions
+------------------------------------------------------------
+-/
+
+/--
+  Two local ODE solutions coincide
+  on the verified interval, provided
+  both satisfy the original ODE
+  interface and bridge regularity.
+
+  No separate unit-ball assumptions
+  are required.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_unique_of_bridge
+    (theta phi : ℝ → ℝ)
+    (htheta :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hphi :
+      IsLaneEmdenN3LocalODESolution phi)
+    (htheta_sol :
+      IsLaneEmdenSolutionOn
+        theta laneEmdenN3Radius)
+    (hphi_sol :
+      IsLaneEmdenSolutionOn
+        phi laneEmdenN3Radius)
+    (htheta_reg :
+      LaneEmdenN3BridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hphi_reg :
+      LaneEmdenN3BridgeRegularOn
+        phi laneEmdenN3Radius) :
+
+    ∀ xi : ℝ,
+      0 ≤ xi →
+      xi ≤ laneEmdenN3Radius →
+      theta xi = phi xi := by
+
+  intro xi hxi hxir
+
+  have htheta_eq :=
+    laneEmdenN3LocalODE_eq_canonical_of_bridge
+      theta htheta
+      htheta_sol htheta_reg
+      xi hxi hxir
+
+  have hphi_eq :=
+    laneEmdenN3LocalODE_eq_canonical_of_bridge
+      phi hphi
+      hphi_sol hphi_reg
+      xi hxi hxir
+
+  exact htheta_eq.trans hphi_eq.symm
+
+/-!
+============================================================
+Section 15.7.1: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3LocalODE_unitBall_pointwise
+
+  laneEmdenN3LocalODE_unitBall
+
+  laneEmdenN3LocalODE_restrict_mem_closedBall
+
+  laneEmdenN3LocalODE_eq_canonical_of_bridge
+
+  laneEmdenN3LocalODE_unique_of_bridge
+
+ACHIEVEMENT:
+
+  The explicit unit-ball assumption
+  is eliminated for functions satisfying
+  IsLaneEmdenN3LocalODESolution.
+
+REMAINING ASSUMPTIONS:
+
+  IsLaneEmdenSolutionOn
+
+  LaneEmdenN3BridgeRegularOn
+
+FORMAL_OPEN:
+
+  Derive the original ODE interface
+  from the local ODE predicate
+
+  Reduce the bridge regularity
+  assumptions
+
+  Broader local ODE uniqueness
+
+  Global continuation
+
+  First positive zero existence
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
