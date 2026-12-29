@@ -6972,5 +6972,259 @@ FORMAL_OPEN:
 No sorry or additional axioms.
 -/
 
+/-!
+============================================================
+Section 15.5.4:
+Continuity of the Regularized Expression
+at the Center
+============================================================
+
+Purpose:
+
+Prove continuity of the regularized
+integral expression on the verified
+closed radial interval.
+
+We reuse the previously established
+continuity of the regularized operator.
+
+The assumptions are:
+
+  LaneEmdenN3UnitBallOn theta
+    laneEmdenN3Radius
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.5.4.1:
+Value at the Center
+------------------------------------------------------------
+-/
+
+/--
+  The regularized integral expression
+  equals one at the center.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RegularizedExpression_zero
+    (theta : ℝ → ℝ) :
+
+    laneEmdenN3RegularizedExpression theta 0 = 1 := by
+
+  unfold laneEmdenN3RegularizedExpression
+
+  rw [
+    laneEmdenN3IntegralA_zero,
+    laneEmdenN3IntegralB_zero
+  ]
+
+  norm_num
+
+/-!
+------------------------------------------------------------
+Section 15.5.4.2:
+Equality with the Regularized Operator
+------------------------------------------------------------
+-/
+
+/--
+  The regularized expression agrees
+  with the original integral operator
+  throughout the verified interval,
+  under the unit-ball assumption.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RegularizedExpression_eq_operator
+    (theta : ℝ → ℝ)
+    (hball :
+      LaneEmdenN3UnitBallOn
+        theta laneEmdenN3Radius)
+    (xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi ≤ laneEmdenN3Radius) :
+
+    laneEmdenN3RegularizedExpression theta xi =
+      laneEmdenN3Operator theta xi := by
+
+  by_cases hzero : xi = 0
+
+  · subst xi
+
+    rw [
+      laneEmdenN3RegularizedExpression_zero,
+      laneEmdenN3Operator_zero
+    ]
+
+  · have hxi_pos : 0 < xi :=
+      lt_of_le_of_ne hxi (Ne.symm hzero)
+
+    have hcont :
+        ContinuousOn theta (Set.Icc 0 xi) := by
+
+      exact hball.1.mono (by
+        intro s hs
+        exact
+          ⟨hs.1, le_trans hs.2 hxir⟩)
+
+    have hdecomp :=
+      laneEmdenN3Operator_decompose
+        theta xi hxi_pos hcont
+
+    unfold laneEmdenN3RegularizedExpression
+
+    exact hdecomp.symm
+
+/-!
+------------------------------------------------------------
+Section 15.5.4.3:
+Equality on the Closed Interval
+------------------------------------------------------------
+-/
+
+/--
+  The regularized expression and
+  the original operator agree on
+  the entire closed radial interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RegularizedExpression_eqOn
+    (theta : ℝ → ℝ)
+    (hball :
+      LaneEmdenN3UnitBallOn
+        theta laneEmdenN3Radius) :
+
+    Set.EqOn
+      (laneEmdenN3RegularizedExpression theta)
+      (laneEmdenN3Operator theta)
+      (Set.Icc 0 laneEmdenN3Radius) := by
+
+  intro xi hxi
+
+  exact
+    laneEmdenN3RegularizedExpression_eq_operator
+      theta hball xi hxi.1 hxi.2
+
+/-!
+------------------------------------------------------------
+Section 15.5.4.4:
+Continuity on the Closed Interval
+------------------------------------------------------------
+-/
+
+/--
+  The regularized expression is
+  continuous on the entire verified
+  closed radial interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RegularizedExpression_continuousOn
+    (theta : ℝ → ℝ)
+    (hball :
+      LaneEmdenN3UnitBallOn
+        theta laneEmdenN3Radius) :
+
+    ContinuousOn
+      (laneEmdenN3RegularizedExpression theta)
+      (Set.Icc 0 laneEmdenN3Radius) := by
+
+  have hoperator :
+      ContinuousOn
+        (laneEmdenN3Operator theta)
+        (Set.Icc 0 laneEmdenN3Radius) := by
+
+    exact
+      laneEmdenN3Operator_continuousOn
+        theta
+        laneEmdenN3Radius
+        laneEmdenN3Radius_pos
+        laneEmdenN3Radius_le_half
+        hball
+
+  have heq :
+      Set.EqOn
+        (laneEmdenN3RegularizedExpression theta)
+        (laneEmdenN3Operator theta)
+        (Set.Icc 0 laneEmdenN3Radius) := by
+
+    exact
+      laneEmdenN3RegularizedExpression_eqOn
+        theta hball
+
+  exact hoperator.congr_fun heq.symm
+
+/-!
+------------------------------------------------------------
+Section 15.5.4.5:
+Continuity at the Center
+------------------------------------------------------------
+-/
+
+/--
+  The regularized expression is
+  continuous at the center relative
+  to the verified radial interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RegularizedExpression_continuousWithinAt_zero
+    (theta : ℝ → ℝ)
+    (hball :
+      LaneEmdenN3UnitBallOn
+        theta laneEmdenN3Radius) :
+
+    ContinuousWithinAt
+      (laneEmdenN3RegularizedExpression theta)
+      (Set.Icc 0 laneEmdenN3Radius)
+      0 := by
+
+  have hcont :=
+    laneEmdenN3RegularizedExpression_continuousOn
+      theta hball
+
+  exact hcont
+    ⟨le_refl (0 : ℝ),
+      le_of_lt laneEmdenN3Radius_pos⟩
+
+/-!
+============================================================
+Section 15.5.4: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3RegularizedExpression_zero
+
+  laneEmdenN3RegularizedExpression_eq_operator
+
+  laneEmdenN3RegularizedExpression_eqOn
+
+  laneEmdenN3RegularizedExpression_continuousOn
+
+  laneEmdenN3RegularizedExpression_continuousWithinAt_zero
+
+FORMAL_OPEN:
+
+  Extend center continuity beyond
+  the current unit-ball assumption
+
+  Connect the flux integral formula
+  to the regularized expression
+
+  ODE-to-regularized-integral conversion
+
+  Unconditional local ODE uniqueness
+
+  Global continuation
+
+  First positive zero existence
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
