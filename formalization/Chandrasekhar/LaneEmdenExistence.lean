@@ -1608,5 +1608,87 @@ FORMAL_OPEN:
 
 No sorry or additional axioms are introduced.
 -/
+
+/-!
+============================================================
+Section 5.5: Center Continuity and Full Self-Mapping
+============================================================
+
+We combine:
+
+  1. Continuity on (0,r].
+  2. Quadratic control near xi = 0.
+
+The final goal is:
+
+  T : B_r -> B_r
+
+where B_r is the continuous-function unit ball.
+-/
+
+/--
+  The operator is continuous at the center
+  relative to the interval [0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Operator_continuousWithinAt_zero
+    (theta : ℝ → ℝ)
+    (r : ℝ)
+    (hr : 0 < r)
+    (hrhalf : r ≤ (1 / 2 : ℝ))
+    (hball : LaneEmdenN3UnitBallOn theta r) :
+
+    ContinuousWithinAt
+      (laneEmdenN3Operator theta)
+      (Set.Icc 0 r)
+      0 := by
+
+  apply Metric.continuousWithinAt_iff.mpr
+
+  intro ε hε
+
+  let δ : ℝ := min 1 (ε * 3 / 4)
+
+  have hδ : 0 < δ := by
+    dsimp [δ]
+    positivity
+
+  refine ⟨δ, hδ, ?_⟩
+
+  intro xi hxi hdist
+
+  have hbound :=
+    laneEmdenN3Operator_center_quadratic_bound
+      theta r xi hr hrhalf hball hxi.1 hxi.2
+
+  have hxi_nonneg : 0 ≤ xi := hxi.1
+
+  have hxi_lt : xi < δ := by
+    have habs : |xi| < δ := by
+      simpa [Real.dist_eq] using hdist
+    simpa [abs_of_nonneg hxi_nonneg] using habs
+
+  have hδ_one : δ ≤ 1 := min_le_left _ _
+
+  have hδ_eps : δ ≤ ε * 3 / 4 :=
+    min_le_right _ _
+
+  have hxi_one : xi < 1 :=
+    lt_of_lt_of_le hxi_lt hδ_one
+
+  have hsq : xi ^ 2 ≤ xi := by
+    nlinarith
+
+  rw [Real.dist_eq]
+
+  calc
+    |laneEmdenN3Operator theta xi -
+      laneEmdenN3Operator theta 0|
+        ≤ (4 / 3 : ℝ) * xi ^ 2 := hbound
+    _ ≤ (4 / 3 : ℝ) * xi := by
+      nlinarith
+    _ < ε := by
+      nlinarith
    
 end Chandrasekhar.LaneEmdenExistence
