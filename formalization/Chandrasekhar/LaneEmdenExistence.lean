@@ -7829,5 +7829,366 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.6.2:
+Conditional Local ODE Uniqueness
+============================================================
+
+Purpose:
+
+Connect the conditional ODE-to-integral
+bridge with the Banach fixed-point
+uniqueness theorem.
+
+Assumptions:
+
+1. Continuous theta.
+2. Original local Lane-Emden ODE.
+3. Verified bridge regularity.
+4. Local unit-ball membership.
+
+Conclusion:
+
+Every such solution agrees with the
+canonical Lane-Emden solution on
+[0, laneEmdenN3Radius].
+
+This is conditional local uniqueness.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.6.2.1:
+Operator Agreement under Restriction
+------------------------------------------------------------
+-/
+
+/--
+  The original regularized operator
+  and the operator applied to the
+  clamped extension of the restriction
+  agree throughout the verified interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Operator_restrict_eq
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi ≤ laneEmdenN3Radius) :
+
+    laneEmdenN3Operator
+      (laneEmdenN3Extend
+        (laneEmdenN3Restrict theta hcont))
+      xi =
+    laneEmdenN3Operator theta xi := by
+
+  by_cases hzero : xi = 0
+
+  · subst xi
+    simp [laneEmdenN3Operator]
+
+  · have hxi_pos : 0 < xi :=
+      lt_of_le_of_ne hxi (Ne.symm hzero)
+
+    unfold laneEmdenN3Operator
+
+    rw [if_pos hxi_pos, if_pos hxi_pos]
+
+    congr 1
+
+    apply intervalIntegral.integral_congr
+
+    intro s hs
+
+    unfold laneEmdenN3OperatorIntegrand
+
+    have hs0 : 0 ≤ s :=
+      le_of_lt hs.1
+
+    have hsxi : s ≤ xi :=
+      le_of_lt hs.2
+
+    rw [
+      laneEmdenN3Extend_restrict_apply
+        theta hcont s hs0
+        (le_trans hsxi hxir)
+    ]
+
+/-!
+------------------------------------------------------------
+Section 15.6.2.2:
+Restricted Function is an Integral Solution
+------------------------------------------------------------
+-/
+
+/--
+  Every admissible local ODE solution
+  restricts to an integral fixed point
+  in the verified closed ball.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ODE_restrict_isIntegralSolution
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (hsol :
+      IsLaneEmdenSolutionOn
+        theta laneEmdenN3Radius)
+    (hreg :
+      LaneEmdenN3BridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hball :
+      LaneEmdenN3UnitBallOn
+        theta laneEmdenN3Radius) :
+
+    LaneEmdenN3IsLocalIntegralSolution
+      (laneEmdenN3Restrict theta hcont) := by
+
+  constructor
+
+  · exact
+      laneEmdenN3Restrict_mem_closedBall
+        theta hcont hball
+
+  · intro x
+
+    have hx0 : 0 ≤ (x : ℝ) :=
+      x.property.1
+
+    have hxr :
+        (x : ℝ) ≤ laneEmdenN3Radius :=
+      x.property.2
+
+    have hfixed :
+        theta (x : ℝ) =
+          laneEmdenN3Operator theta (x : ℝ) := by
+
+      exact
+        laneEmdenN3ODE_integral_equation
+          theta hcont hsol hreg hball
+          (x : ℝ) hx0 hxr
+
+    have hoperator :
+        laneEmdenN3Operator
+          (laneEmdenN3Extend
+            (laneEmdenN3Restrict theta hcont))
+          (x : ℝ) =
+        laneEmdenN3Operator theta (x : ℝ) := by
+
+      exact
+        laneEmdenN3Operator_restrict_eq
+          theta hcont (x : ℝ) hx0 hxr
+
+    calc
+      laneEmdenN3Restrict theta hcont x
+          = theta (x : ℝ) := by
+              exact
+                laneEmdenN3Restrict_apply
+                  theta hcont x
+
+      _ = laneEmdenN3Operator
+            theta (x : ℝ) := hfixed
+
+      _ = laneEmdenN3Operator
+            (laneEmdenN3Extend
+              (laneEmdenN3Restrict theta hcont))
+            (x : ℝ) := hoperator.symm
+
+/-!
+------------------------------------------------------------
+Section 15.6.2.3:
+Uniqueness of the Restricted Solution
+------------------------------------------------------------
+-/
+
+/--
+  Every admissible local ODE solution
+  restricts to the canonical Banach
+  fixed point.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ODE_restrict_eq_canonical
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (hsol :
+      IsLaneEmdenSolutionOn
+        theta laneEmdenN3Radius)
+    (hreg :
+      LaneEmdenN3BridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hball :
+      LaneEmdenN3UnitBallOn
+        theta laneEmdenN3Radius) :
+
+    laneEmdenN3Restrict theta hcont =
+      laneEmdenN3LocalSolution := by
+
+  apply laneEmdenN3LocalIntegralSolution_unique
+
+  exact
+    laneEmdenN3ODE_restrict_isIntegralSolution
+      theta hcont hsol hreg hball
+
+/-!
+------------------------------------------------------------
+Section 15.6.2.4:
+Pointwise Equality with the Canonical Solution
+------------------------------------------------------------
+-/
+
+/--
+  Every admissible local ODE solution
+  equals the canonical real-valued
+  Lane-Emden solution on the verified
+  closed radial interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ODE_eq_canonical
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (hsol :
+      IsLaneEmdenSolutionOn
+        theta laneEmdenN3Radius)
+    (hreg :
+      LaneEmdenN3BridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hball :
+      LaneEmdenN3UnitBallOn
+        theta laneEmdenN3Radius)
+    (xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi ≤ laneEmdenN3Radius) :
+
+    theta xi =
+      laneEmdenN3RealSolution xi := by
+
+  let x : LaneEmdenN3Interval :=
+    ⟨xi, ⟨hxi, hxir⟩⟩
+
+  have hcanonical :=
+    laneEmdenN3ODE_restrict_eq_canonical
+      theta hcont hsol hreg hball
+
+  have hpoint :
+      laneEmdenN3Restrict theta hcont x =
+        laneEmdenN3LocalSolution x := by
+
+    exact congrArg
+      (fun f : LaneEmdenN3FunctionSpace => f x)
+      hcanonical
+
+  calc
+    theta xi =
+        laneEmdenN3Restrict theta hcont x := by
+          rfl
+
+    _ = laneEmdenN3LocalSolution x := hpoint
+
+    _ = laneEmdenN3RealSolution xi := by
+          exact
+            (laneEmdenN3RealSolution_apply x).symm
+
+/-!
+------------------------------------------------------------
+Section 15.6.2.5:
+Conditional Local ODE Uniqueness
+------------------------------------------------------------
+-/
+
+/--
+  Any two admissible local n=3
+  Lane-Emden ODE solutions coincide
+  throughout the verified interval.
+
+  This theorem retains the explicit
+  regularity and unit-ball assumptions.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ODE_unique_on_interval
+    (theta phi : ℝ → ℝ)
+    (htheta_cont : Continuous theta)
+    (hphi_cont : Continuous phi)
+    (htheta_sol :
+      IsLaneEmdenSolutionOn
+        theta laneEmdenN3Radius)
+    (hphi_sol :
+      IsLaneEmdenSolutionOn
+        phi laneEmdenN3Radius)
+    (htheta_reg :
+      LaneEmdenN3BridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hphi_reg :
+      LaneEmdenN3BridgeRegularOn
+        phi laneEmdenN3Radius)
+    (htheta_ball :
+      LaneEmdenN3UnitBallOn
+        theta laneEmdenN3Radius)
+    (hphi_ball :
+      LaneEmdenN3UnitBallOn
+        phi laneEmdenN3Radius) :
+
+    ∀ xi : ℝ,
+      0 ≤ xi →
+      xi ≤ laneEmdenN3Radius →
+      theta xi = phi xi := by
+
+  intro xi hxi hxir
+
+  have htheta :=
+    laneEmdenN3ODE_eq_canonical
+      theta htheta_cont
+      htheta_sol htheta_reg htheta_ball
+      xi hxi hxir
+
+  have hphi :=
+    laneEmdenN3ODE_eq_canonical
+      phi hphi_cont
+      hphi_sol hphi_reg hphi_ball
+      xi hxi hxir
+
+  exact htheta.trans hphi.symm
+
+/-!
+============================================================
+Section 15.6.2: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3Operator_restrict_eq
+
+  laneEmdenN3ODE_restrict_isIntegralSolution
+
+  laneEmdenN3ODE_restrict_eq_canonical
+
+  laneEmdenN3ODE_eq_canonical
+
+  laneEmdenN3ODE_unique_on_interval
+
+FORMAL_OPEN:
+
+  Remove unnecessary bridge regularity
+  assumptions where mathematically justified
+
+  Establish uniqueness for a broader
+  class of local ODE solutions
+
+  Global continuation
+
+  First positive zero existence
+
+  Global Chandrasekhar n=3 solution
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
