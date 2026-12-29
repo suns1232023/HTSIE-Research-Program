@@ -2661,5 +2661,181 @@ FORMAL_OPEN:
 
 No sorry or additional axioms are introduced.
 -/
+
+/-!
+============================================================
+Section 8.5: Continuous Function Operator
+============================================================
+
+We lift the previously verified real-function
+operator to the continuous-function space.
+
+The construction uses the clamped extension
+defined in Section 8.
+
+The operator is first constructed for
+functions belonging to the unit ball.
+
+No fixed-point existence is asserted.
+-/
+
+/--
+  A continuous-map closed-ball member
+  satisfies the old pointwise unit-ball
+  condition after extension.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ClosedBall_to_unitBall
+    (f : LaneEmdenN3FunctionSpace)
+    (hf : f ∈ LaneEmdenN3ClosedBall) :
+
+    LaneEmdenN3UnitBallOn
+      (laneEmdenN3Extend f)
+      laneEmdenN3Radius := by
+
+  constructor
+
+  · exact
+      (laneEmdenN3Extend_continuous f).continuousOn
+
+  · intro xi hxi hxir
+
+    have hx :
+        xi ∈ LaneEmdenN3Interval :=
+      ⟨hxi, hxir⟩
+
+    let x : LaneEmdenN3Interval := ⟨xi, hx⟩
+
+    have hext :
+        laneEmdenN3Extend f xi = f x := by
+      exact laneEmdenN3Extend_apply f x
+
+    have hdist :
+        dist (f x) (laneEmdenN3Center x) ≤ 1 := by
+
+      have hmem :
+          dist f laneEmdenN3Center ≤ 1 := by
+        exact Metric.mem_closedBall.mp hf
+
+      exact le_trans
+        (ContinuousMap.dist_le_dist f laneEmdenN3Center x)
+        hmem
+
+    rw [laneEmdenN3Center_apply] at hdist
+
+    rw [Real.dist_eq] at hdist
+
+    simpa [hext] using hdist
+
+/-!
+------------------------------------------------------------
+Section 8.5.2: Lifted Operator on the Ball
+------------------------------------------------------------
+-/
+
+/--
+  The extended real-function operator
+  preserves the old unit-ball condition.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ExtendedOperator_unitBall
+    (f : LaneEmdenN3FunctionSpace)
+    (hf : f ∈ LaneEmdenN3ClosedBall) :
+
+    LaneEmdenN3UnitBallOn
+      (laneEmdenN3Operator
+        (laneEmdenN3Extend f))
+      laneEmdenN3Radius := by
+
+  have hball :=
+    laneEmdenN3ClosedBall_to_unitBall f hf
+
+  exact
+    laneEmdenN3Operator_unitBall_selfMap
+      (laneEmdenN3Extend f)
+      laneEmdenN3Radius
+      laneEmdenN3Radius_pos
+      laneEmdenN3Radius_le_half
+      hball
+
+/-!
+------------------------------------------------------------
+Section 8.5.3: Continuous Operator Construction
+------------------------------------------------------------
+-/
+
+/--
+  Lift the operator to the continuous
+  function space for a closed-ball member.
+
+  [FORMAL_DEF]
+-/
+noncomputable def laneEmdenN3ContinuousOperator
+    (f : LaneEmdenN3FunctionSpace)
+    (hf : f ∈ LaneEmdenN3ClosedBall) :
+    LaneEmdenN3FunctionSpace :=
+
+  ⟨
+    fun x : LaneEmdenN3Interval =>
+      laneEmdenN3Operator
+        (laneEmdenN3Extend f) (x : ℝ),
+
+    by
+      have hball :=
+        laneEmdenN3ExtendedOperator_unitBall f hf
+
+      exact hball.1.comp_continuous
+        continuous_subtype_val
+  ⟩
+
+/--
+  The lifted operator evaluates to
+  the original real-function operator.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ContinuousOperator_apply
+    (f : LaneEmdenN3FunctionSpace)
+    (hf : f ∈ LaneEmdenN3ClosedBall)
+    (x : LaneEmdenN3Interval) :
+
+    laneEmdenN3ContinuousOperator f hf x =
+      laneEmdenN3Operator
+        (laneEmdenN3Extend f) (x : ℝ) := by
+
+  rfl
+
+/-!
+============================================================
+Section 8.5: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3ClosedBall_to_unitBall
+  laneEmdenN3ExtendedOperator_unitBall
+  laneEmdenN3ContinuousOperator_apply
+
+FORMAL_DEF:
+
+  laneEmdenN3ContinuousOperator
+
+FORMAL_OPEN:
+
+  Prove lifted operator output belongs
+  to LaneEmdenN3ClosedBall.
+
+  Define an endomap on LaneEmdenN3BallSpace.
+
+  Prove contraction in the uniform metric.
+
+  Apply Banach's fixed-point theorem.
+
+  Prove local Lane-Emden solution existence.
+
+No sorry or additional axioms are introduced.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
