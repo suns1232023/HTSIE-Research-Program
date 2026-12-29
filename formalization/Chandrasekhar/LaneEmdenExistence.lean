@@ -5167,5 +5167,240 @@ FORMAL_OPEN:
 
 No sorry or additional axioms are introduced.
 -/
+
+/-!
+============================================================
+Section 12.4: First Derivative Formula
+============================================================
+
+We prove the first derivative formula for
+the unique local Lane-Emden integral solution.
+
+For 0 < xi < 1/2:
+
+  theta'(xi) = -B(xi) / xi^2
+
+where:
+
+  B(xi) = integral_0^xi s^2 * theta(s)^3 ds
+
+No second derivative or ODE identity
+is asserted in this section.
+-/
+
+/-!
+------------------------------------------------------------
+Section 12.4.1: Decomposed Expression
+------------------------------------------------------------
+-/
+
+/--
+  The expression obtained from the
+  auxiliary integral decomposition.
+
+  [FORMAL_DEF]
+-/
+noncomputable def laneEmdenN3DecomposedSolution
+    (xi : ℝ) : ℝ :=
+  1 -
+    laneEmdenN3IntegralA
+      laneEmdenN3RealSolution xi +
+    laneEmdenN3IntegralB
+      laneEmdenN3RealSolution xi / xi
+
+/-!
+------------------------------------------------------------
+Section 12.4.2: Derivative of Decomposition
+------------------------------------------------------------
+-/
+
+/--
+  The decomposed expression has derivative
+  -B(xi)/xi^2 at every nonzero xi.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3DecomposedSolution_hasDerivAt
+    (xi : ℝ)
+    (hxi : xi ≠ 0) :
+
+    HasDerivAt
+      laneEmdenN3DecomposedSolution
+      (-
+        laneEmdenN3IntegralB
+          laneEmdenN3RealSolution xi / xi ^ 2)
+      xi := by
+
+  have hA :=
+    laneEmdenN3RealIntegralA_hasDerivAt xi
+
+  have hB :=
+    laneEmdenN3RealIntegralB_hasDerivAt xi
+
+  have hid :
+      HasDerivAt
+        (fun x : ℝ => x)
+        1 xi := by
+    convert hasDerivAt_id xi using 1
+
+  have hdiv :=
+    hB.div hid hxi
+
+  have hconst :
+      HasDerivAt
+        (fun _ : ℝ => (1 : ℝ))
+        0 xi := by
+    exact hasDerivAt_const xi 1
+
+  have htotal :=
+    (hconst.sub hA).add hdiv
+
+  have hsimplify :
+      0 -
+        xi * laneEmdenN3RealSolution xi ^ 3 +
+        ((xi ^ 2 *
+          laneEmdenN3RealSolution xi ^ 3) * xi -
+          laneEmdenN3IntegralB
+            laneEmdenN3RealSolution xi * 1) /
+          xi ^ 2 =
+      -
+        laneEmdenN3IntegralB
+          laneEmdenN3RealSolution xi / xi ^ 2 := by
+
+    field_simp
+    ring
+
+  unfold laneEmdenN3DecomposedSolution
+
+  convert htotal using 1
+
+  exact hsimplify.symm
+
+/-!
+------------------------------------------------------------
+Section 12.4.3: Local Equality
+------------------------------------------------------------
+-/
+
+/--
+  The actual solution agrees with the
+  decomposed expression at every positive
+  radius within the verified interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_eq_decomposed
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi ≤ laneEmdenN3Radius) :
+
+    laneEmdenN3RealSolution xi =
+      laneEmdenN3DecomposedSolution xi := by
+
+  exact
+    laneEmdenN3RealSolution_decompose
+      xi hxi hxir
+
+/-!
+------------------------------------------------------------
+Section 12.4.4: First Derivative of Local Solution
+------------------------------------------------------------
+-/
+
+/--
+  The unique local solution has the
+  expected first derivative at every
+  interior positive radius.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_hasDerivAt_positive
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    HasDerivAt
+      laneEmdenN3RealSolution
+      (-
+        laneEmdenN3IntegralB
+          laneEmdenN3RealSolution xi / xi ^ 2)
+      xi := by
+
+  have hdecomp :=
+    laneEmdenN3DecomposedSolution_hasDerivAt
+      xi (ne_of_gt hxi)
+
+  have heq :
+      laneEmdenN3RealSolution =ᶠ[nhds xi]
+        laneEmdenN3DecomposedSolution := by
+
+    have hmem :
+        Set.Ioo 0 laneEmdenN3Radius ∈ nhds xi := by
+
+      exact
+        (isOpen_Ioo.mem_nhds
+          ⟨hxi, hxir⟩)
+
+    filter_upwards [hmem] with x hx
+
+    exact
+      laneEmdenN3RealSolution_eq_decomposed
+        x hx.1 (le_of_lt hx.2)
+
+  exact
+    hdecomp.congr_of_eventuallyEq
+      heq.symm
+
+/-!
+------------------------------------------------------------
+Section 12.4.5: Ordinary Derivative Formula
+------------------------------------------------------------
+-/
+
+/--
+  Explicit first derivative formula
+  on the positive interior interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_deriv_positive
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    deriv laneEmdenN3RealSolution xi =
+      -
+        laneEmdenN3IntegralB
+          laneEmdenN3RealSolution xi / xi ^ 2 := by
+
+  exact
+    (laneEmdenN3RealSolution_hasDerivAt_positive
+      xi hxi hxir).deriv
+
+/-!
+============================================================
+Section 12.4: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  laneEmdenN3DecomposedSolution
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3DecomposedSolution_hasDerivAt
+  laneEmdenN3RealSolution_eq_decomposed
+  laneEmdenN3RealSolution_hasDerivAt_positive
+  laneEmdenN3RealSolution_deriv_positive
+
+FORMAL_OPEN:
+
+  Second derivative of the local solution
+  Lane-Emden ODE identity
+  Local ODE solution existence theorem
+  First positive zero existence
+
+No sorry or additional axioms are introduced.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
