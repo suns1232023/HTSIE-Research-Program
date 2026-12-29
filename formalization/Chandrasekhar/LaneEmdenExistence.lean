@@ -3968,5 +3968,117 @@ FORMAL_OPEN:
 
 No sorry or additional axioms are introduced.
 -/
+
+/-!
+============================================================
+Section 11.3: Local Solution Bounds
+============================================================
+
+We establish rigorous pointwise bounds
+for the unique local integral solution.
+
+These bounds follow from the closed-ball
+condition already verified.
+
+The exact central value and derivative
+remain to be proved from the operator.
+-/
+
+/--
+  The local solution is nonnegative
+  throughout the verified interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_nonneg
+    (xi : ℝ)
+    (hxi0 : 0 ≤ xi)
+    (hxir : xi ≤ laneEmdenN3Radius) :
+
+    0 ≤ laneEmdenN3RealSolution xi := by
+
+  have hball :=
+    laneEmdenN3LocalSolution_unitBall
+
+  have hbound :
+      |laneEmdenN3RealSolution xi - 1| ≤ 1 := by
+
+    simpa [laneEmdenN3RealSolution]
+      using hball.2 xi hxi0 hxir
+
+  have h := (abs_le.mp hbound).1
+
+  linarith
+
+/--
+  The local solution is at most 2
+  throughout the verified interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_le_two
+    (xi : ℝ)
+    (hxi0 : 0 ≤ xi)
+    (hxir : xi ≤ laneEmdenN3Radius) :
+
+    laneEmdenN3RealSolution xi ≤ 2 := by
+
+  have hball :=
+    laneEmdenN3LocalSolution_unitBall
+
+  have hbound :
+      |laneEmdenN3RealSolution xi - 1| ≤ 1 := by
+
+    simpa [laneEmdenN3RealSolution]
+      using hball.2 xi hxi0 hxir
+
+  have h := (abs_le.mp hbound).2
+
+  linarith
+
+/--
+  Combined local solution bounds.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_bounds
+    (xi : ℝ)
+    (hxi0 : 0 ≤ xi)
+    (hxir : xi ≤ laneEmdenN3Radius) :
+
+    0 ≤ laneEmdenN3RealSolution xi ∧
+      laneEmdenN3RealSolution xi ≤ 2 := by
+
+  constructor
+
+  · exact
+      laneEmdenN3RealSolution_nonneg
+        xi hxi0 hxir
+
+  · exact
+      laneEmdenN3RealSolution_le_two
+        xi hxi0 hxir
+
+/-!
+============================================================
+Section 11.3: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3RealSolution_nonneg
+  laneEmdenN3RealSolution_le_two
+  laneEmdenN3RealSolution_bounds
+
+FORMAL_OPEN:
+
+  Exact central value theta(0) = 1
+  Central derivative theta'(0) = 0
+  Explicit integral representation
+  Local Lane-Emden ODE regularity
+  First positive zero existence
+
+No sorry or additional axioms are introduced.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
