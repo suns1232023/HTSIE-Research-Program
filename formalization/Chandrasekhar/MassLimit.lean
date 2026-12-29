@@ -337,6 +337,68 @@ theorem eosCoefficient_mu_e_factorization
 
   ring
 
+/--
+  Positivity of the EOS base coefficient.
+
+  All physical parameters are positive.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem eosBaseCoefficient_pos
+    (p : ChandrasekharParams) :
+    0 < eosBaseCoefficient p := by
+
+  unfold eosBaseCoefficient
+
+  have hfirst :
+      0 < p.hbar * p.c / 4 := by
+    exact div_pos
+      (mul_pos p.hbar_pos p.c_pos)
+      (by norm_num)
+
+  have hsecond :
+      0 < (3 / Real.pi) ^ (1 / 3 : ℝ) := by
+    apply Real.rpow_pos_of_pos
+    exact div_pos (by norm_num) Real.pi_pos
+
+  have hthird :
+      0 < p.m_H ^ (-(4 / 3 : ℝ)) := by
+    exact Real.rpow_pos_of_pos p.m_H_pos _
+
+  exact mul_pos (mul_pos hfirst hsecond) hthird
+
+  /--
+  EOS coefficient scaling under the 3/2 power.
+
+  (eosCoefficient p)^(3/2)
+    =
+  (eosBaseCoefficient p)^(3/2) * p.mu_e^(-2)
+
+  [FORMAL_PENDING_CI]
+-/
+theorem eosCoefficient_rpow_scaling
+    (p : ChandrasekharParams) :
+
+    (eosCoefficient p) ^ (3 / 2 : ℝ) =
+
+    (eosBaseCoefficient p) ^ (3 / 2 : ℝ) *
+      p.mu_e ^ (-(2 : ℝ)) := by
+
+  have hbase :
+      0 < eosBaseCoefficient p :=
+    eosBaseCoefficient_pos p
+
+  have hmu :
+      0 < p.mu_e ^ (-(4 / 3 : ℝ)) := by
+    exact Real.rpow_pos_of_pos p.mu_e_pos _
+
+  rw [eosCoefficient_mu_e_factorization p]
+
+  rw [Real.mul_rpow
+    (le_of_lt hbase)
+    (le_of_lt hmu)]
+
+  rw [mu_e_scaling_exponent p.mu_e p.mu_e_pos]
   
   /-!
   ============================================================
