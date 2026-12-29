@@ -3764,5 +3764,113 @@ No new mathematical claims are introduced.
 #check laneEmdenN3Radius_pos
 
 #check laneEmdenN3Radius_le_half
+
+/-!
+============================================================
+Section 11.1: Unique Local Integral Fixed Point
+============================================================
+
+This section packages the previously proved
+existence and uniqueness results into a
+single theorem about continuous functions.
+
+No ODE regularity is asserted.
+No new axioms or sorry are introduced.
+-/
+
+/--
+  A continuous function is a local integral
+  fixed point if it belongs to the closed ball
+  and satisfies the regularized operator
+  equation throughout the radial interval.
+-/
+def LaneEmdenN3IsLocalIntegralSolution
+    (f : LaneEmdenN3FunctionSpace) : Prop :=
+
+  f ∈ LaneEmdenN3ClosedBall ∧
+    ∀ x : LaneEmdenN3Interval,
+      f x =
+        laneEmdenN3Operator
+          (laneEmdenN3Extend f)
+          (x : ℝ)
+
+/--
+  The canonical Banach fixed point satisfies
+  the local integral-solution predicate.
+-/
+theorem laneEmdenN3LocalSolution_isIntegralSolution :
+    LaneEmdenN3IsLocalIntegralSolution
+      laneEmdenN3LocalSolution := by
+
+  constructor
+
+  · exact laneEmdenN3LocalSolution_mem_closedBall
+
+  · intro x
+    exact laneEmdenN3LocalSolution_integral_eq x
+
+/--
+  Every local integral solution in the
+  specified closed ball is the canonical
+  Banach fixed point.
+-/
+theorem laneEmdenN3LocalIntegralSolution_unique
+    (f : LaneEmdenN3FunctionSpace)
+    (hf : LaneEmdenN3IsLocalIntegralSolution f) :
+    f = laneEmdenN3LocalSolution := by
+
+  let fb : LaneEmdenN3BallSpace :=
+    ⟨f, hf.1⟩
+
+  have hfixed :
+      ∀ x : LaneEmdenN3Interval,
+        fb.1 x =
+          laneEmdenN3Operator
+            (laneEmdenN3Extend fb.1)
+            (x : ℝ) := by
+
+    intro x
+    exact hf.2 x
+
+  exact laneEmdenN3LocalSolution_unique fb hfixed
+
+/--
+  There exists exactly one continuous
+  local integral solution in the closed ball.
+-/
+theorem laneEmdenN3LocalIntegralSolution_existsUnique :
+    ∃! f : LaneEmdenN3FunctionSpace,
+      LaneEmdenN3IsLocalIntegralSolution f := by
+
+  refine
+    ⟨laneEmdenN3LocalSolution,
+      laneEmdenN3LocalSolution_isIntegralSolution,
+      ?_⟩
+
+  intro f hf
+
+  exact laneEmdenN3LocalIntegralSolution_unique f hf
+
+/-!
+============================================================
+Section 11.1: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+  LaneEmdenN3IsLocalIntegralSolution
+
+FORMAL_PENDING_CI:
+  laneEmdenN3LocalSolution_isIntegralSolution
+  laneEmdenN3LocalIntegralSolution_unique
+  laneEmdenN3LocalIntegralSolution_existsUnique
+
+FORMAL_OPEN:
+  Explicit integral representation
+  Central boundary conditions
+  Differentiability and ODE regularity
+  First positive zero existence
+
+No sorry or additional axioms are introduced.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
