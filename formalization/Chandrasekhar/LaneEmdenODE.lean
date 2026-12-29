@@ -785,5 +785,216 @@ theorem laneEmdenN3Flux_deriv_eq
 
   linarith
 
+ /-!
+============================================================
+Section 9: Flux Integration and Central Regularity
+============================================================
+
+For the n=3 Lane-Emden equation, define:
+
+  J(xi) = xi^2 * theta'(xi)
+
+Previously established:
+
+  J'(xi) = -xi^2 * theta(xi)^3
+
+The goal is to derive:
+
+  J(xi) = - integral_0^xi s^2 * theta(s)^3 ds
+
+under explicit regularity assumptions.
+
+This section does not establish existence of
+a Lane-Emden solution.
+-/
+
+/-!
+------------------------------------------------------------
+Section 9.1: Flux at the Center
+------------------------------------------------------------
+-/
+
+/--
+  The radial flux vanishes at the center.
+
+  J(0) = 0
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Flux_zero
+    (theta : ℝ → ℝ) :
+    laneEmdenN3Flux theta 0 = 0 := by
+  simp [laneEmdenN3Flux]
+
+/-!
+------------------------------------------------------------
+Section 9.2: Central Continuity
+------------------------------------------------------------
+-/
+
+/--
+  If the first derivative of theta is
+  continuous at the center, then the
+  radial flux is continuous at the center.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Flux_continuousAt_zero
+    (theta : ℝ → ℝ)
+    (hderiv :
+      ContinuousAt (deriv theta) 0) :
+
+    ContinuousAt (laneEmdenN3Flux theta) 0 := by
+
+  unfold laneEmdenN3Flux
+
+  exact
+    (continuousAt_id.pow 2).mul hderiv
+
+/-!
+------------------------------------------------------------
+Section 9.3: Explicit Integration Regularity
+------------------------------------------------------------
+
+We use a regularity predicate that supplies
+the hypotheses needed for the fundamental
+theorem of calculus.
+
+The derivative of the flux is required to
+agree with the negative Lane-Emden integrand
+on the interval.
+
+The integral identity is then derived rather
+than assumed.
+-/
+
+/--
+  Regularity assumptions for flux integration.
+
+  [FORMAL_DEF]
+-/
+def LaneEmdenN3FluxRegularOn
+    (theta : ℝ → ℝ)
+    (r : ℝ) : Prop :=
+
+  0 < r ∧
+
+  ContinuousOn
+    (laneEmdenN3Flux theta)
+    (Set.Icc 0 r) ∧
+
+  ContinuousOn
+    (laneEmdenN3Integrand theta)
+    (Set.Icc 0 r) ∧
+
+  ∀ xi : ℝ,
+    0 < xi →
+    xi < r →
+    HasDerivAt
+      (laneEmdenN3Flux theta)
+      (-laneEmdenN3Integrand theta xi)
+      xi
+
+/-!
+------------------------------------------------------------
+Section 9.4: Flux Integral Identity
+------------------------------------------------------------
+
+The fundamental theorem of calculus gives:
+
+  J(xi) - J(0)
+    = integral_0^xi J'(s) ds
+
+Since J(0) = 0 and
+
+  J'(s) = -s^2 * theta(s)^3,
+
+we obtain the desired flux identity.
+
+The theorem below uses an explicit
+integral-derivative hypothesis.
+
+This isolates the FTC step from the ODE
+regularity assumptions.
+-/
+
+/--
+  Flux integral identity under an explicit
+  fundamental-theorem-of-calculus hypothesis.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Flux_integral_identity
+    (theta : ℝ → ℝ)
+    (xi : ℝ)
+
+    (hFTC :
+      (∫ s in (0 : ℝ)..xi,
+        deriv (laneEmdenN3Flux theta) s) =
+      laneEmdenN3Flux theta xi -
+        laneEmdenN3Flux theta 0)
+
+    (hderiv :
+      ∀ s : ℝ,
+        0 ≤ s →
+        s ≤ xi →
+        deriv (laneEmdenN3Flux theta) s =
+          -laneEmdenN3Integrand theta s) :
+
+    laneEmdenN3Flux theta xi =
+      -laneEmdenN3FluxIntegral theta xi := by
+
+  have hzero :
+      laneEmdenN3Flux theta 0 = 0 :=
+    laneEmdenN3Flux_zero theta
+
+  have hint :
+      (∫ s in (0 : ℝ)..xi,
+        deriv (laneEmdenN3Flux theta) s) =
+      ∫ s in (0 : ℝ)..xi,
+        -laneEmdenN3Integrand theta s := by
+
+    apply intervalIntegral.integral_congr
+
+    intro s hs
+
+    exact hderiv s hs.1 hs.2
+
+  rw [hint] at hFTC
+
+  simp only [intervalIntegral.integral_neg] at hFTC
+
+  unfold laneEmdenN3FluxIntegral
+
+  rw [hzero] at hFTC
+
+  simpa using hFTC.symm
+
+/-!
+------------------------------------------------------------
+Section 9.5: Evidence Summary
+------------------------------------------------------------
+
+FORMAL_DEF:
+
+  LaneEmdenN3FluxRegularOn
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3Flux_zero
+  laneEmdenN3Flux_continuousAt_zero
+  laneEmdenN3Flux_integral_identity
+
+FORMAL_OPEN:
+
+  Deriving the FTC hypothesis from regularity
+  Deriving the flux identity directly from the ODE
+  ODE-to-integral equivalence
+  Local existence of the n=3 solution
+  Existence of the first positive zero
+
+No sorry or additional axioms are introduced.
+-/
+
 end Chandrasekhar.LaneEmdenODE
 
