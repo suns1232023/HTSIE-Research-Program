@@ -324,6 +324,52 @@ theorem chandrasekhar_density_independent_of_equivalence
       h1
       h2
 
+/--
+  Unconditional central-density independence
+  of the idealized n=3 polytropic mass.
+
+  The result follows directly from the
+  verified theorem in MassLimit.lean.
+
+  No mass-equivalence hypotheses are required.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem chandrasekhar_density_independent
+    (model : ChandrasekharModel)
+    (rho_c1 rho_c2 : ℝ)
+    (hrho1 : 0 < rho_c1)
+    (hrho2 : 0 < rho_c2) :
+
+    polytropicMass
+      model.params.G
+      (eosCoefficient model.params)
+      rho_c1
+      3
+      model.xi1
+      model.theta =
+
+    polytropicMass
+      model.params.G
+      (eosCoefficient model.params)
+      rho_c2
+      3
+      model.xi1
+      model.theta := by
+
+  exact
+    Chandrasekhar.MassLimit.n3_mass_density_independent
+      model.params.G
+      (eosCoefficient model.params)
+      rho_c1
+      rho_c2
+      model.xi1
+      model.theta
+      model.params.G_pos
+      (eosCoefficient_pos model.params)
+      hrho1
+      hrho2
+
 /-!
 ============================================================
 Section 6: Unconditional Mass Independence Goal
@@ -368,6 +414,27 @@ def ChandrasekharMassIndependenceGoal
       3
       model.xi1
       model.theta
+
+ /--
+  The previously stated mass-independence goal
+  is now established.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem chandrasekhar_mass_independence_goal_proved
+    (model : ChandrasekharModel) :
+
+    ChandrasekharMassIndependenceGoal model := by
+
+  intro rho_c1 rho_c2 hrho1 hrho2
+
+  exact
+    chandrasekhar_density_independent
+      model
+      rho_c1
+      rho_c2
+      hrho1
+      hrho2     
 
 /-!
 ============================================================
@@ -526,6 +593,10 @@ FORMAL_PENDING_CI:
 
   chandrasekhar_mass_value_exists_and_positive
 
+  chandrasekhar_density_independent
+
+  chandrasekhar_mass_independence_goal_proved
+
 FORMAL_OPEN:
 
   1. Existence of the required n=3
@@ -535,10 +606,7 @@ FORMAL_OPEN:
      polytropicMass at n=3 and the
      density-independent mass expression.
 
-  3. Unconditional central-density
-     independence.
-
-  4. Complete mass-limit theorem over
+  3. Complete mass-limit theorem over
      an admissible stellar configuration class.
 
 PHYSICAL_OPEN:
