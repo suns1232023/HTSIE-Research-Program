@@ -11519,5 +11519,309 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.12:
+Strict Positivity of the Endpoint Flux Integral
+============================================================
+
+Purpose:
+
+Establish the quantitative lower bound
+
+  B(r) >= 1/81 > 0
+
+for the canonical Lane-Emden n=3 solution,
+where r = 1/2.
+
+Then discharge the nonzero-integral
+condition from Section 15.7.11.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.12.1:
+Lower Bound for the Cubic Solution
+------------------------------------------------------------
+-/
+
+theorem laneEmdenN3Canonical_cube_lower_bound
+    (s : ℝ)
+    (hs0 : 0 ≤ s)
+    (hsr : s ≤ laneEmdenN3Radius) :
+
+    (8 / 27 : ℝ) ≤
+      laneEmdenN3RealSolution s ^ 3 := by
+
+  have htheta :
+      (2 / 3 : ℝ) ≤
+        laneEmdenN3RealSolution s :=
+    laneEmdenN3RealSolution_ge_two_thirds
+      s hs0 hsr
+
+  have hnonneg :
+      0 ≤ laneEmdenN3RealSolution s := by
+    linarith
+
+  nlinarith [sq_nonneg
+    (laneEmdenN3RealSolution s - 2 / 3)]
+
+/-!
+------------------------------------------------------------
+Section 15.7.12.2:
+Pointwise Integrand Lower Bound
+------------------------------------------------------------
+-/
+
+theorem laneEmdenN3Canonical_integrand_lower_bound
+    (s : ℝ)
+    (hs0 : 0 ≤ s)
+    (hsr : s ≤ laneEmdenN3Radius) :
+
+    (8 / 27 : ℝ) * s ^ 2 ≤
+      laneEmdenN3IntegrandB
+        laneEmdenN3RealSolution s := by
+
+  have hcube :=
+    laneEmdenN3Canonical_cube_lower_bound
+      s hs0 hsr
+
+  have hsquare : 0 ≤ s ^ 2 :=
+    sq_nonneg s
+
+  unfold laneEmdenN3IntegrandB
+
+  nlinarith [mul_nonneg
+    hsquare
+    (sub_nonneg.mpr hcube)]
+
+/-!
+------------------------------------------------------------
+Section 15.7.12.3:
+Integrability of the Comparison Function
+------------------------------------------------------------
+-/
+
+theorem laneEmdenN3Canonical_lower_integrable :
+
+    IntervalIntegrable
+      (fun s : ℝ => (8 / 27 : ℝ) * s ^ 2)
+      MeasureTheory.volume
+      0
+      laneEmdenN3Radius := by
+
+  exact
+    ((continuous_const.mul
+      (continuous_id.pow 2))).intervalIntegrable
+      0 laneEmdenN3Radius
+
+/-!
+------------------------------------------------------------
+Section 15.7.12.4:
+Integrability of the Canonical Integrand
+------------------------------------------------------------
+-/
+
+theorem laneEmdenN3Canonical_integrand_integrable :
+
+    IntervalIntegrable
+      (laneEmdenN3IntegrandB
+        laneEmdenN3RealSolution)
+      MeasureTheory.volume
+      0
+      laneEmdenN3Radius := by
+
+  have hcont :
+      Continuous
+        (laneEmdenN3IntegrandB
+          laneEmdenN3RealSolution) := by
+
+    unfold laneEmdenN3IntegrandB
+
+    exact
+      (continuous_id.pow 2).mul
+        (laneEmdenN3RealSolution_continuous.pow 3)
+
+  exact
+    hcont.intervalIntegrable
+      0 laneEmdenN3Radius
+
+/-!
+------------------------------------------------------------
+Section 15.7.12.5:
+Integral Comparison
+------------------------------------------------------------
+-/
+
+theorem laneEmdenN3Canonical_B_integral_lower_bound :
+
+    (∫ s in (0 : ℝ)..laneEmdenN3Radius,
+        (8 / 27 : ℝ) * s ^ 2)
+      ≤
+    laneEmdenN3IntegralB
+      laneEmdenN3RealSolution
+      laneEmdenN3Radius := by
+
+  unfold laneEmdenN3IntegralB
+
+  apply intervalIntegral.integral_mono_on
+    (le_of_lt laneEmdenN3Radius_pos)
+    laneEmdenN3Canonical_lower_integrable
+    laneEmdenN3Canonical_integrand_integrable
+
+  intro s hs
+
+  exact
+    laneEmdenN3Canonical_integrand_lower_bound
+      s hs.1 hs.2
+
+/-!
+------------------------------------------------------------
+Section 15.7.12.6:
+Evaluation of the Comparison Integral
+------------------------------------------------------------
+-/
+
+theorem laneEmdenN3Canonical_lower_integral_value :
+
+    (∫ s in (0 : ℝ)..laneEmdenN3Radius,
+        (8 / 27 : ℝ) * s ^ 2)
+      = (1 / 81 : ℝ) := by
+
+  rw [intervalIntegral.integral_const_mul]
+
+  rw [intervalIntegral.integral_pow]
+
+  unfold laneEmdenN3Radius
+
+  norm_num
+
+/-!
+------------------------------------------------------------
+Section 15.7.12.7:
+Quantitative Lower Bound for B(r)
+------------------------------------------------------------
+-/
+
+theorem laneEmdenN3Canonical_B_ge_one_eighty_one :
+
+    (1 / 81 : ℝ) ≤
+      laneEmdenN3IntegralB
+        laneEmdenN3RealSolution
+        laneEmdenN3Radius := by
+
+  rw [← laneEmdenN3Canonical_lower_integral_value]
+
+  exact
+    laneEmdenN3Canonical_B_integral_lower_bound
+
+/-!
+------------------------------------------------------------
+Section 15.7.12.8:
+Strict Positivity of B(r)
+------------------------------------------------------------
+-/
+
+theorem laneEmdenN3Canonical_B_pos :
+
+    0 <
+      laneEmdenN3IntegralB
+        laneEmdenN3RealSolution
+        laneEmdenN3Radius := by
+
+  have h :=
+    laneEmdenN3Canonical_B_ge_one_eighty_one
+
+  linarith
+
+/-!
+------------------------------------------------------------
+Section 15.7.12.9:
+Unconditional Endpoint Limit Distinction
+------------------------------------------------------------
+-/
+
+theorem laneEmdenN3Canonical_flux_endpoint_limits_ne :
+
+    -laneEmdenN3IntegralB
+      laneEmdenN3RealSolution
+      laneEmdenN3Radius ≠ (0 : ℝ) := by
+
+  exact
+    laneEmdenN3Canonical_flux_endpoint_limits_distinct_of_pos
+      laneEmdenN3Canonical_B_pos
+
+/-!
+------------------------------------------------------------
+Section 15.7.12.10:
+Strict Ordering of Endpoint Limit Values
+------------------------------------------------------------
+-/
+
+theorem laneEmdenN3Canonical_flux_left_limit_neg :
+
+    -laneEmdenN3IntegralB
+      laneEmdenN3RealSolution
+      laneEmdenN3Radius < (0 : ℝ) := by
+
+  exact neg_neg.mpr laneEmdenN3Canonical_B_pos
+
+/-!
+============================================================
+Section 15.7.12: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3Canonical_cube_lower_bound
+
+  laneEmdenN3Canonical_integrand_lower_bound
+
+  laneEmdenN3Canonical_lower_integrable
+
+  laneEmdenN3Canonical_integrand_integrable
+
+  laneEmdenN3Canonical_B_integral_lower_bound
+
+  laneEmdenN3Canonical_lower_integral_value
+
+  laneEmdenN3Canonical_B_ge_one_eighty_one
+
+  laneEmdenN3Canonical_B_pos
+
+  laneEmdenN3Canonical_flux_endpoint_limits_ne
+
+  laneEmdenN3Canonical_flux_left_limit_neg
+
+MATHEMATICAL CONCLUSION:
+
+  B(r) >= 1/81 > 0
+
+  Left flux limit = -B(r) < 0
+
+  Right flux limit = 0
+
+  Hence the two one-sided flux limits
+  are distinct.
+
+FORMAL_OPEN:
+
+  Formal theorem proving endpoint
+  discontinuity of the canonical flux.
+
+  Appropriate closed-interval
+  regularity formulation.
+
+  Broader local ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
