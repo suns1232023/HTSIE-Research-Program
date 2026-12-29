@@ -4080,5 +4080,84 @@ FORMAL_OPEN:
 
 No sorry or additional axioms are introduced.
 -/
+
+/-!
+============================================================
+Section 11.4: Central Value Condition
+============================================================
+
+Goal:
+
+  theta(0) = 1
+
+We first extract the fixed-point equation
+at the center.
+
+The remaining mathematical obligation is
+to establish that the integral operator
+takes the value 1 at zero.
+
+No sorry or new axioms are introduced.
+-/
+
+/--
+  The local solution satisfies the
+  fixed-point equation at xi = 0.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_fixedPoint_zero :
+
+    laneEmdenN3RealSolution 0 =
+      laneEmdenN3Operator
+        laneEmdenN3RealSolution 0 := by
+
+  exact
+    laneEmdenN3RealSolution_integral_eq
+      0
+      (le_refl 0)
+      (le_of_lt laneEmdenN3Radius_pos)
+
+/--
+  If the integral operator has its
+  expected central value, the local
+  solution satisfies theta(0) = 1.
+
+  This is a conditional bridge theorem,
+  not yet an unconditional proof of
+  the central boundary condition.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_center_of_operator_zero
+    (hzero :
+      laneEmdenN3Operator
+        laneEmdenN3RealSolution 0 = 1) :
+
+    laneEmdenN3RealSolution 0 = 1 := by
+
+  rw [laneEmdenN3RealSolution_fixedPoint_zero]
+
+  exact hzero
+
+/-!
+============================================================
+Section 11.4: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3RealSolution_fixedPoint_zero
+  laneEmdenN3RealSolution_center_of_operator_zero
+
+FORMAL_OPEN:
+
+  Prove the operator value at zero
+  Establish theta(0) = 1 unconditionally
+  Establish theta'(0) = 0
+  Prove local ODE regularity
+
+No sorry or additional axioms are introduced.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
