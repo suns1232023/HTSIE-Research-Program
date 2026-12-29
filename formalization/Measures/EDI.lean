@@ -1,200 +1,317 @@
 /-
   Measures/EDI.lean
   =================
-  Effective Dimension Index (EDI) — Formal Definition and Properties
 
-  EDI measures the effective dimensionality of the accessible state space.
-  Core HTSIE claim: spectral dimension flows from 3D volume to 2D area.
+  Effective Dimensionality Index (EDI)
+  General Formalization and Properties
 
-  Key questions Lean helps answer:
-    1. Does A₂ ⊆ A₁ imply d_eff(A₂) ≤ d_eff(A₁)?
-       Answer: NOT in general (Hausdorff dim counterexample).
-    2. What additional conditions ensure EDI monotonicity?
-    3. What is the precise definition of "spectral dimension flow"?
+  This module complements:
+    HTSIE/Dimension/EDI.lean
 
-  [FORMAL_VERIFIED] where no sorry appears.
-  [FORMAL_OPEN] where sorry is present (with explanation).
+  It does not replace the existing finite-state EDI.
+
+  Research scope:
+    1. Log-cardinality EDI
+    2. Monotonicity under set inclusion
+    3. Strict monotonicity for finite nonempty sets
+    4. Abstract spectral dimension flow
+    5. General EDI measures
+    6. Conditional EDI reduction under constraints
+
+  Evidence status:
+    [FORMAL_PENDING_CI] Executable declarations
+    [FORMAL_OPEN] Spectral dimension construction
+    [CONJECTURE] Physical dimensional flow claims
+
+  No sorry or additional axioms are introduced.
 -/
 
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Data.Real.Basic
 import Mathlib.Data.Set.Basic
-import Mathlib.Data.Set.Finite.Basic
-import Mathlib.Tactic.NormCast
 import Mathlib.Data.Finset.Basic
 import Mathlib.Data.Finset.Card
+import Mathlib.Tactic
+
 import HTSIE.Basic
+import HTSIE.Constraint
+
+namespace HTSIE.Measures
 
 open Real Set
 
 /-!
-## Section 1: EDI Candidate Definitions
+## Section 1: Log-Cardinality EDI
 
-We provide multiple candidate definitions and analyze their properties.
-The choice of definition determines which HTSIE claims are provable.
+For finite accessible-state sets:
+
+  EDI(A) = log(|A|)
+
+The logarithm is the natural logarithm.
+
+This definition is distinct from the physical
+spectral dimension.
 -/
 
 /--
-  EDI Definition 1: Log-cardinality (for finite state spaces).
-  d_eff(A) = log₂(|A|)
+  Log-cardinality EDI.
 
-  This is the simplest definition. It is monotone (A₂ ⊆ A₁ ⟹ d_eff(A₂) ≤ d_eff(A₁)).
-  [FORMAL_VERIFIED]
+  [FORMAL_DEF]
 -/
-noncomputable def EDI_logcard (A : Finset ℕ) : ℝ :=
-  Real.log A.card
+noncomputable def EDI_logcard
+    (A : Finset ℕ) : ℝ :=
+  Real.log (A.card : ℝ)
 
 /--
-  EDI_logcard is monotone: A₂ ⊆ A₁ ⟹ EDI(A₂) ≤ EDI(A₁).
-  [FORMAL_VERIFIED]
+  EDI_logcard is monotone under set inclusion.
+
+  If A₂ is a subset of A₁, then:
+
+    EDI(A₂) ≤ EDI(A₁)
+
+  [FORMAL_PENDING_CI]
 -/
-lemma EDI_logcard_monotone (A₁ A₂ : Finset ℕ) (hsub : A₂ ⊆ A₁) :
+theorem EDI_logcard_monotone
+    (A₁ A₂ : Finset ℕ)
+    (hsub : A₂ ⊆ A₁) :
     EDI_logcard A₂ ≤ EDI_logcard A₁ := by
+
   unfold EDI_logcard
-  rcases Nat.eq_zero_or_pos A₂.card with h | h
-  · simp [h, Real.log_nonpos]
-  · apply Real.log_le_log (by exact_mod_cast h)
-    exact_mod_cast Finset.card_le_card hsub
+
+  have hcard : A₂.card ≤ A₁.card :=
+    Finset.card_le_card hsub
+
+  by_cases hzero : A₂.card = 0
+
+  · simp only [hzero, Nat.cast_zero, Real.log_zero]
+
+    by_cases hA₁ : A₁.card = 0
+
+    · simp [hA₁]
+
+    · have hpos : 0 < A₁.card :=
+        Nat.pos_of_ne_zero hA₁
+
+      have hreal : (1 : ℝ) ≤ A₁.card := by
+        exact_mod_cast hpos
+
+      exact Real.log_nonneg hreal
+
+  · have hpos : 0 < A₂.card :=
+      Nat.pos_of_ne_zero hzero
+
+    have hreal : (0 : ℝ) < A₂.card := by
+      exact_mod_cast hpos
+
+    have hcard_real :
+        (A₂.card : ℝ) ≤ (A₁.card : ℝ) := by
+      exact_mod_cast hcard
+
+    exact Real.log_le_log hreal hcard_real
 
 /--
-  EDI Definition 2: Spectral dimension (abstract).
-  d_s(t) = -2 * d(log P(t)) / d(log t)
-  where P(t) is the return probability of a random walk at time t.
+  Strict monotonicity for finite nonempty sets.
 
-  This is the physically motivated definition for HTSIE.
-  [FORMAL_OPEN] — requires random walk / heat kernel formalism.
+  If A₂ is a proper subset of A₁ and A₂ is nonempty,
+  then EDI(A₂) < EDI(A₁).
+
+  [FORMAL_PENDING_CI]
 -/
--- noncomputable def EDI_spectral (P : ℝ → ℝ) (t : ℝ) : ℝ :=
---   -2 * deriv (fun t => Real.log (P t)) t / deriv Real.log t
--- [FORMAL_OPEN]: requires differentiability assumptions on P
-
-/-!
-## Section 2: The Critical Counterexample
-
-Does A₂ ⊆ A₁ imply d_eff(A₂) ≤ d_eff(A₁)?
-For Hausdorff dimension: NO.
--/
-
-/--
-  COUNTEREXAMPLE: Subset does NOT imply smaller Hausdorff dimension.
-
-  Classical example: The Cantor set C ⊂ [0,1] satisfies:
-  - C ⊊ [0,1] (proper subset)
-  - dim_H(C) = log(2)/log(3) ≈ 0.631
-  - dim_H([0,1]) = 1
-  So dim_H(C) < dim_H([0,1]) — in this case subset DOES give smaller dim.
-
-  But consider: C ⊂ [0,1] where C is a fat Cantor set with dim_H = 1.
-  Then dim_H(C) = dim_H([0,1]) = 1, but C ⊊ [0,1].
-
-  More dramatically: ℚ ∩ [0,1] ⊊ [0,1], but dim_H(ℚ ∩ [0,1]) = 0 < 1.
-  So subset CAN give smaller dim, but it's not guaranteed to be STRICTLY smaller.
-
-  The key issue: for HTSIE, we need STRICT decrease of EDI with constraint increase.
-  This requires additional regularity assumptions.
-
-  [FORMAL_OPEN] — full Hausdorff dimension theory requires Mathlib.MeasureTheory.Measure.Hausdorff
--/
--- theorem hausdorff_dim_not_strictly_monotone : ... -- [FORMAL_OPEN]
-
-/--
-  For log-cardinality EDI, subset implies ≤ (not necessarily <).
-  Equality holds when A₂ and A₁ have the same cardinality.
-
-  Example: A₁ = {1, 2, 3}, A₂ = {1, 2} ⊊ A₁
-  EDI(A₁) = log(3), EDI(A₂) = log(2) < log(3). ✓
-
-  But: A₁ = {1, 2}, A₂ = {1} ⊊ A₁
-  EDI(A₁) = log(2), EDI(A₂) = log(1) = 0 < log(2). ✓
-
-  So for finite sets with log-cardinality, strict subset ⟹ strictly smaller EDI
-  (when both are nonempty).
-  [FORMAL_VERIFIED]
--/
-lemma EDI_logcard_strict_monotone (A₁ A₂ : Finset ℕ)
-    (hsub : A₂ ⊊ A₁) (hA₂ : A₂.Nonempty) :
+theorem EDI_logcard_strict_monotone
+    (A₁ A₂ : Finset ℕ)
+    (hsub : A₂ ⊊ A₁)
+    (hA₂ : A₂.Nonempty) :
     EDI_logcard A₂ < EDI_logcard A₁ := by
+
   unfold EDI_logcard
-  apply Real.log_lt_log (by exact_mod_cast hA₂.card_pos)
-  exact_mod_cast Finset.card_lt_card hsub
+
+  have hpos : (0 : ℝ) < A₂.card := by
+    exact_mod_cast hA₂.card_pos
+
+  have hcard : A₂.card < A₁.card :=
+    Finset.card_lt_card hsub
+
+  have hcard_real :
+      (A₂.card : ℝ) < (A₁.card : ℝ) := by
+    exact_mod_cast hcard
+
+  exact Real.log_lt_log hpos hcard_real
 
 /-!
-## Section 3: Spectral Dimension Flow (Abstract)
+## Section 2: Hausdorff Dimension
 
-The HTSIE claim about spectral dimension flowing from 3D to 2D.
-We formalize the abstract structure.
+Hausdorff dimension is monotone under inclusion:
+
+  A₂ ⊆ A₁ implies dim_H(A₂) ≤ dim_H(A₁).
+
+However, proper inclusion does not generally
+imply strict inequality.
+
+The finite-set log-cardinality EDI and
+Hausdorff dimension are different measures.
+-/
+
+/-
+  FORMAL_OPEN:
+
+  A complete formalization of the relationship
+  between Hausdorff dimension and HTSIE
+  constraints requires separate measure-theoretic
+  definitions and proofs.
+
+  No Hausdorff dimension theorem is claimed here.
+-/
+
+/-!
+## Section 3: Abstract Spectral Dimension Flow
+
+Spectral dimension is physically motivated by
+diffusion and return probabilities.
+
+The following definitions encode only the
+abstract ordering of a dimension function.
+
+They do not establish a physical 3D-to-2D flow.
 -/
 
 /--
-  Abstract spectral dimension: a function of scale parameter t.
-  d_s : ℝ≥0 → ℝ (scale → effective dimension)
+  Abstract spectral dimension as a function
+  of a real scale parameter.
+
+  [FORMAL_DEF]
 -/
 def SpectralDimFn := ℝ → ℝ
 
 /--
-  Spectral dimension flow: d_s decreases as scale increases.
-  (UV → IR: dimension decreases from 3 to 2)
+  Spectral dimension flow between two scales.
+
+  [FORMAL_DEF]
 -/
-def SpectralDimFlow (d_s : SpectralDimFn) (t₁ t₂ : ℝ) : Prop :=
+def SpectralDimFlow
+    (d_s : SpectralDimFn)
+    (t₁ t₂ : ℝ) : Prop :=
   t₁ < t₂ → d_s t₂ ≤ d_s t₁
 
 /--
-  The HTSIE spectral dimension flow claim:
-  d_s(t) flows from ~3 (UV, small t) to ~2 (IR, large t).
+  An antitone spectral dimension function
+  satisfies the abstract flow condition.
 
-  [CONJECTURE] — No mathematical proof yet.
-  Requires specific model of the state space geometry.
+  [FORMAL_PENDING_CI]
 -/
--- theorem htsie_spectral_flow : ... -- [CONJECTURE]
+theorem spectral_flow_of_antitone
+    (d_s : SpectralDimFn)
+    (h : Antitone d_s)
+    (t₁ t₂ : ℝ) :
+    SpectralDimFlow d_s t₁ t₂ := by
 
-/--
-  Sufficient condition for spectral dimension flow:
-  If d_s is a decreasing function of t, then flow holds.
-  [FORMAL_VERIFIED]
+  intro ht
+
+  exact h (le_of_lt ht)
+
+/-
+  PHYSICAL_OPEN:
+
+  Construct a spectral dimension from a
+  return probability or heat kernel.
+
+  CONJECTURE:
+
+  A physical model satisfying HTSIE assumptions
+  may exhibit dimensional flow from approximately
+  three dimensions to two dimensions.
+
+  Neither statement is proved by this module.
 -/
-theorem spectral_flow_of_antitone (d_s : SpectralDimFn)
-    (h : Antitone d_s) (t₁ t₂ : ℝ) (ht : t₁ < t₂) :
-    d_s t₂ ≤ d_s t₁ :=
-  h (le_of_lt ht)
 
 /-!
-## Section 4: EDI in the HTSIE Chain
+## Section 4: General EDI Measure
 
-EDI connects accessible state space to effective dimensionality.
+This section provides an abstract measure of
+effective dimensionality on accessible-state sets.
+
+Monotonicity is an explicit structure field.
+It is not automatically true for every proposed
+physical dimension measure.
 -/
 
 /--
-  Abstract EDI measure satisfying the key HTSIE properties.
+  General effective dimensionality measure.
+
+  [FORMAL_DEF]
 -/
 structure EDIMeasure (S : Type*) where
-  /-- The EDI function -/
+
+  /-- Effective dimension value -/
   val : Set S → ℝ
+
   /-- Non-negativity -/
-  nonneg : ∀ A : Set S, val A ≥ 0
-  /-- Monotonicity: A₂ ⊆ A₁ ⟹ EDI(A₂) ≤ EDI(A₁) -/
-  mono : ∀ A₁ A₂ : Set S, A₂ ⊆ A₁ → val A₂ ≤ val A₁
-  /-- Normalization: EDI(∅) = 0 -/
-  empty_zero : val ∅ = 0
+  nonneg :
+    ∀ A : Set S, 0 ≤ val A
+
+  /-- Monotonicity under inclusion -/
+  mono :
+    ∀ A₁ A₂ : Set S,
+      A₂ ⊆ A₁ →
+      val A₂ ≤ val A₁
+
+  /-- Normalization at the empty set -/
+  empty_zero :
+    val ∅ = 0
+
+/-!
+## Section 5: EDI in the HTSIE Chain
+
+ConstraintMonotone implies accessible-state
+set reduction.
+
+An EDIMeasure satisfying monotonicity then
+implies non-increasing EDI.
+
+This is a conditional theorem.
+-/
 
 /--
-  Given an EDIMeasure, stronger constraints imply smaller EDI.
-  [FORMAL_VERIFIED]
+  Stronger constraints imply non-increasing EDI
+  under the explicit monotonicity assumptions.
+
+  [FORMAL_PENDING_CI]
 -/
 theorem edi_decreases_with_constraint
-    {S C : Type*} [Preorder C]
+    {S C : Type*}
+    [Preorder C]
     (sys : HTSIESystem S C)
     (edi : EDIMeasure S)
     (hmono : ConstraintMonotone sys)
-    (c₁ c₂ : C) (hc : c₁ ≤ c₂) :
-    edi.val (sys.accessibility c₂) ≤ edi.val (sys.accessibility c₁) :=
-  edi.mono _ _ (hmono c₁ c₂ hc)
+    (c₁ c₂ : C)
+    (hc : c₁ ≤ c₂) :
+    edi.val (sys.accessibility c₂) ≤
+    edi.val (sys.accessibility c₁) := by
 
-/--
-  Open Question: Is the spectral dimension definition of EDI
-  compatible with the abstract EDIMeasure structure?
+  apply edi.mono
 
-  Specifically: does the spectral dimension satisfy EDIMeasure.mono?
-  [FORMAL_OPEN]
+  exact hmono c₁ c₂ hc
+
+/-!
+## Section 6: Evidence Limitations
+
+FORMAL_PENDING_CI:
+  Executable definitions and theorems in this file
+  require successful Lean compilation.
+
+FORMAL_OPEN:
+  Physical spectral dimension construction.
+  Hausdorff dimension applications.
+  Verification of dimension monotonicity
+  for specific physical systems.
+
+CONJECTURE:
+  Universal dimensional flow.
+  Physical 3D-to-2D dimensional reduction.
+
+A successful Lean build establishes that
+the encoded declarations are accepted by Lean.
+It does not establish the physical applicability
+of the HTSIE model.
 -/
--- theorem spectral_dim_is_edi_measure : ... -- [FORMAL_OPEN]
 
+end HTSIE.Measures
