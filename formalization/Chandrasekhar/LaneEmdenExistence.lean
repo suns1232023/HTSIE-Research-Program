@@ -593,4 +593,168 @@ FORMAL_OPEN:
 No sorry or additional axioms are introduced.
 -/
 
+/-!
+============================================================
+Section 4: Closed-Ball Self-Mapping
+============================================================
+
+We consider functions satisfying:
+
+  |theta(xi) - 1| <= 1
+
+for every xi in [0,r].
+
+For r <= 1/2, the operator satisfies
+the same pointwise bound.
+
+This section proves a pointwise
+self-mapping estimate.
+
+It does not yet construct a complete
+metric-space closed ball.
+-/
+
+/--
+  Pointwise closed-ball condition.
+
+  [FORMAL_DEF]
+-/
+def LaneEmdenN3UnitBallOn
+    (theta : ℝ → ℝ)
+    (r : ℝ) : Prop :=
+  ContinuousOn theta (Set.Icc 0 r) ∧
+  ∀ xi : ℝ,
+    0 ≤ xi →
+    xi ≤ r →
+    |theta xi - 1| ≤ 1
+
+/-!
+------------------------------------------------------------
+Section 4.1: Bound on theta
+------------------------------------------------------------
+-/
+
+/--
+  Every function in the unit ball satisfies
+  |theta(xi)| <= 2 on [0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3UnitBall_abs_le_two
+    (theta : ℝ → ℝ)
+    (r xi : ℝ)
+    (hball : LaneEmdenN3UnitBallOn theta r)
+    (hxi : 0 ≤ xi)
+    (hxir : xi ≤ r) :
+
+    |theta xi| ≤ 2 := by
+
+  have h :=
+    hball.2 xi hxi hxir
+
+  have htri :
+      |theta xi| ≤ |theta xi - 1| + |(1 : ℝ)| := by
+    convert abs_add_le (theta xi - 1) (1 : ℝ) using 1 <;> ring
+
+  norm_num at htri
+
+  linarith
+
+/-!
+------------------------------------------------------------
+Section 4.2: Pointwise Self-Mapping Estimate
+------------------------------------------------------------
+-/
+
+/--
+  The operator maps the unit-ball bound
+  into itself when 0 < r <= 1/2.
+
+  [FORMAL_PENDING_CI]
+
+  This theorem proves the pointwise bound.
+  Continuity of T(theta) is not yet established.
+-/
+theorem laneEmdenN3Operator_unitBall_pointwise
+    (theta : ℝ → ℝ)
+    (r xi : ℝ)
+    (hr : 0 < r)
+    (hrhalf : r ≤ (1 / 2 : ℝ))
+    (hball : LaneEmdenN3UnitBallOn theta r)
+    (hxi : 0 ≤ xi)
+    (hxir : xi ≤ r) :
+
+    |laneEmdenN3Operator theta xi - 1| ≤ 1 := by
+
+  by_cases hzero : xi = 0
+
+  · subst xi
+
+    simp [laneEmdenN3Operator]
+
+  · have hxi_pos : 0 < xi := lt_of_le_of_ne hxi (Ne.symm hzero)
+
+    have hcont :
+        ContinuousOn theta (Set.Icc 0 xi) := by
+
+      exact hball.1.mono
+        (Set.Icc_subset_Icc_right hxir)
+
+    have hbound :
+        ∀ s : ℝ,
+          0 ≤ s →
+          s ≤ xi →
+          |theta s| ≤ 2 := by
+
+      intro s hs hsxi
+
+      exact
+        laneEmdenN3UnitBall_abs_le_two
+          theta r s hball hs
+          (le_trans hsxi hxir)
+
+    have hestimate :=
+      laneEmdenN3Operator_abs_sub_one_le
+        theta xi 2 hxi_pos
+        (by norm_num)
+        hbound hcont
+
+    have hxi_half :
+        xi ≤ (1 / 2 : ℝ) :=
+      le_trans hxir hrhalf
+
+    have hsq :
+        xi ^ 2 ≤ (1 / 2 : ℝ) ^ 2 := by
+      nlinarith [sq_nonneg xi]
+
+    norm_num at hestimate
+
+    nlinarith
+
+/-!
+============================================================
+Section 4: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  LaneEmdenN3UnitBallOn
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3UnitBall_abs_le_two
+  laneEmdenN3Operator_unitBall_pointwise
+
+FORMAL_OPEN:
+
+  Continuity of the operator on [0,r]
+  Full closed-ball self-mapping
+  Lipschitz estimate
+  Contraction mapping
+  Local fixed-point existence
+  Local Lane-Emden solution existence
+
+No sorry or additional axioms are introduced.
+-/
+
 end Chandrasekhar.LaneEmdenExistence
