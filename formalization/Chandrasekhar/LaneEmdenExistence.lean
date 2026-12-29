@@ -9999,5 +9999,246 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.7:
+Canonical Flux Derivative at the Singular Center
+============================================================
+
+Purpose:
+
+Prepare the unconditional proof that
+the canonical radial flux has derivative
+zero at the singular center.
+
+The established piecewise formula is:
+
+  J(xi) = 0       for xi <= 0
+  J(xi) = -B(xi)  for 0 < xi < r
+
+with:
+
+  B(0) = 0
+  B'(0) = 0
+
+This section records the exact
+piecewise identities and reduces
+the final derivative theorem to a
+single piecewise differentiability
+obligation.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.7.1:
+Piecewise Flux Value at Zero
+------------------------------------------------------------
+-/
+
+/--
+  The piecewise flux representation
+  equals zero at the center.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CanonicalFluxNearZero_zero :
+
+    laneEmdenN3CanonicalFluxNearZero 0 = 0 := by
+
+  simp [laneEmdenN3CanonicalFluxNearZero]
+
+/-!
+------------------------------------------------------------
+Section 15.7.7.2:
+Piecewise Flux on the Left
+------------------------------------------------------------
+-/
+
+/--
+  The piecewise flux representation
+  vanishes on the nonpositive half-line.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CanonicalFluxNearZero_left
+    (xi : ℝ)
+    (hxi : xi ≤ 0) :
+
+    laneEmdenN3CanonicalFluxNearZero xi = 0 := by
+
+  simp [laneEmdenN3CanonicalFluxNearZero, hxi]
+
+/-!
+------------------------------------------------------------
+Section 15.7.7.3:
+Piecewise Flux on the Right
+------------------------------------------------------------
+-/
+
+/--
+  On positive radii, the piecewise
+  flux representation equals -B.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CanonicalFluxNearZero_right
+    (xi : ℝ)
+    (hxi : 0 < xi) :
+
+    laneEmdenN3CanonicalFluxNearZero xi =
+      -laneEmdenN3IntegralB
+        laneEmdenN3RealSolution xi := by
+
+  simp [
+    laneEmdenN3CanonicalFluxNearZero,
+    not_le.mpr hxi
+  ]
+
+/-!
+------------------------------------------------------------
+Section 15.7.7.4:
+Canonical Flux and Piecewise Representation
+------------------------------------------------------------
+-/
+
+/--
+  The canonical flux agrees with
+  its piecewise representation on
+  the interval (-infinity,r).
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_eq_piecewise_all_left
+    (xi : ℝ)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    laneEmdenN3Flux
+      laneEmdenN3RealSolution xi =
+        laneEmdenN3CanonicalFluxNearZero xi := by
+
+  exact
+    laneEmdenN3Canonical_flux_eq_piecewise
+      xi hxir
+
+/-!
+------------------------------------------------------------
+Section 15.7.7.5:
+Derivative Transfer at Zero
+------------------------------------------------------------
+-/
+
+/--
+  Once differentiability of the
+  piecewise representation at zero
+  is established, the canonical
+  flux inherits the same derivative.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_hasDerivAt_zero_of_piecewise
+    (hpiece :
+      HasDerivAt
+        laneEmdenN3CanonicalFluxNearZero
+        0
+        0) :
+
+    HasDerivAt
+      (laneEmdenN3Flux
+        laneEmdenN3RealSolution)
+      0
+      0 := by
+
+  have heq :
+      (laneEmdenN3Flux
+        laneEmdenN3RealSolution)
+        =ᶠ[nhds (0 : ℝ)]
+      laneEmdenN3CanonicalFluxNearZero := by
+
+    filter_upwards
+      [eventually_lt_nhds laneEmdenN3Radius_pos]
+      with xi hxi
+
+    exact
+      laneEmdenN3Canonical_flux_eq_piecewise_all_left
+        xi hxi
+
+  exact
+    hpiece.congr_of_eventuallyEq heq.symm
+
+/-!
+------------------------------------------------------------
+Section 15.7.7.6:
+Derivative Value under the Piecewise Condition
+------------------------------------------------------------
+-/
+
+/--
+  The canonical radial flux has
+  ordinary derivative zero at the
+  center, provided the piecewise
+  differentiability obligation holds.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_deriv_zero_of_piecewise
+    (hpiece :
+      HasDerivAt
+        laneEmdenN3CanonicalFluxNearZero
+        0
+        0) :
+
+    deriv
+      (laneEmdenN3Flux
+        laneEmdenN3RealSolution)
+      0 = 0 := by
+
+  exact
+    (laneEmdenN3Canonical_flux_hasDerivAt_zero_of_piecewise
+      hpiece).deriv
+
+/-!
+============================================================
+Section 15.7.7: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3CanonicalFluxNearZero_zero
+
+  laneEmdenN3CanonicalFluxNearZero_left
+
+  laneEmdenN3CanonicalFluxNearZero_right
+
+  laneEmdenN3Canonical_flux_eq_piecewise_all_left
+
+  laneEmdenN3Canonical_flux_hasDerivAt_zero_of_piecewise
+
+  laneEmdenN3Canonical_flux_deriv_zero_of_piecewise
+
+FORMAL_OPEN:
+
+  Prove HasDerivAt
+    laneEmdenN3CanonicalFluxNearZero 0 0
+  without additional assumptions.
+
+  Establish unconditional canonical
+  flux differentiability at zero.
+
+  Prove flux C1 regularity on the
+  appropriate radial domain.
+
+  Resolve right-endpoint regularity.
+
+  Broader local ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
