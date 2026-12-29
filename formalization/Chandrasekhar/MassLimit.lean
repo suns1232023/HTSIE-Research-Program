@@ -485,6 +485,49 @@ theorem n3_mass_density_independent_of_equivalence
           (n3_mass_equivalence_of_hypothesis
             G K rho_c2 xi1 theta h2).symm
 
+/--
+  Unconditional central-density independence
+  of the n=3 polytropic mass expression.
+
+  The result follows by applying
+  n3_mass_equivalence at two positive
+  central densities.
+
+  No mass-equivalence hypothesis is required.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem n3_mass_density_independent
+    (G K rho_c1 rho_c2 xi1 : ℝ)
+    (theta : ℝ → ℝ)
+    (hG : 0 < G)
+    (hK : 0 < K)
+    (hrho1 : 0 < rho_c1)
+    (hrho2 : 0 < rho_c2) :
+
+    polytropicMass
+      G K rho_c1 3 xi1 theta =
+
+    polytropicMass
+      G K rho_c2 3 xi1 theta := by
+
+  calc
+    polytropicMass
+        G K rho_c1 3 xi1 theta
+        =
+      chandrasekharMassFormula
+        G K xi1 theta :=
+          n3_mass_equivalence
+            G K rho_c1 xi1 theta
+            hG hK hrho1
+
+    _ =
+      polytropicMass
+        G K rho_c2 3 xi1 theta :=
+          (n3_mass_equivalence
+            G K rho_c2 xi1 theta
+            hG hK hrho2).symm
+
 /-!
 ============================================================
 Section 5: Unconditional Independence Goal
