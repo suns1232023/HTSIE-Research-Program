@@ -5785,5 +5785,221 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 13: Local Lane-Emden Solution Existence
+============================================================
+
+We package the verified local existence
+results for the n=3 Lane-Emden equation.
+
+The solution satisfies:
+
+1. Continuity on the real line.
+2. Central normalization theta(0) = 1.
+3. Central derivative theta'(0) = 0.
+4. The Lane-Emden ODE for 0 < xi < 1/2.
+5. Strict positivity on [0,1/2].
+6. Explicit local upper and lower bounds.
+
+No global continuation or first positive
+zero is asserted.
+-/
+
+/-!
+------------------------------------------------------------
+Section 13.1: Local Solution Predicate
+------------------------------------------------------------
+-/
+
+/--
+  Predicate describing a local n=3
+  Lane-Emden solution with the required
+  central conditions and bounds.
+
+  [FORMAL_DEF]
+-/
+def IsLaneEmdenN3LocalODESolution
+    (theta : ℝ → ℝ) : Prop :=
+
+  Continuous theta ∧
+
+  theta 0 = 1 ∧
+
+  HasDerivAt theta 0 0 ∧
+
+  (∀ xi : ℝ,
+    0 < xi →
+    xi < laneEmdenN3Radius →
+    deriv (deriv theta) xi +
+      (2 / xi) * deriv theta xi +
+      theta xi ^ 3 = 0) ∧
+
+  (∀ xi : ℝ,
+    0 ≤ xi →
+    xi ≤ laneEmdenN3Radius →
+    (2 / 3 : ℝ) ≤ theta xi ∧
+      theta xi ≤ 2)
+
+/-!
+------------------------------------------------------------
+Section 13.2: Canonical Solution
+------------------------------------------------------------
+-/
+
+/--
+  The unique local integral fixed point
+  satisfies the Lane-Emden ODE predicate.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_isLocalODE :
+
+    IsLaneEmdenN3LocalODESolution
+      laneEmdenN3RealSolution := by
+
+  unfold IsLaneEmdenN3LocalODESolution
+
+  refine ⟨
+    laneEmdenN3RealSolution_continuous,
+    laneEmdenN3RealSolution_center,
+    laneEmdenN3RealSolution_hasDerivAt_zero,
+    ?_,
+    ?_
+  ⟩
+
+  · intro xi hxi hxir
+
+    exact
+      laneEmdenN3RealSolution_ODE
+        xi hxi hxir
+
+  · intro xi hxi hxir
+
+    constructor
+
+    · exact
+        laneEmdenN3RealSolution_ge_two_thirds
+          xi hxi hxir
+
+    · exact
+        laneEmdenN3RealSolution_le_two
+          xi hxi hxir
+
+/-!
+------------------------------------------------------------
+Section 13.3: Local Existence Theorem
+------------------------------------------------------------
+-/
+
+/--
+  There exists a continuous real-valued
+  function satisfying the n=3 Lane-Emden
+  equation and central conditions on
+  the verified local interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_exists :
+
+    ∃ theta : ℝ → ℝ,
+      IsLaneEmdenN3LocalODESolution theta := by
+
+  exact
+    ⟨laneEmdenN3RealSolution,
+      laneEmdenN3RealSolution_isLocalODE⟩
+
+/-!
+------------------------------------------------------------
+Section 13.4: Fixed-Radius Existence
+------------------------------------------------------------
+-/
+
+/--
+  Existence with an explicitly positive
+  local radius.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_exists_radius :
+
+    ∃ r : ℝ,
+      0 < r ∧
+      r = (1 / 2 : ℝ) ∧
+      ∃ theta : ℝ → ℝ,
+        IsLaneEmdenN3LocalODESolution theta := by
+
+  refine
+    ⟨laneEmdenN3Radius,
+      laneEmdenN3Radius_pos,
+      ?_,
+      laneEmdenN3RealSolution,
+      laneEmdenN3RealSolution_isLocalODE⟩
+
+  exact laneEmdenN3Radius_le_half.antisymm
+    (by norm_num [laneEmdenN3Radius])
+
+/-!
+------------------------------------------------------------
+Section 13.5: Integral Fixed-Point Goal
+------------------------------------------------------------
+-/
+
+/--
+  The original local fixed-point
+  existence goal is now satisfied.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3FixedPointExistenceGoal_proved :
+
+    LaneEmdenN3FixedPointExistenceGoal := by
+
+  unfold LaneEmdenN3FixedPointExistenceGoal
+
+  refine
+    ⟨laneEmdenN3Radius,
+      laneEmdenN3RealSolution,
+      ?_⟩
+
+  unfold IsLaneEmdenN3FixedPointOn
+
+  constructor
+
+  · exact laneEmdenN3Radius_pos
+
+  · intro xi hxi hxir
+
+    exact
+      (laneEmdenN3RealSolution_integral_eq
+        xi hxi hxir).symm
+
+/-!
+============================================================
+Section 13: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  IsLaneEmdenN3LocalODESolution
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3RealSolution_isLocalODE
+  laneEmdenN3LocalODE_exists
+  laneEmdenN3LocalODE_exists_radius
+  laneEmdenN3FixedPointExistenceGoal_proved
+
+FORMAL_OPEN:
+
+  Uniqueness among all local ODE solutions
+  Connection to LaneEmdenODE.lean interfaces
+  Global continuation
+  First positive zero existence
+  Global Chandrasekhar n=3 solution
+
+No sorry or additional axioms are introduced.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
