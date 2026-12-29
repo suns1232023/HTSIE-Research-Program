@@ -535,6 +535,108 @@ theorem massBaseCoefficient_eq_of_same_constants
   unfold eosBaseCoefficient
 
   rw [hG, hhbar, hc, hmH]
+
+  /--
+  Cancellation of the inverse-square composition factor.
+
+  For x > 0:
+
+    x^(-2) * x^2 = 1
+
+  [FORMAL_PENDING_CI]
+-/
+theorem mu_e_inverse_square_cancellation
+    (x : ℝ)
+    (hx : 0 < x) :
+
+    x ^ (-(2 : ℝ)) * x ^ 2 = 1 := by
+
+  rw [Real.rpow_neg (le_of_lt hx)]
+
+  norm_num only [Real.rpow_ofNat]
+
+  exact inv_mul_cancel₀ (pow_ne_zero 2 (ne_of_gt hx))
+
+  /--
+  Chandrasekhar mass composition scaling.
+
+  If the relevant physical constants are identical,
+  and the same Lane-Emden profile and surface are used,
+  then:
+
+    M1 * mu_e1^2 = M2 * mu_e2^2
+
+  The two composition parameters may differ.
+
+  [FORMAL_PENDING_CI]
+
+  This theorem concerns the defined idealized
+  Chandrasekhar mass expression.
+-/
+theorem chandrasekharMass_mu_e_scaling
+    (p1 p2 : ChandrasekharParams)
+    (xi1 : ℝ)
+    (theta : ℝ → ℝ)
+
+    (hG : p1.G = p2.G)
+    (hhbar : p1.hbar = p2.hbar)
+    (hc : p1.c = p2.c)
+    (hmH : p1.m_H = p2.m_H) :
+
+    chandrasekharMass p1 xi1 theta *
+      p1.mu_e ^ 2 =
+
+    chandrasekharMass p2 xi1 theta *
+      p2.mu_e ^ 2 := by
+
+  have hbase :
+      massBaseCoefficient p1 xi1 theta =
+        massBaseCoefficient p2 xi1 theta := by
+
+    exact massBaseCoefficient_eq_of_same_constants
+      p1 p2 xi1 theta
+      hG hhbar hc hmH
+
+  have hleft :
+      chandrasekharMass p1 xi1 theta *
+        p1.mu_e ^ 2 =
+      massBaseCoefficient p1 xi1 theta := by
+
+    rw [chandrasekharMass_mu_e_factorization]
+
+    rw [mul_assoc]
+
+    rw [mu_e_inverse_square_cancellation
+      p1.mu_e p1.mu_e_pos]
+
+    ring
+
+  have hright :
+      chandrasekharMass p2 xi1 theta *
+        p2.mu_e ^ 2 =
+      massBaseCoefficient p2 xi1 theta := by
+
+    rw [chandrasekharMass_mu_e_factorization]
+
+    rw [mul_assoc]
+
+    rw [mu_e_inverse_square_cancellation
+      p2.mu_e p2.mu_e_pos]
+
+    ring
+
+  calc
+    chandrasekharMass p1 xi1 theta *
+        p1.mu_e ^ 2
+        =
+      massBaseCoefficient p1 xi1 theta := hleft
+
+    _ =
+      massBaseCoefficient p2 xi1 theta := hbase
+
+    _ =
+      chandrasekharMass p2 xi1 theta *
+        p2.mu_e ^ 2 := hright.symm
   
   /-!
   ============================================================
