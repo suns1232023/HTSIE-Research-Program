@@ -6515,5 +6515,160 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.5.2:
+Derivative of the Regularized Integral Expression
+============================================================
+
+Purpose:
+
+Establish the derivative formula for
+
+  G_theta(xi) = 1 - A_theta(xi) + B_theta(xi)/xi
+
+under explicit derivative assumptions
+for the auxiliary integrals A and B.
+
+For xi != 0:
+
+  G_theta'(xi) = -B_theta(xi)/xi^2
+
+The required derivative assumptions
+will be derived from continuity in
+a subsequent section.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.5.2.1:
+Derivative Formula under Explicit Assumptions
+------------------------------------------------------------
+-/
+
+/--
+  The regularized integral expression
+  has the expected derivative whenever
+  the auxiliary integrals have their
+  expected derivatives.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RegularizedExpression_hasDerivAt
+    (theta : ℝ → ℝ)
+    (xi : ℝ)
+    (hxi : xi ≠ 0)
+    (hA :
+      HasDerivAt
+        (laneEmdenN3IntegralA theta)
+        (xi * theta xi ^ 3)
+        xi)
+    (hB :
+      HasDerivAt
+        (laneEmdenN3IntegralB theta)
+        (xi ^ 2 * theta xi ^ 3)
+        xi) :
+
+    HasDerivAt
+      (laneEmdenN3RegularizedExpression theta)
+      (-laneEmdenN3IntegralB theta xi / xi ^ 2)
+      xi := by
+
+  have hid :
+      HasDerivAt
+        (fun x : ℝ => x)
+        1 xi :=
+    hasDerivAt_id xi
+
+  have hconst :
+      HasDerivAt
+        (fun _ : ℝ => (1 : ℝ))
+        0 xi :=
+    hasDerivAt_const xi 1
+
+  have hdiv :=
+    hB.div hid hxi
+
+  have htotal :=
+    (hconst.sub hA).add hdiv
+
+  unfold laneEmdenN3RegularizedExpression
+
+  convert htotal using 1
+
+  field_simp [hxi]
+
+  ring
+
+/-!
+------------------------------------------------------------
+Section 15.5.2.2:
+Ordinary Derivative Formula
+------------------------------------------------------------
+-/
+
+/--
+  Ordinary derivative formula for
+  the regularized expression.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RegularizedExpression_deriv
+    (theta : ℝ → ℝ)
+    (xi : ℝ)
+    (hxi : xi ≠ 0)
+    (hA :
+      HasDerivAt
+        (laneEmdenN3IntegralA theta)
+        (xi * theta xi ^ 3)
+        xi)
+    (hB :
+      HasDerivAt
+        (laneEmdenN3IntegralB theta)
+        (xi ^ 2 * theta xi ^ 3)
+        xi) :
+
+    deriv (laneEmdenN3RegularizedExpression theta) xi =
+      -laneEmdenN3IntegralB theta xi / xi ^ 2 := by
+
+  exact
+    (laneEmdenN3RegularizedExpression_hasDerivAt
+      theta xi hxi hA hB).deriv
+
+/-!
+============================================================
+Section 15.5.2: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3RegularizedExpression_hasDerivAt
+
+  laneEmdenN3RegularizedExpression_deriv
+
+FORMAL_OPEN:
+
+  Derive auxiliary integral derivatives
+  for arbitrary continuous theta
+
+  Prove continuity of the regularized
+  expression at xi = 0
+
+  Connect the flux integral formula
+  to the regularized expression
+
+  ODE-to-regularized-integral equivalence
+
+  Unconditional local ODE uniqueness
+
+  Global continuation
+
+  First positive zero existence
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
