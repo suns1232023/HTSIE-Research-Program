@@ -4838,5 +4838,134 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 12: Positive-Radius Differentiability
+============================================================
+
+We connect the unique local integral
+solution to the auxiliary integrals
+constructed in Section 5.
+
+For xi > 0:
+
+  theta(xi) = 1 - A(xi) + B(xi)/xi
+
+where:
+
+  A(xi) = integral_0^xi s * theta(s)^3 ds
+
+  B(xi) = integral_0^xi s^2 * theta(s)^3 ds
+
+The derivative formula will be proved
+in subsequent subsections.
+
+No ODE identity is asserted here.
+-/
+
+/-!
+------------------------------------------------------------
+Section 12.1: Explicit Integral Decomposition
+------------------------------------------------------------
+-/
+
+/--
+  The unique local solution satisfies
+  the decomposed integral equation
+  at every positive radius within
+  the verified interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_decompose
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi ≤ laneEmdenN3Radius) :
+
+    laneEmdenN3RealSolution xi =
+      1 -
+        laneEmdenN3IntegralA
+          laneEmdenN3RealSolution xi +
+        laneEmdenN3IntegralB
+          laneEmdenN3RealSolution xi / xi := by
+
+  have hfixed :=
+    laneEmdenN3RealSolution_integral_eq
+      xi (le_of_lt hxi) hxir
+
+  have hcont :
+      ContinuousOn
+        laneEmdenN3RealSolution
+        (Set.Icc 0 xi) := by
+
+    exact
+      laneEmdenN3RealSolution_continuous.continuousOn
+
+  have hdecomp :=
+    laneEmdenN3Operator_decompose
+      laneEmdenN3RealSolution
+      xi hxi hcont
+
+  rw [hfixed]
+
+  exact hdecomp
+
+/-!
+------------------------------------------------------------
+Section 12.2: Explicit Regularized Integral
+------------------------------------------------------------
+-/
+
+/--
+  The local solution satisfies the
+  original regularized integral equation
+  at positive radii.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_explicit_integral
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi ≤ laneEmdenN3Radius) :
+
+    laneEmdenN3RealSolution xi =
+      1 -
+        ∫ s in (0 : ℝ)..xi,
+          laneEmdenN3Kernel xi s *
+            (laneEmdenN3RealSolution s) ^ 3 := by
+
+  have hfixed :=
+    laneEmdenN3RealSolution_integral_eq
+      xi (le_of_lt hxi) hxir
+
+  rw [hfixed]
+
+  simp only
+    [laneEmdenN3Operator,
+      if_pos hxi,
+      laneEmdenN3OperatorIntegrand]
+
+/-!
+============================================================
+Section 12.1-12.2: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3RealSolution_decompose
+  laneEmdenN3RealSolution_explicit_integral
+
+FORMAL_OPEN:
+
+  Derivative of auxiliary integral A
+  Derivative of auxiliary integral B
+  First derivative of theta
+  Second derivative and ODE identity
+  Local Lane-Emden ODE solution existence
+  First positive zero existence
+
+No sorry or additional axioms are introduced.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
