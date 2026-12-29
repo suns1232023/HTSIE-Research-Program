@@ -2837,5 +2837,219 @@ FORMAL_OPEN:
 
 No sorry or additional axioms are introduced.
 -/
+
+/-!
+============================================================
+Section 8.6: Closed-Ball Endomorphism
+============================================================
+
+Goal:
+
+  T : LaneEmdenN3BallSpace ->
+      LaneEmdenN3BallSpace
+
+The continuous-function operator was
+constructed in Section 8.5.
+
+We now prove that its output belongs
+to the same closed ball.
+
+No fixed-point existence is asserted.
+-/
+
+/-!
+------------------------------------------------------------
+Section 8.6.1: Pointwise Output Bound
+------------------------------------------------------------
+-/
+
+/--
+  The lifted continuous operator satisfies
+  the pointwise unit-ball estimate.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ContinuousOperator_pointwise_bound
+    (f : LaneEmdenN3FunctionSpace)
+    (hf : f ∈ LaneEmdenN3ClosedBall)
+    (x : LaneEmdenN3Interval) :
+
+    |laneEmdenN3ContinuousOperator f hf x - 1|
+      ≤ 1 := by
+
+  have hball :=
+    laneEmdenN3ExtendedOperator_unitBall f hf
+
+  have hx0 : 0 ≤ (x : ℝ) := x.property.1
+
+  have hxr :
+      (x : ℝ) ≤ laneEmdenN3Radius :=
+    x.property.2
+
+  have hpoint :=
+    hball.2 (x : ℝ) hx0 hxr
+
+  simpa [laneEmdenN3ContinuousOperator_apply]
+    using hpoint
+
+/-!
+------------------------------------------------------------
+Section 8.6.2: Uniform Distance Bound
+------------------------------------------------------------
+-/
+
+/--
+  The lifted operator is within distance 1
+  of the constant center function.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ContinuousOperator_dist_center_le
+    (f : LaneEmdenN3FunctionSpace)
+    (hf : f ∈ LaneEmdenN3ClosedBall) :
+
+    dist
+      (laneEmdenN3ContinuousOperator f hf)
+      laneEmdenN3Center
+      ≤ 1 := by
+
+  apply
+    (ContinuousMap.dist_le
+      (f := laneEmdenN3ContinuousOperator f hf)
+      (g := laneEmdenN3Center)
+      (C := (1 : ℝ))
+      (by norm_num)).2
+
+  intro x
+
+  have hpoint :=
+    laneEmdenN3ContinuousOperator_pointwise_bound
+      f hf x
+
+  rw [laneEmdenN3Center_apply]
+
+  simpa [Real.dist_eq] using hpoint
+
+/-!
+------------------------------------------------------------
+Section 8.6.3: Closed-Ball Membership
+------------------------------------------------------------
+-/
+
+/--
+  The lifted operator maps a closed-ball
+  member to another closed-ball member.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ContinuousOperator_mem_closedBall
+    (f : LaneEmdenN3FunctionSpace)
+    (hf : f ∈ LaneEmdenN3ClosedBall) :
+
+    laneEmdenN3ContinuousOperator f hf
+      ∈ LaneEmdenN3ClosedBall := by
+
+  unfold LaneEmdenN3ClosedBall
+
+  apply Metric.mem_closedBall.mpr
+
+  exact
+    laneEmdenN3ContinuousOperator_dist_center_le
+      f hf
+
+/-!
+------------------------------------------------------------
+Section 8.6.4: Closed-Ball Endomorphism
+------------------------------------------------------------
+-/
+
+/--
+  The regularized Lane-Emden operator
+  as a self-map of the closed-ball subtype.
+
+  [FORMAL_DEF]
+-/
+noncomputable def laneEmdenN3BallOperator
+    (f : LaneEmdenN3BallSpace) :
+    LaneEmdenN3BallSpace :=
+
+  ⟨
+    laneEmdenN3ContinuousOperator
+      f.1 f.2,
+
+    laneEmdenN3ContinuousOperator_mem_closedBall
+      f.1 f.2
+  ⟩
+
+/-!
+------------------------------------------------------------
+Section 8.6.5: Operator Evaluation
+------------------------------------------------------------
+-/
+
+/--
+  The ball operator evaluates to the
+  previously verified real-function operator.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3BallOperator_apply
+    (f : LaneEmdenN3BallSpace)
+    (x : LaneEmdenN3Interval) :
+
+    (laneEmdenN3BallOperator f).1 x =
+      laneEmdenN3Operator
+        (laneEmdenN3Extend f.1)
+        (x : ℝ) := by
+
+  rfl
+
+/-!
+------------------------------------------------------------
+Section 8.6.6: Endomorphism Type Check
+------------------------------------------------------------
+-/
+
+/--
+  Confirm that the constructed operator
+  has the required endomorphism type.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3BallOperator_wellTyped :
+    ∃ T :
+      LaneEmdenN3BallSpace →
+        LaneEmdenN3BallSpace,
+      T = laneEmdenN3BallOperator := by
+
+  exact ⟨laneEmdenN3BallOperator, rfl⟩
+
+/-!
+============================================================
+Section 8.6: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  laneEmdenN3BallOperator
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3ContinuousOperator_pointwise_bound
+  laneEmdenN3ContinuousOperator_dist_center_le
+  laneEmdenN3ContinuousOperator_mem_closedBall
+  laneEmdenN3BallOperator_apply
+  laneEmdenN3BallOperator_wellTyped
+
+FORMAL_OPEN:
+
+  Contraction in the continuous-function metric
+  Contraction on LaneEmdenN3BallSpace
+  Banach fixed-point application
+  Fixed-point-to-integral bridge
+  Local Lane-Emden solution existence
+
+No sorry or additional axioms are introduced.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
