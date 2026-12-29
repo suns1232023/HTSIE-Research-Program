@@ -422,4 +422,175 @@ FORMAL_OPEN:
 No sorry or additional axioms are introduced.
 -/
 
+/-!
+============================================================
+Section 3: Operator Bounds
+============================================================
+
+For xi > 0 and |theta(s)| <= B on [0,xi]:
+
+  |T(theta)(xi) - 1| <= (xi^2 / 6) * B^3
+
+This section establishes the quantitative
+operator estimate needed for a later
+closed-ball self-mapping theorem.
+
+No fixed-point existence is asserted.
+-/
+
+/--
+  Pointwise bound for the operator integrand.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3OperatorIntegrand_abs_le
+    (theta : ℝ → ℝ)
+    (xi s B : ℝ)
+    (hxi : 0 < xi)
+    (hs : 0 ≤ s)
+    (hsxi : s ≤ xi)
+    (hB : 0 ≤ B)
+    (htheta : |theta s| ≤ B) :
+
+    |laneEmdenN3OperatorIntegrand theta xi s|
+      ≤ laneEmdenN3Kernel xi s * B ^ 3 := by
+
+  have hK :
+      0 ≤ laneEmdenN3Kernel xi s :=
+    laneEmdenN3Kernel_nonneg xi s hxi hs hsxi
+
+  have hpow :
+      |theta s ^ 3| ≤ B ^ 3 := by
+    calc
+      |theta s ^ 3| = |theta s| ^ 3 := by
+        rw [abs_pow]
+      _ ≤ B ^ 3 := by
+        exact pow_le_pow_left₀ (abs_nonneg _) htheta 3
+
+  unfold laneEmdenN3OperatorIntegrand
+
+  rw [abs_mul, abs_of_nonneg hK]
+
+  exact mul_le_mul_of_nonneg_left hpow hK
+
+/--
+  Uniform bound for the regularized operator.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Operator_abs_sub_one_le
+    (theta : ℝ → ℝ)
+    (xi B : ℝ)
+    (hxi : 0 < xi)
+    (hB : 0 ≤ B)
+    (htheta :
+      ∀ s : ℝ,
+        0 ≤ s →
+        s ≤ xi →
+        |theta s| ≤ B)
+    (hcont :
+      ContinuousOn theta (Set.Icc 0 xi)) :
+
+    |laneEmdenN3Operator theta xi - 1|
+      ≤ (xi ^ 2 / 6) * B ^ 3 := by
+
+  have hint :
+      IntervalIntegrable
+        (laneEmdenN3OperatorIntegrand theta xi)
+        volume 0 xi := by
+
+    apply ContinuousOn.intervalIntegrable
+
+    have hkernel :
+        ContinuousOn
+          (fun s : ℝ => laneEmdenN3Kernel xi s)
+          (Set.Icc 0 xi) := by
+
+      unfold laneEmdenN3Kernel
+
+      fun_prop
+
+    exact hkernel.mul (hcont.pow 3)
+
+  have hbound :
+      ∀ s ∈ Set.Icc (0 : ℝ) xi,
+        |laneEmdenN3OperatorIntegrand theta xi s|
+          ≤ laneEmdenN3Kernel xi s * B ^ 3 := by
+
+    intro s hs
+
+    exact
+      laneEmdenN3OperatorIntegrand_abs_le
+        theta xi s B hxi hs.1 hs.2
+        hB (htheta s hs.1 hs.2)
+
+  have hnorm :
+      |∫ s in (0 : ℝ)..xi,
+        laneEmdenN3OperatorIntegrand theta xi s|
+      ≤
+      ∫ s in (0 : ℝ)..xi,
+        laneEmdenN3Kernel xi s * B ^ 3 := by
+
+    apply intervalIntegral.norm_integral_le_of_norm_le
+      (le_of_lt hxi)
+      hint
+
+    intro s hs
+
+    exact hbound s hs
+
+  have hfactor :
+      (∫ s in (0 : ℝ)..xi,
+        laneEmdenN3Kernel xi s * B ^ 3) =
+      (xi ^ 2 / 6) * B ^ 3 := by
+
+    rw [intervalIntegral.integral_mul_const]
+
+    rw [laneEmdenN3Kernel_integral xi hxi]
+
+  unfold laneEmdenN3Operator
+
+  rw [if_pos hxi]
+
+  have hsimplify :
+      |1 -
+        (∫ s in (0 : ℝ)..xi,
+          laneEmdenN3OperatorIntegrand theta xi s) -
+        1| =
+      |∫ s in (0 : ℝ)..xi,
+        laneEmdenN3OperatorIntegrand theta xi s| := by
+    ring
+
+  rw [hsimplify]
+
+  calc
+    |∫ s in (0 : ℝ)..xi,
+      laneEmdenN3OperatorIntegrand theta xi s|
+        ≤
+      ∫ s in (0 : ℝ)..xi,
+        laneEmdenN3Kernel xi s * B ^ 3 := hnorm
+
+    _ = (xi ^ 2 / 6) * B ^ 3 := hfactor
+
+/-!
+============================================================
+Section 3: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3OperatorIntegrand_abs_le
+  laneEmdenN3Operator_abs_sub_one_le
+
+FORMAL_OPEN:
+
+  Operator self-mapping on a closed ball
+  Lipschitz estimate
+  Contraction mapping
+  Local fixed-point existence
+  Local Lane-Emden solution existence
+
+No sorry or additional axioms are introduced.
+-/
+
 end Chandrasekhar.LaneEmdenExistence
