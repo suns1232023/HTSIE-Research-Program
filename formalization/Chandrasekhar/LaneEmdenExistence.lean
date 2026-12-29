@@ -8465,5 +8465,322 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.2:
+Automatic Conversion to the Original ODE Interface
+============================================================
+
+Purpose:
+
+Show that every function satisfying
+IsLaneEmdenN3LocalODESolution also
+satisfies the original interval-based
+ODE predicate from LaneEmdenODE.lean.
+
+This eliminates the separate
+IsLaneEmdenSolutionOn assumption
+from the conditional uniqueness theorem.
+
+The bridge regularity assumption
+remains explicit.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.2.1:
+Original Central Boundary Conditions
+------------------------------------------------------------
+-/
+
+/--
+  Every local ODE solution satisfies
+  the original Lane-Emden central
+  boundary conditions.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_original_BC
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    LaneEmdenBC theta := by
+
+  constructor
+
+  · exact hlocal.2.1
+
+  · exact hlocal.2.2.1.deriv
+
+/-!
+------------------------------------------------------------
+Section 15.7.2.2:
+Expanded ODE for Arbitrary Local Solutions
+------------------------------------------------------------
+-/
+
+/--
+  Every local ODE solution satisfies
+  the expanded n=3 Lane-Emden equation
+  on the positive interior interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_expanded
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    xi ^ 2 * deriv (deriv theta) xi +
+      2 * xi * deriv theta xi +
+      xi ^ 2 * theta xi ^ 3 = 0 := by
+
+  have hode :
+      deriv (deriv theta) xi +
+        (2 / xi) * deriv theta xi +
+        theta xi ^ 3 = 0 := by
+
+    exact hlocal.2.2.2.1 xi hxi hxir
+
+  have hxi_ne : xi ≠ 0 :=
+    ne_of_gt hxi
+
+  calc
+    xi ^ 2 * deriv (deriv theta) xi +
+      2 * xi * deriv theta xi +
+      xi ^ 2 * theta xi ^ 3
+        =
+      xi ^ 2 *
+        (deriv (deriv theta) xi +
+          (2 / xi) * deriv theta xi +
+          theta xi ^ 3) := by
+            field_simp [hxi_ne]
+            ring
+
+    _ = 0 := by
+      rw [hode]
+      ring
+
+/-!
+------------------------------------------------------------
+Section 15.7.2.3:
+Original Equation Predicate
+------------------------------------------------------------
+-/
+
+/--
+  Every local ODE solution satisfies
+  LaneEmdenN3Equation at every positive
+  interior radius.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_original_equation
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    LaneEmdenN3Equation theta xi := by
+
+  unfold LaneEmdenN3Equation
+
+  constructor
+
+  · exact hxi
+
+  · have hexpanded :=
+      laneEmdenN3LocalODE_expanded
+        theta hlocal xi hxi hxir
+
+    norm_num only [Real.rpow_ofNat]
+
+    exact hexpanded
+
+/-!
+------------------------------------------------------------
+Section 15.7.2.4:
+Original Interval Solution Predicate
+------------------------------------------------------------
+-/
+
+/--
+  Every local ODE solution automatically
+  satisfies the original interval-based
+  Lane-Emden solution predicate.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_implies_original_interval
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    IsLaneEmdenSolutionOn
+      theta laneEmdenN3Radius := by
+
+  refine
+    ⟨laneEmdenN3Radius_pos,
+      laneEmdenN3LocalODE_original_BC
+        theta hlocal,
+      ?_⟩
+
+  intro xi hxi hxir
+
+  exact
+    laneEmdenN3LocalODE_original_equation
+      theta hlocal xi hxi hxir
+
+/-!
+------------------------------------------------------------
+Section 15.7.2.5:
+Canonical Equality with Reduced Assumptions
+------------------------------------------------------------
+-/
+
+/--
+  Every local ODE solution satisfying
+  bridge regularity agrees with the
+  canonical solution on the verified
+  closed interval.
+
+  No separate original ODE predicate
+  or unit-ball assumption is required.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_eq_canonical_of_reg
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hreg :
+      LaneEmdenN3BridgeRegularOn
+        theta laneEmdenN3Radius)
+    (xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi ≤ laneEmdenN3Radius) :
+
+    theta xi =
+      laneEmdenN3RealSolution xi := by
+
+  exact
+    laneEmdenN3LocalODE_eq_canonical_of_bridge
+      theta
+      hlocal
+      (laneEmdenN3LocalODE_implies_original_interval
+        theta hlocal)
+      hreg
+      xi hxi hxir
+
+/-!
+------------------------------------------------------------
+Section 15.7.2.6:
+Local ODE Uniqueness under Bridge Regularity
+------------------------------------------------------------
+-/
+
+/--
+  Two local n=3 Lane-Emden solutions
+  satisfying the verified bridge
+  regularity condition coincide on
+  the entire closed radial interval.
+
+  The only independent assumptions are:
+
+    IsLaneEmdenN3LocalODESolution
+    LaneEmdenN3BridgeRegularOn
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_unique_of_reg
+    (theta phi : ℝ → ℝ)
+    (htheta :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hphi :
+      IsLaneEmdenN3LocalODESolution phi)
+    (htheta_reg :
+      LaneEmdenN3BridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hphi_reg :
+      LaneEmdenN3BridgeRegularOn
+        phi laneEmdenN3Radius) :
+
+    ∀ xi : ℝ,
+      0 ≤ xi →
+      xi ≤ laneEmdenN3Radius →
+      theta xi = phi xi := by
+
+  intro xi hxi hxir
+
+  have htheta_eq :=
+    laneEmdenN3LocalODE_eq_canonical_of_reg
+      theta htheta htheta_reg
+      xi hxi hxir
+
+  have hphi_eq :=
+    laneEmdenN3LocalODE_eq_canonical_of_reg
+      phi hphi hphi_reg
+      xi hxi hxir
+
+  exact htheta_eq.trans hphi_eq.symm
+
+/-!
+============================================================
+Section 15.7.2: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3LocalODE_original_BC
+
+  laneEmdenN3LocalODE_expanded
+
+  laneEmdenN3LocalODE_original_equation
+
+  laneEmdenN3LocalODE_implies_original_interval
+
+  laneEmdenN3LocalODE_eq_canonical_of_reg
+
+  laneEmdenN3LocalODE_unique_of_reg
+
+ACHIEVEMENT:
+
+  The original interval-based ODE
+  predicate is derived automatically
+  from the local ODE solution predicate.
+
+  The separate unit-ball and original
+  ODE interface assumptions have
+  both been eliminated.
+
+REMAINING ASSUMPTION:
+
+  LaneEmdenN3BridgeRegularOn
+
+FORMAL_OPEN:
+
+  Derive bridge regularity from
+  weaker local ODE assumptions
+
+  Unconditional local ODE uniqueness
+
+  Global continuation
+
+  First positive zero existence
+
+  Global Chandrasekhar n=3 solution
+
+No sorry or additional axioms.
+-/
+
    
 end Chandrasekhar.LaneEmdenExistence
