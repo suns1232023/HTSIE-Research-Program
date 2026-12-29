@@ -3734,5 +3734,35 @@ FORMAL_OPEN:
 
 No sorry or additional axioms are introduced.
 -/
+
+/-!
+============================================================
+Section 11.0: Operator Definition Audit
+============================================================
+
+Purpose:
+
+Inspect the exact definitions and theorem
+signatures before proving the explicit
+Lane-Emden integral equation.
+
+No new mathematical claims are introduced.
+-/
+
+#print laneEmdenN3Operator
+
+#print laneEmdenN3LocalSolution_integral_eq_real
+
+#print laneEmdenN3Operator_unitBall_selfMap
+
+#print laneEmdenN3Operator_continuousOn
+
+#print laneEmdenN3LocalSolution_unitBall
+
+#check laneEmdenN3Extend_apply
+
+#check laneEmdenN3Radius_pos
+
+#check laneEmdenN3Radius_le_half
    
 end Chandrasekhar.LaneEmdenExistence
