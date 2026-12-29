@@ -514,6 +514,65 @@ theorem chandrasekhar_polytropic_mass_eq_and_pos
   ·
     exact chandrasekhar_model_mass_positive model
 
+  /-!
+============================================================
+Section 6B: Composition Scaling
+============================================================
+
+The Chandrasekhar mass expression satisfies
+the inverse-square composition scaling law.
+
+For two parameter structures with identical
+physical constants except possibly mu_e:
+
+  M1 * mu_e1^2 = M2 * mu_e2^2
+
+This section connects the theorem established
+in Chandrasekhar.MassLimit to the previously
+defined MuEScalingGoal in Chandrasekhar.Math.
+
+The same Lane-Emden profile theta and surface
+coordinate xi1 are used for both structures.
+
+This is an algebraic result for the defined
+idealized Chandrasekhar mass expression.
+-/
+
+/--
+  The composition-scaling goal defined in
+  Chandrasekhar.Math follows from the verified
+  mass-scaling theorem in Chandrasekhar.MassLimit.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem chandrasekhar_mu_e_scaling_goal_proved
+    (p1 p2 : ChandrasekharParams)
+    (xi1 : ℝ)
+    (theta : ℝ → ℝ)
+
+    (hG : p1.G = p2.G)
+    (hhbar : p1.hbar = p2.hbar)
+    (hc : p1.c = p2.c)
+    (hme : p1.m_e = p2.m_e)
+    (hmH : p1.m_H = p2.m_H) :
+
+    MuEScalingGoal p1 p2 xi1 theta := by
+
+  unfold MuEScalingGoal
+
+  refine ⟨hG, hhbar, hc, hme, hmH, ?_⟩
+
+  exact
+    Chandrasekhar.MassLimit.chandrasekharMass_mu_e_scaling
+      p1
+      p2
+      xi1
+      theta
+      hG
+      hhbar
+      hc
+      hmH  
+
 /-!
 ============================================================
 Section 7: Dimensionless Mass Factor
