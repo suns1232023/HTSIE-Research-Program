@@ -121,7 +121,32 @@ theorem n3_density_cancellation :
   norm_num
 
 /-!
-============================================================
+------------------------------------------------------------
+Section 1A: Real-Power Cancellation
+------------------------------------------------------------
+
+Auxiliary lemma for the n=3 mass equivalence proof.
+
+[FORMAL_PENDING_CI]
+-/
+
+/--
+  For positive central density:
+
+    rho_c * rho_c^(-1) = 1
+
+  [FORMAL_PENDING_CI]
+-/
+theorem rho_c_rpow_cancellation
+    (rho_c : ℝ)
+    (hrho : 0 < rho_c) :
+    rho_c * rho_c ^ (-(1 : ℝ)) = 1 := by
+  rw [Real.rpow_neg (le_of_lt hrho)]
+  rw [Real.rpow_one]
+  exact mul_inv_cancel₀ (ne_of_gt hrho)
+  
+  /-!
+  ============================================================
 Section 2: n=3 Mass Equivalence
 ============================================================
 
