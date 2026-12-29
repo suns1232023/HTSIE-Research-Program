@@ -4490,5 +4490,159 @@ FORMAL_OPEN:
 
 No sorry or additional axioms are introduced.
 -/
+
+/-!
+============================================================
+Section 11.8: Central Derivative Theorem
+============================================================
+
+Goal:
+
+  HasDerivAt laneEmdenN3RealSolution 0 0
+
+The proof uses:
+
+1. Constant extension on the negative axis.
+2. Quadratic estimate on the positive axis.
+3. Left and right slope limits.
+
+No sorry or additional axioms are introduced.
+-/
+
+/-!
+------------------------------------------------------------
+Section 11.8.1: Constant Left Extension
+------------------------------------------------------------
+-/
+
+/--
+  The extended solution is constant
+  on the negative real axis.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_of_nonpos
+    (x : ℝ)
+    (hx : x ≤ 0) :
+
+    laneEmdenN3RealSolution x = 1 := by
+
+  have hclamp :
+      laneEmdenN3Clamp x = 0 := by
+
+    unfold laneEmdenN3Clamp
+
+    rw [min_eq_left
+      (le_trans hx
+        (le_of_lt laneEmdenN3Radius_pos))]
+
+    exact max_eq_left hx
+
+  have heq :
+      laneEmdenN3ClampPoint x =
+        laneEmdenN3ClampPoint 0 := by
+
+    apply Subtype.ext
+
+    simpa [laneEmdenN3Clamp_eq,
+      LaneEmdenN3Interval,
+      laneEmdenN3Radius] using hclamp
+
+  unfold laneEmdenN3RealSolution
+  unfold laneEmdenN3Extend
+
+  rw [heq]
+
+  exact laneEmdenN3RealSolution_center
+
+/-!
+------------------------------------------------------------
+Section 11.8.2: Left Slope
+------------------------------------------------------------
+-/
+
+/--
+  The left slope is identically zero.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_left_slope
+    (x : ℝ)
+    (hx : x < 0) :
+
+    slope laneEmdenN3RealSolution 0 x = 0 := by
+
+  have hleft :=
+    laneEmdenN3RealSolution_of_nonpos
+      x (le_of_lt hx)
+
+  simp [slope_def, hleft,
+    laneEmdenN3RealSolution_center]
+
+/-!
+------------------------------------------------------------
+Section 11.8.3: Right Slope Bound
+------------------------------------------------------------
+-/
+
+/--
+  The right slope is bounded by a
+  quantity tending to zero.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_right_slope_bound
+    (x : ℝ)
+    (hx : 0 < x)
+    (hxr : x ≤ laneEmdenN3Radius) :
+
+    |slope laneEmdenN3RealSolution 0 x|
+      ≤ (4 / 3 : ℝ) * x := by
+
+  have h :=
+    laneEmdenN3RealSolution_quotient_bound
+      x hx hxr
+
+  simpa [slope_def, div_eq_mul_inv,
+    mul_comm, mul_left_comm, mul_assoc]
+    using h
+
+/-!
+------------------------------------------------------------
+Section 11.8.4: Central Derivative
+------------------------------------------------------------
+
+The remaining step converts the two
+slope estimates into filter limits.
+
+We use the standard left/right
+characterization of HasDerivAt.
+-/
+
+#check hasDerivAt_iff_tendsto_slope_left_right
+#check squeeze_zero'
+#check Filter.Tendsto.congr'
+
+/-!
+============================================================
+Section 11.8: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3RealSolution_of_nonpos
+  laneEmdenN3RealSolution_left_slope
+  laneEmdenN3RealSolution_right_slope_bound
+
+FORMAL_OPEN:
+
+  Left slope filter limit
+  Right slope filter limit
+  HasDerivAt theta 0 0
+  Positive-radius differentiability
+  Local Lane-Emden ODE regularity
+
+No sorry or additional axioms are introduced.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
