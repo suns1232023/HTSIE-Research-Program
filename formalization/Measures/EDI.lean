@@ -118,7 +118,7 @@ theorem EDI_logcard_monotone
 -/
 theorem EDI_logcard_strict_monotone
     (A₁ A₂ : Finset ℕ)
-    (hsub : A₂ ⊊ A₁)
+    (hsub : A₂ ⊂ A₁)
     (hA₂ : A₂.Nonempty) :
     EDI_logcard A₂ < EDI_logcard A₁ := by
 
