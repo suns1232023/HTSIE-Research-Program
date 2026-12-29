@@ -5,13 +5,18 @@ defaultTargets = [
   "HTSIE",
   "Theorems",
   "Counterexamples",
-  "Applications"
+  "Applications",
+  "Measures"
 ]
 
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.14.0"
+
+# ============================================================
+# HTSIE Core Formalization
+# ============================================================
 
 [[lean_lib]]
 name = "HTSIE"
@@ -24,17 +29,38 @@ globs = [
   "HTSIE.SpectralFlow.+"
 ]
 
+# ============================================================
+# Mathematical Theorems
+# ============================================================
+
 [[lean_lib]]
 name = "Theorems"
 srcDir = "."
 globs = ["Theorems.+"]
+
+# ============================================================
+# Formal Counterexamples
+# ============================================================
 
 [[lean_lib]]
 name = "Counterexamples"
 srcDir = "."
 globs = ["Counterexamples.+"]
 
+# ============================================================
+# Physical and Computational Applications
+# ============================================================
+
 [[lean_lib]]
 name = "Applications"
 srcDir = "."
 globs = ["Applications.+"]
+
+# ============================================================
+# General Measures: DFFI and EDI
+# ============================================================
+
+[[lean_lib]]
+name = "Measures"
+srcDir = "."
+globs = ["Measures.DFFI", "Measures.EDI"]
