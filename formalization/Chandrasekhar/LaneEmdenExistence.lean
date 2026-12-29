@@ -6670,5 +6670,307 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.5.3:
+Auxiliary Integral Derivatives
+for Arbitrary Continuous Functions
+============================================================
+
+Purpose:
+
+Prove the derivative formulas for
+the auxiliary integrals A and B
+associated with an arbitrary
+continuous real-valued function.
+
+A_theta(xi) =
+  integral_0^xi s * theta(s)^3 ds
+
+B_theta(xi) =
+  integral_0^xi s^2 * theta(s)^3 ds
+
+The results follow from the
+fundamental theorem of calculus.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.5.3.1:
+Continuity of Auxiliary Integrand A
+------------------------------------------------------------
+-/
+
+/--
+  The first auxiliary integrand is
+  continuous whenever theta is continuous.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3IntegrandA_continuous
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta) :
+
+    Continuous
+      (laneEmdenN3IntegrandA theta) := by
+
+  unfold laneEmdenN3IntegrandA
+
+  exact
+    continuous_id.mul (hcont.pow 3)
+
+/-!
+------------------------------------------------------------
+Section 15.5.3.2:
+Continuity of Auxiliary Integrand B
+------------------------------------------------------------
+-/
+
+/--
+  The second auxiliary integrand is
+  continuous whenever theta is continuous.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3IntegrandB_continuous
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta) :
+
+    Continuous
+      (laneEmdenN3IntegrandB theta) := by
+
+  unfold laneEmdenN3IntegrandB
+
+  exact
+    (continuous_id.pow 2).mul (hcont.pow 3)
+
+/-!
+------------------------------------------------------------
+Section 15.5.3.3:
+Derivative of Auxiliary Integral A
+------------------------------------------------------------
+-/
+
+/--
+  The first auxiliary integral has
+  derivative xi * theta(xi)^3
+  at every real xi.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3IntegralA_hasDerivAt_of_continuous
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (xi : ℝ) :
+
+    HasDerivAt
+      (laneEmdenN3IntegralA theta)
+      (xi * theta xi ^ 3)
+      xi := by
+
+  have hf :
+      Continuous
+        (laneEmdenN3IntegrandA theta) :=
+    laneEmdenN3IntegrandA_continuous
+      theta hcont
+
+  have hFTC :=
+    intervalIntegral.integral_hasStrictDerivAt_right
+      (hf.intervalIntegrable 0 xi)
+      (hf.stronglyMeasurableAtFilter 0 xi)
+      hf.continuousAt
+
+  simpa [
+    laneEmdenN3IntegralA,
+    laneEmdenN3IntegrandA
+  ] using hFTC.hasDerivAt
+
+/-!
+------------------------------------------------------------
+Section 15.5.3.4:
+Derivative of Auxiliary Integral B
+------------------------------------------------------------
+-/
+
+/--
+  The second auxiliary integral has
+  derivative xi^2 * theta(xi)^3
+  at every real xi.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3IntegralB_hasDerivAt_of_continuous
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (xi : ℝ) :
+
+    HasDerivAt
+      (laneEmdenN3IntegralB theta)
+      (xi ^ 2 * theta xi ^ 3)
+      xi := by
+
+  have hf :
+      Continuous
+        (laneEmdenN3IntegrandB theta) :=
+    laneEmdenN3IntegrandB_continuous
+      theta hcont
+
+  have hFTC :=
+    intervalIntegral.integral_hasStrictDerivAt_right
+      (hf.intervalIntegrable 0 xi)
+      (hf.stronglyMeasurableAtFilter 0 xi)
+      hf.continuousAt
+
+  simpa [
+    laneEmdenN3IntegralB,
+    laneEmdenN3IntegrandB
+  ] using hFTC.hasDerivAt
+
+/-!
+------------------------------------------------------------
+Section 15.5.3.5:
+Combined Auxiliary Derivative Theorem
+------------------------------------------------------------
+-/
+
+/--
+  Both auxiliary integral derivative
+  formulas hold for every continuous
+  real-valued theta.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3AuxiliaryIntegrals_hasDerivAt
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (xi : ℝ) :
+
+    HasDerivAt
+      (laneEmdenN3IntegralA theta)
+      (xi * theta xi ^ 3)
+      xi
+    ∧
+    HasDerivAt
+      (laneEmdenN3IntegralB theta)
+      (xi ^ 2 * theta xi ^ 3)
+      xi := by
+
+  constructor
+
+  · exact
+      laneEmdenN3IntegralA_hasDerivAt_of_continuous
+        theta hcont xi
+
+  · exact
+      laneEmdenN3IntegralB_hasDerivAt_of_continuous
+        theta hcont xi
+
+/-!
+------------------------------------------------------------
+Section 15.5.3.6:
+Regularized Expression Derivative
+------------------------------------------------------------
+-/
+
+/--
+  Every continuous theta determines a
+  regularized integral expression whose
+  derivative has the expected form
+  at every nonzero radius.
+
+  This removes the explicit derivative
+  assumptions from Section 15.5.2.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RegularizedExpression_hasDerivAt_of_continuous
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (xi : ℝ)
+    (hxi : xi ≠ 0) :
+
+    HasDerivAt
+      (laneEmdenN3RegularizedExpression theta)
+      (-laneEmdenN3IntegralB theta xi / xi ^ 2)
+      xi := by
+
+  have hAB :=
+    laneEmdenN3AuxiliaryIntegrals_hasDerivAt
+      theta hcont xi
+
+  exact
+    laneEmdenN3RegularizedExpression_hasDerivAt
+      theta xi hxi hAB.1 hAB.2
+
+/-!
+------------------------------------------------------------
+Section 15.5.3.7:
+Ordinary Derivative Formula
+------------------------------------------------------------
+-/
+
+/--
+  Ordinary derivative formula for
+  the regularized expression of
+  an arbitrary continuous theta.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RegularizedExpression_deriv_of_continuous
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (xi : ℝ)
+    (hxi : xi ≠ 0) :
+
+    deriv (laneEmdenN3RegularizedExpression theta) xi =
+      -laneEmdenN3IntegralB theta xi / xi ^ 2 := by
+
+  exact
+    (laneEmdenN3RegularizedExpression_hasDerivAt_of_continuous
+      theta hcont xi hxi).deriv
+
+/-!
+============================================================
+Section 15.5.3: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3IntegrandA_continuous
+
+  laneEmdenN3IntegrandB_continuous
+
+  laneEmdenN3IntegralA_hasDerivAt_of_continuous
+
+  laneEmdenN3IntegralB_hasDerivAt_of_continuous
+
+  laneEmdenN3AuxiliaryIntegrals_hasDerivAt
+
+  laneEmdenN3RegularizedExpression_hasDerivAt_of_continuous
+
+  laneEmdenN3RegularizedExpression_deriv_of_continuous
+
+FORMAL_OPEN:
+
+  Continuity of the regularized
+  expression at xi = 0
+
+  Connection between the flux integral
+  and auxiliary integral B
+
+  ODE-to-regularized-integral conversion
+
+  Unconditional local ODE uniqueness
+
+  Global continuation
+
+  First positive zero existence
+
+No sorry or additional axioms.
+-/
+
    
 end Chandrasekhar.LaneEmdenExistence
