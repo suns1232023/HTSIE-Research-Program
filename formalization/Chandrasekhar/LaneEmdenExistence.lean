@@ -5402,5 +5402,254 @@ FORMAL_OPEN:
 
 No sorry or additional axioms are introduced.
 -/
+
+/-!
+============================================================
+Section 12.5: Second Derivative and Lane-Emden ODE
+============================================================
+
+We prove that the unique local integral
+solution satisfies the n=3 Lane-Emden ODE
+at every positive interior radius.
+
+The verified domain is:
+
+  0 < xi < laneEmdenN3Radius
+
+No global existence or first-zero
+claim is asserted.
+-/
+
+/-!
+------------------------------------------------------------
+Section 12.5.1: First-Derivative Expression
+------------------------------------------------------------
+-/
+
+/--
+  Explicit expression for the first
+  derivative of the local solution.
+
+  [FORMAL_DEF]
+-/
+noncomputable def laneEmdenN3FirstDerivativeExpression
+    (xi : ℝ) : ℝ :=
+  -
+    laneEmdenN3IntegralB
+      laneEmdenN3RealSolution xi / xi ^ 2
+
+/-!
+------------------------------------------------------------
+Section 12.5.2: Derivative of the Expression
+------------------------------------------------------------
+-/
+
+/--
+  The first-derivative expression is
+  differentiable at every nonzero radius.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3FirstDerivativeExpression_hasDerivAt
+    (xi : ℝ)
+    (hxi : xi ≠ 0) :
+
+    HasDerivAt
+      laneEmdenN3FirstDerivativeExpression
+      (-
+        laneEmdenN3RealSolution xi ^ 3 +
+        2 *
+          laneEmdenN3IntegralB
+            laneEmdenN3RealSolution xi / xi ^ 3)
+      xi := by
+
+  have hB :=
+    laneEmdenN3RealIntegralB_hasDerivAt xi
+
+  have hpow :
+      HasDerivAt
+        (fun x : ℝ => x ^ 2)
+        (2 * xi)
+        xi := by
+    convert (hasDerivAt_id xi).pow 2 using 1 <;> ring
+
+  have hdiv :=
+    hB.div hpow (pow_ne_zero 2 hxi)
+
+  have hneg := hdiv.neg
+
+  unfold laneEmdenN3FirstDerivativeExpression
+
+  convert hneg using 1
+
+  field_simp
+
+  ring
+
+/-!
+------------------------------------------------------------
+Section 12.5.3: Local Equality of Derivatives
+------------------------------------------------------------
+-/
+
+/--
+  The derivative of the local solution
+  agrees with the explicit expression
+  throughout the positive interior interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_deriv_eq_expression
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    deriv laneEmdenN3RealSolution xi =
+      laneEmdenN3FirstDerivativeExpression xi := by
+
+  exact
+    laneEmdenN3RealSolution_deriv_positive
+      xi hxi hxir
+
+/-!
+------------------------------------------------------------
+Section 12.5.4: Second Derivative
+------------------------------------------------------------
+-/
+
+/--
+  The derivative function itself is
+  differentiable at every positive
+  interior radius.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_deriv_hasDerivAt
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    HasDerivAt
+      (deriv laneEmdenN3RealSolution)
+      (-
+        laneEmdenN3RealSolution xi ^ 3 +
+        2 *
+          laneEmdenN3IntegralB
+            laneEmdenN3RealSolution xi / xi ^ 3)
+      xi := by
+
+  have hformula :=
+    laneEmdenN3FirstDerivativeExpression_hasDerivAt
+      xi (ne_of_gt hxi)
+
+  have heq :
+      (deriv laneEmdenN3RealSolution) =ᶠ[nhds xi]
+        laneEmdenN3FirstDerivativeExpression := by
+
+    have hmem :
+        Set.Ioo 0 laneEmdenN3Radius ∈ nhds xi := by
+
+      exact
+        isOpen_Ioo.mem_nhds ⟨hxi, hxir⟩
+
+    filter_upwards [hmem] with x hx
+
+    exact
+      laneEmdenN3RealSolution_deriv_eq_expression
+        x hx.1 hx.2
+
+  exact
+    hformula.congr_of_eventuallyEq heq.symm
+
+/-!
+------------------------------------------------------------
+Section 12.5.5: Second Derivative Formula
+------------------------------------------------------------
+-/
+
+/--
+  Explicit second derivative formula
+  at every positive interior radius.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_second_deriv
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    deriv (deriv laneEmdenN3RealSolution) xi =
+      -
+        laneEmdenN3RealSolution xi ^ 3 +
+        2 *
+          laneEmdenN3IntegralB
+            laneEmdenN3RealSolution xi / xi ^ 3 := by
+
+  exact
+    (laneEmdenN3RealSolution_deriv_hasDerivAt
+      xi hxi hxir).deriv
+
+/-!
+------------------------------------------------------------
+Section 12.5.6: Lane-Emden ODE Identity
+------------------------------------------------------------
+-/
+
+/--
+  The unique local integral solution
+  satisfies the n=3 Lane-Emden ODE
+  on the positive interior interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_ODE
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    deriv (deriv laneEmdenN3RealSolution) xi +
+      (2 / xi) *
+        deriv laneEmdenN3RealSolution xi +
+      laneEmdenN3RealSolution xi ^ 3 = 0 := by
+
+  rw [
+    laneEmdenN3RealSolution_second_deriv
+      xi hxi hxir,
+    laneEmdenN3RealSolution_deriv_positive
+      xi hxi hxir
+  ]
+
+  have hxi_ne : xi ≠ 0 := ne_of_gt hxi
+
+  field_simp
+
+  ring
+
+/-!
+============================================================
+Section 12.5: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  laneEmdenN3FirstDerivativeExpression
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3FirstDerivativeExpression_hasDerivAt
+  laneEmdenN3RealSolution_deriv_eq_expression
+  laneEmdenN3RealSolution_deriv_hasDerivAt
+  laneEmdenN3RealSolution_second_deriv
+  laneEmdenN3RealSolution_ODE
+
+FORMAL_OPEN:
+
+  Package local ODE solution existence
+  Connect to LaneEmdenODE.lean interfaces
+  Establish global continuation
+  Establish first positive zero existence
+
+No sorry or additional axioms are introduced.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
