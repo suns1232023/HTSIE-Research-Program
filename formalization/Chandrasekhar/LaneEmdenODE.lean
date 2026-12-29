@@ -1149,5 +1149,229 @@ FORMAL_OPEN:
 No sorry or additional axioms are introduced.
 -/
 
+/-!
+============================================================
+Section 11: ODE-to-Integral Bridge
+============================================================
+
+Goal:
+
+  IsLaneEmdenSolutionOn theta r
+    ->
+  IsLaneEmdenN3IntegralSolutionOn theta r
+
+under explicit regularity assumptions.
+
+The flux derivative identity is available on
+the open interval (0,r).
+
+Endpoint derivative values are not required
+for the integral identity.
+-/
+
+/-!
+------------------------------------------------------------
+Section 11.1: Regularity Assumptions
+------------------------------------------------------------
+-/
+
+/--
+  Regularity assumptions needed for the
+  ODE-to-integral conversion.
+
+  [FORMAL_DEF]
+-/
+def LaneEmdenN3BridgeRegularOn
+    (theta : ℝ → ℝ)
+    (r : ℝ) : Prop :=
+
+  LaneEmdenN3FluxC1On theta r ∧
+
+  (∀ xi : ℝ,
+    0 < xi →
+    xi < r →
+    DifferentiableAt ℝ theta xi) ∧
+
+  (∀ xi : ℝ,
+    0 < xi →
+    xi < r →
+    DifferentiableAt ℝ (deriv theta) xi)
+
+/-!
+------------------------------------------------------------
+Section 11.2: Interior Flux Derivative Identity
+------------------------------------------------------------
+-/
+
+/--
+  The ODE implies the flux derivative identity
+  throughout the open interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_interior_flux_deriv
+    (theta : ℝ → ℝ)
+    (r xi : ℝ)
+    (hsol : IsLaneEmdenSolutionOn theta r)
+    (hreg : LaneEmdenN3BridgeRegularOn theta r)
+    (hxi : 0 < xi)
+    (hxir : xi < r) :
+
+    deriv (laneEmdenN3Flux theta) xi =
+      -laneEmdenN3Integrand theta xi := by
+
+  exact
+    laneEmdenN3Flux_deriv_eq
+      theta r xi
+      hsol hxi hxir
+      (hreg.2.1 xi hxi hxir)
+      (hreg.2.2 xi hxi hxir)
+
+/-!
+------------------------------------------------------------
+Section 11.3: Integral Identity
+------------------------------------------------------------
+
+The derivative identity holds on (0,r).
+
+We combine it with the FTC result from
+Section 10 and an endpoint-insensitive
+interval integral argument.
+
+This avoids requiring the derivative identity
+at xi = 0 or xi = r.
+-/
+
+/--
+  The Lane-Emden ODE implies the flux integral
+  identity for every xi in (0,r).
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_ode_flux_integral
+    (theta : ℝ → ℝ)
+    (r xi : ℝ)
+    (hsol : IsLaneEmdenSolutionOn theta r)
+    (hreg : LaneEmdenN3BridgeRegularOn theta r)
+    (hxi : 0 < xi)
+    (hxir : xi < r) :
+
+    laneEmdenN3Flux theta xi =
+      -laneEmdenN3FluxIntegral theta xi := by
+
+  have hFTC :=
+    laneEmdenN3Flux_FTC
+      theta r xi hreg.1
+      (le_of_lt hxi)
+      (le_of_lt hxir)
+
+  have hderiv :
+      ∀ s ∈ Set.Ioo (0 : ℝ) xi,
+        deriv (laneEmdenN3Flux theta) s =
+          -laneEmdenN3Integrand theta s := by
+
+    intro s hs
+
+    exact
+      laneEmdenN3_interior_flux_deriv
+        theta r s hsol hreg
+        hs.1
+        (lt_trans hs.2 hxir)
+
+  have hint :
+      (∫ s in (0 : ℝ)..xi,
+        deriv (laneEmdenN3Flux theta) s) =
+      ∫ s in (0 : ℝ)..xi,
+        -laneEmdenN3Integrand theta s := by
+
+    apply intervalIntegral.integral_congr
+
+    intro s hs
+
+    exact hderiv s hs
+
+  rw [hint] at hFTC
+
+  simp only [intervalIntegral.integral_neg] at hFTC
+
+  have hzero :
+      laneEmdenN3Flux theta 0 = 0 :=
+    laneEmdenN3Flux_zero theta
+
+  rw [hzero] at hFTC
+
+  unfold laneEmdenN3FluxIntegral
+
+  simpa using hFTC.symm
+
+/-!
+------------------------------------------------------------
+Section 11.4: Full ODE-to-Integral Bridge
+------------------------------------------------------------
+-/
+
+/--
+  Under explicit regularity assumptions,
+  every interval n=3 Lane-Emden ODE solution
+  satisfies the integral formulation.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_ode_implies_integral
+    (theta : ℝ → ℝ)
+    (r : ℝ)
+    (hsol : IsLaneEmdenSolutionOn theta r)
+    (hreg : LaneEmdenN3BridgeRegularOn theta r) :
+
+    IsLaneEmdenN3IntegralSolutionOn theta r := by
+
+  unfold IsLaneEmdenN3IntegralSolutionOn
+
+  constructor
+
+  · exact interval_solution_boundary_conditions
+      theta r hsol
+
+  · unfold LaneEmdenN3IntegralEquationOn
+
+    constructor
+
+    · exact hsol.1
+
+    · intro xi hxi hxir
+
+      exact
+        laneEmdenN3_ode_flux_integral
+          theta r xi hsol hreg hxi hxir
+
+/-!
+============================================================
+Section 11: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  LaneEmdenN3BridgeRegularOn
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3_interior_flux_deriv
+  laneEmdenN3_ode_flux_integral
+  laneEmdenN3_ode_implies_integral
+
+FORMAL_OPEN:
+
+  Deriving bridge regularity from a
+  constructed Lane-Emden solution.
+
+  Integral-to-ODE implication.
+
+  Local existence near xi = 0.
+
+  First positive zero existence.
+
+No sorry or additional axioms are introduced.
+-/
+
 end Chandrasekhar.LaneEmdenODE
 
