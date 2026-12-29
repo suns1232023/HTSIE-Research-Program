@@ -840,4 +840,309 @@ theorem laneEmdenN3Operator_center_quadratic_bound
     norm_num at hestimate ⊢
     nlinarith
 
+  /-!
+============================================================
+Section 5.2: Operator Integral Decomposition
+============================================================
+
+For xi > 0:
+
+  T(theta)(xi)
+    = 1 - A(theta)(xi) + B(theta)(xi)/xi
+
+where
+
+  A(theta)(xi)
+    = integral_0^xi s * theta(s)^3 ds
+
+  B(theta)(xi)
+    = integral_0^xi s^2 * theta(s)^3 ds
+
+This decomposition removes the parameter xi
+from the integrands of A and B.
+
+It prepares the proof of continuity
+at positive radii.
+
+No existence theorem is asserted.
+-/
+
+/-!
+------------------------------------------------------------
+Section 5.2.1: Auxiliary Integrands
+------------------------------------------------------------
+-/
+
+/--
+  First auxiliary integrand:
+
+    s * theta(s)^3
+
+  [FORMAL_DEF]
+-/
+def laneEmdenN3IntegrandA
+    (theta : ℝ → ℝ)
+    (s : ℝ) : ℝ :=
+  s * (theta s) ^ 3
+
+/--
+  Second auxiliary integrand:
+
+    s^2 * theta(s)^3
+
+  [FORMAL_DEF]
+-/
+def laneEmdenN3IntegrandB
+    (theta : ℝ → ℝ)
+    (s : ℝ) : ℝ :=
+  s ^ 2 * (theta s) ^ 3
+
+/-!
+------------------------------------------------------------
+Section 5.2.2: Auxiliary Integrals
+------------------------------------------------------------
+-/
+
+/--
+  A(theta)(xi) =
+    integral_0^xi s * theta(s)^3 ds
+
+  [FORMAL_DEF]
+-/
+noncomputable def laneEmdenN3IntegralA
+    (theta : ℝ → ℝ)
+    (xi : ℝ) : ℝ :=
+  ∫ s in (0 : ℝ)..xi,
+    laneEmdenN3IntegrandA theta s
+
+/--
+  B(theta)(xi) =
+    integral_0^xi s^2 * theta(s)^3 ds
+
+  [FORMAL_DEF]
+-/
+noncomputable def laneEmdenN3IntegralB
+    (theta : ℝ → ℝ)
+    (xi : ℝ) : ℝ :=
+  ∫ s in (0 : ℝ)..xi,
+    laneEmdenN3IntegrandB theta s
+
+/-!
+------------------------------------------------------------
+Section 5.2.3: Integrand Decomposition
+------------------------------------------------------------
+-/
+
+/--
+  Algebraic decomposition of the
+  regularized operator integrand.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3OperatorIntegrand_decompose
+    (theta : ℝ → ℝ)
+    (xi s : ℝ) :
+
+    laneEmdenN3OperatorIntegrand theta xi s =
+      laneEmdenN3IntegrandA theta s -
+        laneEmdenN3IntegrandB theta s / xi := by
+
+  unfold laneEmdenN3OperatorIntegrand
+  unfold laneEmdenN3Kernel
+  unfold laneEmdenN3IntegrandA
+  unfold laneEmdenN3IntegrandB
+
+  ring
+
+/-!
+------------------------------------------------------------
+Section 5.2.4: Integrability
+------------------------------------------------------------
+-/
+
+/--
+  The first auxiliary integrand is
+  interval-integrable when theta is
+  continuous on [0,xi].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3IntegrandA_integrable
+    (theta : ℝ → ℝ)
+    (xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hcont :
+      ContinuousOn theta (Set.Icc 0 xi)) :
+
+    IntervalIntegrable
+      (laneEmdenN3IntegrandA theta)
+      volume 0 xi := by
+
+  apply ContinuousOn.intervalIntegrable
+
+  unfold laneEmdenN3IntegrandA
+
+  exact continuousOn_id.mul (hcont.pow 3)
+
+/--
+  The second auxiliary integrand is
+  interval-integrable under the same
+  continuity assumption.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3IntegrandB_integrable
+    (theta : ℝ → ℝ)
+    (xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hcont :
+      ContinuousOn theta (Set.Icc 0 xi)) :
+
+    IntervalIntegrable
+      (laneEmdenN3IntegrandB theta)
+      volume 0 xi := by
+
+  apply ContinuousOn.intervalIntegrable
+
+  unfold laneEmdenN3IntegrandB
+
+  exact (continuousOn_id.pow 2).mul (hcont.pow 3)
+
+/-!
+------------------------------------------------------------
+Section 5.2.5: Operator Integral Decomposition
+------------------------------------------------------------
+-/
+
+/--
+  Decomposition of the regularized
+  Lane-Emden operator at positive xi.
+
+  T(theta)(xi)
+    = 1 - A(theta)(xi) + B(theta)(xi)/xi
+
+  [FORMAL_PENDING_CI]
+
+  This theorem does not yet establish
+  continuity of A, B, or T.
+-/
+theorem laneEmdenN3Operator_decompose
+    (theta : ℝ → ℝ)
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hcont :
+      ContinuousOn theta (Set.Icc 0 xi)) :
+
+    laneEmdenN3Operator theta xi =
+      1 -
+        laneEmdenN3IntegralA theta xi +
+        laneEmdenN3IntegralB theta xi / xi := by
+
+  have hA :
+      IntervalIntegrable
+        (laneEmdenN3IntegrandA theta)
+        volume 0 xi :=
+    laneEmdenN3IntegrandA_integrable
+      theta xi (le_of_lt hxi) hcont
+
+  have hB :
+      IntervalIntegrable
+        (laneEmdenN3IntegrandB theta)
+        volume 0 xi :=
+    laneEmdenN3IntegrandB_integrable
+      theta xi (le_of_lt hxi) hcont
+
+  have hfun :
+      (fun s : ℝ =>
+        laneEmdenN3OperatorIntegrand theta xi s) =
+      (fun s : ℝ =>
+        laneEmdenN3IntegrandA theta s -
+          laneEmdenN3IntegrandB theta s / xi) := by
+
+    funext s
+
+    exact
+      laneEmdenN3OperatorIntegrand_decompose
+        theta xi s
+
+  unfold laneEmdenN3Operator
+
+  rw [if_pos hxi]
+
+  rw [hfun]
+
+  rw [intervalIntegral.integral_sub
+    hA (hB.div_const xi)]
+
+  rw [intervalIntegral.integral_div_const]
+
+  unfold laneEmdenN3IntegralA
+  unfold laneEmdenN3IntegralB
+
+  ring
+
+/-!
+------------------------------------------------------------
+Section 5.2.6: Values at the Center
+------------------------------------------------------------
+-/
+
+/--
+  A(theta)(0) = 0.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3IntegralA_zero
+    (theta : ℝ → ℝ) :
+
+    laneEmdenN3IntegralA theta 0 = 0 := by
+
+  simp [laneEmdenN3IntegralA]
+
+/--
+  B(theta)(0) = 0.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3IntegralB_zero
+    (theta : ℝ → ℝ) :
+
+    laneEmdenN3IntegralB theta 0 = 0 := by
+
+  simp [laneEmdenN3IntegralB]
+
+/-!
+============================================================
+Section 5.2: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  laneEmdenN3IntegrandA
+  laneEmdenN3IntegrandB
+  laneEmdenN3IntegralA
+  laneEmdenN3IntegralB
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3OperatorIntegrand_decompose
+  laneEmdenN3IntegrandA_integrable
+  laneEmdenN3IntegrandB_integrable
+  laneEmdenN3Operator_decompose
+  laneEmdenN3IntegralA_zero
+  laneEmdenN3IntegralB_zero
+
+FORMAL_OPEN:
+
+  Continuity of A on [0,r]
+  Continuity of B on [0,r]
+  Continuity of T at positive radii
+  Continuity of T at the center
+  Full closed-ball self-mapping
+  Contraction mapping
+  Local fixed-point existence
+
+No sorry or additional axioms are introduced.
+-/  
+   
 end Chandrasekhar.LaneEmdenExistence
