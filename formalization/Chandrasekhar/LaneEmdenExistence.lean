@@ -10503,5 +10503,388 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.9:
+Canonical Flux C1 Regularity
+on the Half-Open Radial Interval
+============================================================
+
+Purpose:
+
+Combine the center derivative theorem
+with the positive-interior flux
+derivative identity.
+
+We prove:
+
+  J'(xi) = -xi^2 * theta(xi)^3
+
+for:
+
+  0 <= xi < laneEmdenN3Radius
+
+We also prove:
+
+1. Differentiability of J at every
+   point of the half-open interval.
+
+2. Continuity of the derivative
+   function on that interval.
+
+The right endpoint is excluded.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.9.1:
+Canonical Flux Derivative Expression
+------------------------------------------------------------
+-/
+
+/--
+  Explicit derivative expression
+  for the canonical radial flux.
+
+  [FORMAL_DEF]
+-/
+noncomputable def laneEmdenN3CanonicalFluxDerivative
+    (xi : ℝ) : ℝ :=
+
+  -xi ^ 2 *
+    laneEmdenN3RealSolution xi ^ 3
+
+/-!
+------------------------------------------------------------
+Section 15.7.9.2:
+Continuity of the Derivative Expression
+------------------------------------------------------------
+-/
+
+/--
+  The explicit flux derivative
+  expression is continuous on
+  the entire real line.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CanonicalFluxDerivative_continuous :
+
+    Continuous
+      laneEmdenN3CanonicalFluxDerivative := by
+
+  unfold laneEmdenN3CanonicalFluxDerivative
+
+  exact
+    (continuous_id.pow 2).neg.mul
+      (laneEmdenN3RealSolution_continuous.pow 3)
+
+/-!
+------------------------------------------------------------
+Section 15.7.9.3:
+Flux Derivative at the Center
+------------------------------------------------------------
+-/
+
+/--
+  The flux derivative formula
+  also holds at the singular center.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_deriv_eq_zero :
+
+    deriv
+      (laneEmdenN3Flux
+        laneEmdenN3RealSolution)
+      0 =
+    laneEmdenN3CanonicalFluxDerivative 0 := by
+
+  rw [laneEmdenN3Canonical_flux_deriv_zero]
+
+  simp [laneEmdenN3CanonicalFluxDerivative]
+
+/-!
+------------------------------------------------------------
+Section 15.7.9.4:
+Flux Derivative at Positive Radii
+------------------------------------------------------------
+-/
+
+/--
+  The flux derivative equals the
+  explicit continuous expression
+  at every positive interior radius.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_deriv_eq_positive
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    deriv
+      (laneEmdenN3Flux
+        laneEmdenN3RealSolution)
+      xi =
+    laneEmdenN3CanonicalFluxDerivative xi := by
+
+  rw [
+    laneEmdenN3Canonical_flux_deriv
+      xi hxi hxir
+  ]
+
+  unfold laneEmdenN3CanonicalFluxDerivative
+  unfold laneEmdenN3Integrand
+
+  ring
+
+/-!
+------------------------------------------------------------
+Section 15.7.9.5:
+Unified Flux Derivative Formula
+------------------------------------------------------------
+-/
+
+/--
+  The canonical flux derivative
+  formula holds throughout [0,r).
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_deriv_eq_Ico
+    (xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    deriv
+      (laneEmdenN3Flux
+        laneEmdenN3RealSolution)
+      xi =
+    laneEmdenN3CanonicalFluxDerivative xi := by
+
+  by_cases hzero : xi = 0
+
+  · subst xi
+
+    exact
+      laneEmdenN3Canonical_flux_deriv_eq_zero
+
+  · have hpos : 0 < xi :=
+      lt_of_le_of_ne hxi (Ne.symm hzero)
+
+    exact
+      laneEmdenN3Canonical_flux_deriv_eq_positive
+        xi hpos hxir
+
+/-!
+------------------------------------------------------------
+Section 15.7.9.6:
+Differentiability of the Flux
+------------------------------------------------------------
+-/
+
+/--
+  The canonical radial flux is
+  differentiable at every point
+  of the half-open interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_differentiableAt_Ico
+    (xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    DifferentiableAt ℝ
+      (laneEmdenN3Flux
+        laneEmdenN3RealSolution)
+      xi := by
+
+  by_cases hzero : xi = 0
+
+  · subst xi
+
+    exact
+      laneEmdenN3Canonical_flux_hasDerivAt_zero.differentiableAt
+
+  · have hpos : 0 < xi :=
+      lt_of_le_of_ne hxi (Ne.symm hzero)
+
+    have htheta :=
+      laneEmdenN3Canonical_differentiableAt
+        xi hpos hxir
+
+    have htheta_deriv :=
+      laneEmdenN3Canonical_deriv_differentiableAt
+        xi hpos hxir
+
+    unfold laneEmdenN3Flux
+
+    exact
+      (differentiableAt_id.pow 2).mul
+        htheta_deriv
+
+/-!
+------------------------------------------------------------
+Section 15.7.9.7:
+Derivative Equality on the Half-Open Interval
+------------------------------------------------------------
+-/
+
+/--
+  The derivative function agrees
+  with the explicit continuous
+  expression throughout [0,r).
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_deriv_eqOn_Ico :
+
+    Set.EqOn
+      (deriv
+        (laneEmdenN3Flux
+          laneEmdenN3RealSolution))
+      laneEmdenN3CanonicalFluxDerivative
+      (Set.Ico 0 laneEmdenN3Radius) := by
+
+  intro xi hxi
+
+  exact
+    laneEmdenN3Canonical_flux_deriv_eq_Ico
+      xi hxi.1 hxi.2
+
+/-!
+------------------------------------------------------------
+Section 15.7.9.8:
+Continuity of the Flux Derivative
+------------------------------------------------------------
+-/
+
+/--
+  The derivative of the canonical
+  radial flux is continuous on
+  the half-open interval [0,r).
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_deriv_continuousOn_Ico :
+
+    ContinuousOn
+      (deriv
+        (laneEmdenN3Flux
+          laneEmdenN3RealSolution))
+      (Set.Ico 0 laneEmdenN3Radius) := by
+
+  have hcont :
+      ContinuousOn
+        laneEmdenN3CanonicalFluxDerivative
+        (Set.Ico 0 laneEmdenN3Radius) :=
+
+    laneEmdenN3CanonicalFluxDerivative_continuous.continuousOn
+
+  have heq :=
+    laneEmdenN3Canonical_flux_deriv_eqOn_Ico
+
+  exact hcont.congr_fun heq.symm
+
+/-!
+------------------------------------------------------------
+Section 15.7.9.9:
+Combined C1 Regularity Statement
+------------------------------------------------------------
+-/
+
+/--
+  The canonical radial flux is
+  differentiable throughout [0,r),
+  and its ordinary derivative is
+  continuous on that interval.
+
+  This is the explicit C1 regularity
+  statement for the half-open domain.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_C1_Ico :
+
+    (∀ xi ∈ Set.Ico 0 laneEmdenN3Radius,
+      DifferentiableAt ℝ
+        (laneEmdenN3Flux
+          laneEmdenN3RealSolution)
+        xi)
+    ∧
+    ContinuousOn
+      (deriv
+        (laneEmdenN3Flux
+          laneEmdenN3RealSolution))
+      (Set.Ico 0 laneEmdenN3Radius) := by
+
+  constructor
+
+  · intro xi hxi
+
+    exact
+      laneEmdenN3Canonical_flux_differentiableAt_Ico
+        xi hxi.1 hxi.2
+
+  · exact
+      laneEmdenN3Canonical_flux_deriv_continuousOn_Ico
+
+/-!
+============================================================
+Section 15.7.9: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  laneEmdenN3CanonicalFluxDerivative
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3CanonicalFluxDerivative_continuous
+
+  laneEmdenN3Canonical_flux_deriv_eq_zero
+
+  laneEmdenN3Canonical_flux_deriv_eq_positive
+
+  laneEmdenN3Canonical_flux_deriv_eq_Ico
+
+  laneEmdenN3Canonical_flux_differentiableAt_Ico
+
+  laneEmdenN3Canonical_flux_deriv_eqOn_Ico
+
+  laneEmdenN3Canonical_flux_deriv_continuousOn_Ico
+
+  laneEmdenN3Canonical_flux_C1_Ico
+
+MATHEMATICAL SCOPE:
+
+  The canonical flux has a continuous
+  first derivative on [0,r).
+
+  The derivative at the center is
+  an ordinary two-sided derivative.
+
+  No derivative claim is made
+  at the right endpoint r.
+
+FORMAL_OPEN:
+
+  Right-endpoint regularity
+
+  Full closed-interval flux C1 condition
+
+  Broader local ODE uniqueness
+
+  Global continuation
+
+  First positive zero existence
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
