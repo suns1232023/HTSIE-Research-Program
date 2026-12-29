@@ -399,6 +399,113 @@ theorem eosCoefficient_rpow_scaling
     (le_of_lt hmu)]
 
   rw [mu_e_scaling_exponent p.mu_e p.mu_e_pos]
+
+  /--
+  Chandrasekhar mass coefficient with the
+  explicit mu_e factor removed.
+
+  D = 4*pi*(C/(pi*G))^(3/2)*omega_3
+
+  where C = eosBaseCoefficient p.
+
+  [FORMAL_DEF]
+-/
+noncomputable def massBaseCoefficient
+    (p : ChandrasekharParams)
+    (xi1 : ℝ)
+    (theta : ℝ → ℝ) : ℝ :=
+
+  4 * Real.pi *
+
+  (eosBaseCoefficient p /
+    (Real.pi * p.G)) ^ (3 / 2 : ℝ) *
+
+  laneEmdenConstant_n3 theta xi1
+
+  /--
+  Factorization of the Chandrasekhar mass expression.
+
+  M_Ch = D * mu_e^(-2)
+
+  where D = massBaseCoefficient p xi1 theta.
+
+  [FORMAL_PENDING_CI]
+
+  This is an algebraic identity for the
+  defined idealized mass expression.
+-/
+theorem chandrasekharMass_mu_e_factorization
+    (p : ChandrasekharParams)
+    (xi1 : ℝ)
+    (theta : ℝ → ℝ) :
+
+    chandrasekharMass p xi1 theta =
+
+    massBaseCoefficient p xi1 theta *
+      p.mu_e ^ (-(2 : ℝ)) := by
+
+  -- Step 1: Positivity of the base coefficient.
+
+  have hbase :
+      0 < eosBaseCoefficient p :=
+    eosBaseCoefficient_pos p
+
+  -- Step 2: Positivity of pi*G.
+
+  have hden :
+      0 < Real.pi * p.G := by
+    exact mul_pos Real.pi_pos p.G_pos
+
+  -- Step 3: Positivity of C/(pi*G).
+
+  have hratio :
+      0 < eosBaseCoefficient p /
+        (Real.pi * p.G) := by
+    exact div_pos hbase hden
+
+  -- Step 4: Positivity of the composition factor.
+
+  have hmu :
+      0 < p.mu_e ^ (-(4 / 3 : ℝ)) := by
+    exact Real.rpow_pos_of_pos p.mu_e_pos _
+
+  -- Step 5: Expand the mass definitions.
+
+  unfold chandrasekharMass
+  unfold chandrasekharMassFormula
+  unfold massBaseCoefficient
+
+  -- Step 6: Substitute the EOS factorization.
+
+  rw [eosCoefficient_mu_e_factorization p]
+
+  -- Step 7: Separate the quotient.
+
+  have hquot :
+      (eosBaseCoefficient p *
+        p.mu_e ^ (-(4 / 3 : ℝ))) /
+          (Real.pi * p.G) =
+
+      (eosBaseCoefficient p /
+        (Real.pi * p.G)) *
+          p.mu_e ^ (-(4 / 3 : ℝ)) := by
+    ring
+
+  rw [hquot]
+
+  -- Step 8: Distribute the 3/2 power.
+
+  rw [Real.mul_rpow
+    (le_of_lt hratio)
+    (le_of_lt hmu)]
+
+  -- Step 9: Apply the verified exponent identity.
+
+  rw [mu_e_scaling_exponent p.mu_e p.mu_e_pos]
+
+  -- Step 10: Rearrange the remaining factors.
+
+  ring
   
   /-!
   ============================================================
