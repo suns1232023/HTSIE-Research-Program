@@ -6350,5 +6350,170 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.5:
+ODE-to-Regularized-Integral Conversion
+============================================================
+
+Section 15.5.1:
+Derivative-Based Equality Bridge
+
+Purpose:
+
+Establish a reusable equality principle
+for the local Lane-Emden solution and
+its regularized integral expression.
+
+The actual ODE-to-integral conversion
+will be proved in subsequent sections.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.5.1.1:
+Regularized Integral Expression
+------------------------------------------------------------
+-/
+
+/--
+  The regularized integral expression
+  associated with a real-valued function.
+
+  This uses the existing auxiliary
+  integrals A and B.
+
+  [FORMAL_DEF]
+-/
+noncomputable def laneEmdenN3RegularizedExpression
+    (theta : ℝ → ℝ)
+    (xi : ℝ) : ℝ :=
+
+  1 -
+    laneEmdenN3IntegralA theta xi +
+    laneEmdenN3IntegralB theta xi / xi
+
+/-!
+------------------------------------------------------------
+Section 15.5.1.2:
+Derivative-Based Equality Principle
+------------------------------------------------------------
+-/
+
+/--
+  If two functions have equal derivatives
+  throughout the positive interval and
+  agree at the center, then they agree
+  on the closed interval, provided both
+  are continuous there.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_eq_of_deriv_eq
+    (f g : ℝ → ℝ)
+    (hfcont :
+      ContinuousOn f
+        (Set.Icc 0 laneEmdenN3Radius))
+    (hgcont :
+      ContinuousOn g
+        (Set.Icc 0 laneEmdenN3Radius))
+    (hcenter : f 0 = g 0)
+    (hderiv :
+      ∀ xi : ℝ,
+        0 < xi →
+        xi < laneEmdenN3Radius →
+        deriv f xi = deriv g xi)
+    (hfDiff :
+      ∀ xi : ℝ,
+        0 < xi →
+        xi < laneEmdenN3Radius →
+        DifferentiableAt ℝ f xi)
+    (hgDiff :
+      ∀ xi : ℝ,
+        0 < xi →
+        xi < laneEmdenN3Radius →
+        DifferentiableAt ℝ g xi) :
+
+    ∀ xi : ℝ,
+      0 ≤ xi →
+      xi ≤ laneEmdenN3Radius →
+      f xi = g xi := by
+
+  have hconst :
+      ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+        (f - g) xi = (f - g) 0 := by
+
+    intro xi hxi
+
+    have hsubcont :
+        ContinuousOn
+          (f - g)
+          (Set.Icc 0 laneEmdenN3Radius) :=
+      hfcont.sub hgcont
+
+    have hsubderiv :
+        ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+          deriv (f - g) x = 0 := by
+
+      intro x hx
+
+      rw [
+        deriv_sub
+          (hfDiff x hx.1 hx.2)
+          (hgDiff x hx.1 hx.2)
+      ]
+
+      rw [hderiv x hx.1 hx.2]
+
+      ring
+
+    exact
+      (eq_of_deriv_eq_zero
+        hsubcont hsubderiv)
+        xi hxi
+
+  intro xi hxi hxir
+
+  have h :=
+    hconst xi ⟨hxi, hxir⟩
+
+  change
+    f xi - g xi = f 0 - g 0 at h
+
+  rw [hcenter] at h
+
+  linarith
+
+/-!
+============================================================
+Section 15.5.1: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  laneEmdenN3RegularizedExpression
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3_eq_of_deriv_eq
+
+FORMAL_OPEN:
+
+  Derivative of the regularized expression
+  for arbitrary local ODE solutions
+
+  ODE-to-regularized-integral conversion
+
+  Unconditional local ODE uniqueness
+
+  Global continuation
+
+  First positive zero existence
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
