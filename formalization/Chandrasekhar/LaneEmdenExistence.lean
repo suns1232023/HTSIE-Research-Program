@@ -4356,5 +4356,139 @@ FORMAL_OPEN:
 
 No sorry or additional axioms are introduced.
 -/
+
+/-!
+============================================================
+Section 11.7: Strict Positivity and Difference Quotient
+============================================================
+
+We prove:
+
+1. theta(xi) >= 2/3 on [0,1/2].
+2. theta(xi) > 0 on [0,1/2].
+3. The difference quotient is bounded
+   by (4/3) * xi for positive xi.
+
+These are unconditional consequences of
+the previously verified quadratic estimate.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 11.7.1: Uniform Positive Lower Bound
+------------------------------------------------------------
+-/
+
+/--
+  The unique local solution is bounded
+  below by 2/3 on the verified interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_ge_two_thirds
+    (xi : ℝ)
+    (hxi0 : 0 ≤ xi)
+    (hxir : xi ≤ laneEmdenN3Radius) :
+
+    (2 / 3 : ℝ) ≤ laneEmdenN3RealSolution xi := by
+
+  have hbound :=
+    laneEmdenN3RealSolution_lower_bound
+      xi hxi0 hxir
+
+  have hhalf :
+      xi ≤ (1 / 2 : ℝ) := by
+    simpa [laneEmdenN3Radius] using hxir
+
+  have hsq :
+      xi ^ 2 ≤ (1 / 2 : ℝ) ^ 2 := by
+    nlinarith [sq_nonneg xi]
+
+  nlinarith
+
+/-!
+------------------------------------------------------------
+Section 11.7.2: Strict Positivity
+------------------------------------------------------------
+-/
+
+/--
+  The unique local integral solution
+  is strictly positive on [0,1/2].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_pos
+    (xi : ℝ)
+    (hxi0 : 0 ≤ xi)
+    (hxir : xi ≤ laneEmdenN3Radius) :
+
+    0 < laneEmdenN3RealSolution xi := by
+
+  have h :=
+    laneEmdenN3RealSolution_ge_two_thirds
+      xi hxi0 hxir
+
+  linarith
+
+/-!
+------------------------------------------------------------
+Section 11.7.3: Difference Quotient Bound
+------------------------------------------------------------
+-/
+
+/--
+  The difference quotient near the center
+  is bounded by a quantity tending to zero.
+
+  For 0 < xi <= 1/2:
+
+    |(theta(xi)-theta(0))/xi|
+      <= (4/3)*xi
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_quotient_bound
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi ≤ laneEmdenN3Radius) :
+
+    |(laneEmdenN3RealSolution xi -
+        laneEmdenN3RealSolution 0) / xi|
+      ≤ (4 / 3 : ℝ) * xi := by
+
+  have hquad :=
+    laneEmdenN3RealSolution_center_quadratic
+      xi (le_of_lt hxi) hxir
+
+  rw [abs_div, abs_of_pos hxi]
+
+  apply (div_le_iff₀ hxi).2
+
+  nlinarith
+
+/-!
+============================================================
+Section 11.7: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3RealSolution_ge_two_thirds
+  laneEmdenN3RealSolution_pos
+  laneEmdenN3RealSolution_quotient_bound
+
+FORMAL_OPEN:
+
+  Difference quotient tends to zero
+  HasDerivAt theta 0 0
+  Positive-radius differentiability
+  Local Lane-Emden ODE regularity
+  First positive zero existence
+
+No sorry or additional axioms are introduced.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
