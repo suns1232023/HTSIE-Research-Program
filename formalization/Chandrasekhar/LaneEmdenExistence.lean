@@ -12969,5 +12969,102 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.16:
+Audit of the Original Flux Regularity Predicate
+============================================================
+
+Purpose:
+
+Inspect the existing definition:
+
+  LaneEmdenN3FluxC1On
+
+and compare its requirements with the
+verified canonical flux regularity.
+
+This section deliberately does not
+modify the original predicate or
+existing uniqueness theorems.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.16.1:
+Inspect the Original Predicate
+------------------------------------------------------------
+-/
+
+#check LaneEmdenN3FluxC1On
+
+#print LaneEmdenN3FluxC1On
+
+/-!
+------------------------------------------------------------
+Section 15.7.16.2:
+Inspect the New Extension Predicate
+------------------------------------------------------------
+-/
+
+#check LaneEmdenN3FluxC1ExtendableOn
+
+#print LaneEmdenN3FluxC1ExtendableOn
+
+/-!
+------------------------------------------------------------
+Section 15.7.16.3:
+Inspect the Canonical Regularity Results
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3Canonical_flux_C1_Ico
+
+#check laneEmdenN3Canonical_flux_not_continuousAt_right
+
+#check laneEmdenN3Canonical_flux_not_differentiableAt_right
+
+#check laneEmdenN3CanonicalFluxExtension_C1_Icc
+
+#check laneEmdenN3Canonical_flux_endpoint_compatible_C1
+
+/-!
+------------------------------------------------------------
+Section 15.7.16.4:
+Inspect the Existing Uniqueness Interface
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3Canonical_flux_C1_extendable
+
+#check laneEmdenN3Canonical_flux_deriv_eq_extension_Ico
+
+/-!
+============================================================
+Section 15.7.16: Audit Status
+============================================================
+
+FORMAL_AUDIT_PENDING:
+
+  Determine the exact requirements
+  of LaneEmdenN3FluxC1On.
+
+  Identify whether the original
+  predicate requires continuity
+  or differentiability at r.
+
+  Determine which existing uniqueness
+  results depend on this predicate.
+
+  Compare the original predicate
+  with the verified extension interface.
+
+No theorem definitions are modified.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
