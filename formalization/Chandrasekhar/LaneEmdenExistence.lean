@@ -6189,5 +6189,32 @@ FORMAL_OPEN:
 No sorry or additional axioms.
 -/
 
+/-!
+============================================================
+Section 15.3: ODE-to-Integral Interface Audit
+============================================================
+
+Purpose:
+
+Inspect the existing ODE/integral
+equivalence results before constructing
+the local uniqueness theorem.
+
+No new mathematical claims.
+-/
+
+#print axioms laneEmdenN3LocalODE_exists
+
+#check IsLaneEmdenN3LocalODESolution
+
+#check LaneEmdenN3IsLocalIntegralSolution
+
+#check laneEmdenN3LocalIntegralSolution_unique
+
+#check laneEmdenN3RealSolution_ODE
+
+#check laneEmdenN3RealSolution_hasDerivAt_zero
+
+#check laneEmdenN3RealSolution_center
    
 end Chandrasekhar.LaneEmdenExistence
