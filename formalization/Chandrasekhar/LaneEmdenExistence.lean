@@ -2427,5 +2427,239 @@ FORMAL_OPEN:
 
 No sorry or additional axioms are introduced.
 -/
+
+/-!
+============================================================
+Section 8: Continuous Function Operator
+============================================================
+
+We connect the complete continuous-function
+space to the previously verified operator.
+
+The first step is to extend a function on
+[0,1/2] continuously to the real line.
+
+The extension is constant outside the interval.
+
+No fixed-point existence is asserted.
+-/
+
+/-!
+------------------------------------------------------------
+Section 8.1: Clamped Radial Coordinate
+------------------------------------------------------------
+-/
+
+/--
+  Clamp a real coordinate to the interval
+  [0, laneEmdenN3Radius].
+
+  [FORMAL_DEF]
+-/
+def laneEmdenN3Clamp (x : ℝ) : ℝ :=
+  max 0 (min x laneEmdenN3Radius)
+
+/--
+  The clamped coordinate is nonnegative.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Clamp_nonneg
+    (x : ℝ) :
+    0 ≤ laneEmdenN3Clamp x := by
+
+  unfold laneEmdenN3Clamp
+  exact le_max_left _ _
+
+/--
+  The clamped coordinate is at most
+  the fixed radius.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Clamp_le_radius
+    (x : ℝ) :
+    laneEmdenN3Clamp x ≤ laneEmdenN3Radius := by
+
+  unfold laneEmdenN3Clamp
+
+  apply max_le
+
+  · exact le_of_lt laneEmdenN3Radius_pos
+
+  · exact min_le_right _ _
+
+/--
+  Clamp a coordinate and package the result
+  as an element of the radial interval.
+
+  [FORMAL_DEF]
+-/
+def laneEmdenN3ClampPoint
+    (x : ℝ) : LaneEmdenN3Interval :=
+
+  ⟨laneEmdenN3Clamp x,
+    ⟨laneEmdenN3Clamp_nonneg x,
+      laneEmdenN3Clamp_le_radius x⟩⟩
+
+/-!
+------------------------------------------------------------
+Section 8.2: Clamp Identity on the Interval
+------------------------------------------------------------
+-/
+
+/--
+  Clamping does not change a coordinate
+  already inside the radial interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Clamp_eq
+    (x : ℝ)
+    (hx : x ∈ LaneEmdenN3Interval) :
+
+    laneEmdenN3Clamp x = x := by
+
+  rcases hx with ⟨hx0, hxr⟩
+
+  unfold laneEmdenN3Clamp
+
+  rw [min_eq_left hxr]
+
+  exact max_eq_right hx0
+
+/--
+  The clamped subtype point agrees with
+  the original interval point.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ClampPoint_eq
+    (x : LaneEmdenN3Interval) :
+
+    laneEmdenN3ClampPoint (x : ℝ) = x := by
+
+  apply Subtype.ext
+
+  exact laneEmdenN3Clamp_eq x x.property
+
+/-!
+------------------------------------------------------------
+Section 8.3: Continuity of the Clamp
+------------------------------------------------------------
+-/
+
+/--
+  The clamp function is continuous
+  on the real line.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Clamp_continuous :
+    Continuous laneEmdenN3Clamp := by
+
+  unfold laneEmdenN3Clamp
+
+  exact
+    continuous_const.max
+      (continuous_id.min continuous_const)
+
+/--
+  The subtype-valued clamp function
+  is continuous.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ClampPoint_continuous :
+    Continuous laneEmdenN3ClampPoint := by
+
+  apply continuous_subtype_mk
+
+  exact laneEmdenN3Clamp_continuous
+
+/-!
+------------------------------------------------------------
+Section 8.4: Continuous Extension
+------------------------------------------------------------
+-/
+
+/--
+  Extend a continuous function on the
+  radial interval to the real line.
+
+  Outside the interval, the extension
+  takes the nearest endpoint value.
+
+  [FORMAL_DEF]
+-/
+def laneEmdenN3Extend
+    (f : LaneEmdenN3FunctionSpace) :
+    ℝ → ℝ :=
+
+  fun x => f (laneEmdenN3ClampPoint x)
+
+/--
+  The extension is continuous on ℝ.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Extend_continuous
+    (f : LaneEmdenN3FunctionSpace) :
+
+    Continuous (laneEmdenN3Extend f) := by
+
+  unfold laneEmdenN3Extend
+
+  exact f.continuous.comp
+    laneEmdenN3ClampPoint_continuous
+
+/--
+  The extension agrees with the original
+  function on the radial interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Extend_apply
+    (f : LaneEmdenN3FunctionSpace)
+    (x : LaneEmdenN3Interval) :
+
+    laneEmdenN3Extend f (x : ℝ) = f x := by
+
+  unfold laneEmdenN3Extend
+
+  rw [laneEmdenN3ClampPoint_eq]
+
+/-!
+============================================================
+Section 8.1-8.4: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  laneEmdenN3Clamp
+  laneEmdenN3ClampPoint
+  laneEmdenN3Extend
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3Clamp_nonneg
+  laneEmdenN3Clamp_le_radius
+  laneEmdenN3Clamp_eq
+  laneEmdenN3ClampPoint_eq
+  laneEmdenN3Clamp_continuous
+  laneEmdenN3ClampPoint_continuous
+  laneEmdenN3Extend_continuous
+  laneEmdenN3Extend_apply
+
+FORMAL_OPEN:
+
+  Connect closed-ball membership to unit-ball bounds
+  Lift the integral operator to ContinuousMap
+  Prove the lifted operator preserves the closed ball
+  Establish contraction in the uniform metric
+  Apply Banach's fixed-point theorem
+
+No sorry or additional axioms are introduced.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
