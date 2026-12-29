@@ -14589,5 +14589,321 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.22:
+Uniform Endpoint Secant Bound
+============================================================
+
+Purpose:
+
+Extract an actual left neighborhood
+from the eventual derivative bound.
+
+Previously established:
+
+  L < K < 0
+
+  Eventually theta'(xi) < K
+  as xi approaches r from the left.
+
+We prove:
+
+  Exists a with 0 <= a < r such that
+
+    theta'(xi) < K
+
+  for every a < xi < r.
+
+Then use the endpoint mean value
+theorem to establish:
+
+    (theta(r)-theta(x))/(r-x) < K
+
+for every a < x < r.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.22.1:
+Extract a Left Neighborhood
+------------------------------------------------------------
+-/
+
+/--
+  There exists a nonnegative lower
+  endpoint a < r such that the
+  derivative is uniformly bounded
+  above by K throughout (a,r).
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_exists_deriv_bound_neighborhood :
+
+    ∃ a : ℝ,
+      0 ≤ a
+      ∧ a < laneEmdenN3Radius
+      ∧
+      (∀ xi ∈ Set.Ioo a laneEmdenN3Radius,
+        deriv laneEmdenN3RealSolution xi <
+          laneEmdenN3CanonicalEndpointSlopeBound) := by
+
+  have hev :=
+    laneEmdenN3Canonical_deriv_eventually_lt_bound
+
+  rw [eventually_nhdsWithin_iff] at hev
+
+  rw [Metric.eventually_nhds_iff] at hev
+
+  obtain ⟨ε, hε, hbound⟩ := hev
+
+  let a : ℝ :=
+    max 0 (laneEmdenN3Radius - ε / 2)
+
+  have ha0 : 0 ≤ a := by
+    dsimp [a]
+    exact le_max_left _ _
+
+  have har : a < laneEmdenN3Radius := by
+    dsimp [a]
+    apply max_lt
+    · exact laneEmdenN3Radius_pos
+    · linarith
+
+  refine ⟨a, ha0, har, ?_⟩
+
+  intro xi hxi
+
+  have hdist :
+      dist xi laneEmdenN3Radius < ε := by
+
+    rw [Real.dist_eq]
+
+    have hleft :
+        xi - laneEmdenN3Radius < 0 := by
+      linarith [hxi.2]
+
+    rw [abs_of_neg hleft]
+
+    have hax : a < xi := hxi.1
+
+    have hmax :
+        laneEmdenN3Radius - ε / 2 ≤ a := by
+      dsimp [a]
+      exact le_max_right _ _
+
+    linarith
+
+  exact hbound xi hdist hxi.2
+
+/-!
+------------------------------------------------------------
+Section 15.7.22.2:
+Uniform Endpoint Secant Bound
+------------------------------------------------------------
+-/
+
+/--
+  There exists a left neighborhood
+  of r on which every endpoint
+  secant slope is strictly below K.
+
+  This is unconditional.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_exists_secant_bound_neighborhood :
+
+    ∃ a : ℝ,
+      0 ≤ a
+      ∧ a < laneEmdenN3Radius
+      ∧
+      (∀ x ∈ Set.Ioo a laneEmdenN3Radius,
+        (laneEmdenN3RealSolution
+            laneEmdenN3Radius -
+          laneEmdenN3RealSolution x) /
+          (laneEmdenN3Radius - x)
+          <
+        laneEmdenN3CanonicalEndpointSlopeBound) := by
+
+  obtain ⟨a, ha0, har, hbound⟩ :=
+    laneEmdenN3Canonical_exists_deriv_bound_neighborhood
+
+  refine ⟨a, ha0, har, ?_⟩
+
+  intro x hx
+
+  exact
+    laneEmdenN3Canonical_endpoint_secant_lt_of_deriv_bound
+      a x ha0 hx.1 hx.2 hbound
+
+/-!
+------------------------------------------------------------
+Section 15.7.22.3:
+Uniform Negative Secant Bound
+------------------------------------------------------------
+-/
+
+/--
+  The endpoint secant slopes are
+  strictly negative throughout
+  some left neighborhood of r.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_exists_negative_secant_neighborhood :
+
+    ∃ a : ℝ,
+      0 ≤ a
+      ∧ a < laneEmdenN3Radius
+      ∧
+      (∀ x ∈ Set.Ioo a laneEmdenN3Radius,
+        (laneEmdenN3RealSolution
+            laneEmdenN3Radius -
+          laneEmdenN3RealSolution x) /
+          (laneEmdenN3Radius - x) < 0) := by
+
+  obtain ⟨a, ha0, har, hsec⟩ :=
+    laneEmdenN3Canonical_exists_secant_bound_neighborhood
+
+  refine ⟨a, ha0, har, ?_⟩
+
+  intro x hx
+
+  have h :=
+    hsec x hx
+
+  exact
+    lt_trans h
+      laneEmdenN3CanonicalEndpointSlopeBound_neg
+
+/-!
+------------------------------------------------------------
+Section 15.7.22.4:
+Eventual Secant Bound at the Endpoint
+------------------------------------------------------------
+-/
+
+/--
+  The endpoint secant slopes are
+  eventually bounded above by K
+  when x approaches r from the left.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_secant_eventually_lt_bound :
+
+    ∀ᶠ x in
+      nhdsWithin laneEmdenN3Radius
+        (Set.Iio laneEmdenN3Radius),
+
+      (laneEmdenN3RealSolution
+          laneEmdenN3Radius -
+        laneEmdenN3RealSolution x) /
+        (laneEmdenN3Radius - x)
+        <
+      laneEmdenN3CanonicalEndpointSlopeBound := by
+
+  obtain ⟨a, ha0, har, hbound⟩ :=
+    laneEmdenN3Canonical_exists_secant_bound_neighborhood
+
+  have hopen :
+      Set.Ioi a ∈ nhds laneEmdenN3Radius :=
+
+    isOpen_Ioi.mem_nhds har
+
+  filter_upwards
+    [self_mem_nhdsWithin,
+      nhdsWithin_le_nhds hopen]
+    with x hxr hax
+
+  exact hbound x ⟨hax, hxr⟩
+
+/-!
+------------------------------------------------------------
+Section 15.7.22.5:
+Eventual Strict Negativity
+------------------------------------------------------------
+-/
+
+/--
+  The endpoint secant slope is
+  eventually strictly negative
+  when approaching r from the left.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_secant_eventually_neg :
+
+    ∀ᶠ x in
+      nhdsWithin laneEmdenN3Radius
+        (Set.Iio laneEmdenN3Radius),
+
+      (laneEmdenN3RealSolution
+          laneEmdenN3Radius -
+        laneEmdenN3RealSolution x) /
+        (laneEmdenN3Radius - x) < 0 := by
+
+  filter_upwards
+    [laneEmdenN3Canonical_secant_eventually_lt_bound]
+    with x hx
+
+  exact
+    lt_trans hx
+      laneEmdenN3CanonicalEndpointSlopeBound_neg
+
+/-!
+============================================================
+Section 15.7.22: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3Canonical_exists_deriv_bound_neighborhood
+
+  laneEmdenN3Canonical_exists_secant_bound_neighborhood
+
+  laneEmdenN3Canonical_exists_negative_secant_neighborhood
+
+  laneEmdenN3Canonical_secant_eventually_lt_bound
+
+  laneEmdenN3Canonical_secant_eventually_neg
+
+MATHEMATICAL CONCLUSION:
+
+  There exists a with 0 <= a < r
+  such that:
+
+    theta'(xi) < K < 0
+
+  for every xi in (a,r).
+
+  Consequently:
+
+    (theta(r)-theta(x))/(r-x) < K < 0
+
+  for every x in (a,r).
+
+FORMAL_OPEN:
+
+  Prove endpoint nondifferentiability
+  using the uniform negative
+  secant bound.
+
+  Establish deriv theta r = 0.
+
+  Establish J(r) = 0.
+
+  Discharge the endpoint condition
+  from Section 15.7.17.
+
+  Prove failure of the original
+  LaneEmdenN3FluxC1On predicate.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
