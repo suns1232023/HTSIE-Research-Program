@@ -4644,5 +4644,199 @@ FORMAL_OPEN:
 
 No sorry or additional axioms are introduced.
 -/
+
+/-!
+============================================================
+Section 11.9: Central Derivative Existence
+============================================================
+
+Goal:
+
+  HasDerivAt laneEmdenN3RealSolution 0 0
+
+The proof uses the left/right slope
+characterization of the derivative.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 11.9.1: Left Slope Limit
+------------------------------------------------------------
+-/
+
+/--
+  The slope tends to zero from the left.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_left_slope_tendsto :
+
+    Filter.Tendsto
+      (slope laneEmdenN3RealSolution 0)
+      (nhdsWithin (0 : ℝ) (Set.Iio 0))
+      (nhds 0) := by
+
+  have heq :
+      (slope laneEmdenN3RealSolution 0)
+        =ᶠ[nhdsWithin (0 : ℝ) (Set.Iio 0)]
+      (fun _ : ℝ => (0 : ℝ)) := by
+
+    filter_upwards [self_mem_nhdsWithin]
+      with x hx
+
+    exact
+      laneEmdenN3RealSolution_left_slope
+        x hx
+
+  exact
+    Filter.Tendsto.congr'
+      heq.symm
+      tendsto_const_nhds
+
+/-!
+------------------------------------------------------------
+Section 11.9.2: Right Slope Limit
+------------------------------------------------------------
+-/
+
+/--
+  The slope tends to zero from the right.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_right_slope_tendsto :
+
+    Filter.Tendsto
+      (slope laneEmdenN3RealSolution 0)
+      (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+      (nhds 0) := by
+
+  have hbound :
+      ∀ᶠ x : ℝ in
+        nhdsWithin (0 : ℝ) (Set.Ioi 0),
+        |slope laneEmdenN3RealSolution 0 x|
+          ≤ (4 / 3 : ℝ) * x := by
+
+    have hnear :
+        ∀ᶠ x : ℝ in nhds (0 : ℝ),
+          x < laneEmdenN3Radius := by
+
+      exact
+        eventually_lt_nhds
+          laneEmdenN3Radius_pos
+
+    filter_upwards
+      [self_mem_nhdsWithin,
+        hnear.filter_mono nhdsWithin_le_nhds]
+      with x hx hxr
+
+    exact
+      laneEmdenN3RealSolution_right_slope_bound
+        x hx (le_of_lt hxr)
+
+  have hnonneg :
+      ∀ᶠ x : ℝ in
+        nhdsWithin (0 : ℝ) (Set.Ioi 0),
+        0 ≤
+          |slope laneEmdenN3RealSolution 0 x| := by
+
+    exact Filter.Eventually.of_forall
+      (fun x => abs_nonneg _)
+
+  have htendsto :
+      Filter.Tendsto
+        (fun x : ℝ => (4 / 3 : ℝ) * x)
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        (nhds 0) := by
+
+    convert
+      (continuousAt_const.mul continuousAt_id).tendsto.mono_left
+        nhdsWithin_le_nhds
+      using 1 <;> norm_num
+
+  have habs :
+      Filter.Tendsto
+        (fun x : ℝ =>
+          |slope laneEmdenN3RealSolution 0 x|)
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        (nhds 0) := by
+
+    exact squeeze_zero'
+      hnonneg hbound htendsto
+
+  exact
+    (tendsto_zero_iff_abs_tendsto_zero).2
+      habs
+
+/-!
+------------------------------------------------------------
+Section 11.9.3: Central Derivative
+------------------------------------------------------------
+-/
+
+/--
+  The unique local Lane-Emden integral
+  solution has derivative zero at the center.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_hasDerivAt_zero :
+
+    HasDerivAt laneEmdenN3RealSolution 0 0 := by
+
+  apply
+    hasDerivAt_iff_tendsto_slope_left_right.mpr
+
+  constructor
+
+  · exact
+      laneEmdenN3RealSolution_left_slope_tendsto
+
+  · exact
+      laneEmdenN3RealSolution_right_slope_tendsto
+
+/-!
+------------------------------------------------------------
+Section 11.9.4: Derivative Value
+------------------------------------------------------------
+-/
+
+/--
+  The ordinary derivative at the center
+  is exactly zero.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_deriv_zero :
+
+    deriv laneEmdenN3RealSolution 0 = 0 := by
+
+  exact
+    laneEmdenN3RealSolution_hasDerivAt_zero.deriv
+
+/-!
+============================================================
+Section 11.9: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3RealSolution_left_slope_tendsto
+  laneEmdenN3RealSolution_right_slope_tendsto
+  laneEmdenN3RealSolution_hasDerivAt_zero
+  laneEmdenN3RealSolution_deriv_zero
+
+FORMAL_OPEN:
+
+  Positive-radius differentiability
+  Explicit first derivative formula
+  Second derivative and ODE identity
+  Local Lane-Emden ODE solution existence
+  First positive zero existence
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
