@@ -234,6 +234,28 @@ theorem mu_e_scaling_exponent
   congr 1
 
   norm_num
+
+/--
+  Real-power factorization for positive factors.
+
+  This identity will be used to separate
+  mu_e from m_H in the EOS coefficient.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem mu_e_mass_factorization
+    (mu_e m_H : ℝ)
+    (hmu : 0 < mu_e)
+    (hmH : 0 < m_H) :
+
+    (mu_e * m_H) ^ (-(4 / 3 : ℝ)) =
+      mu_e ^ (-(4 / 3 : ℝ)) *
+      m_H ^ (-(4 / 3 : ℝ)) := by
+
+  exact Real.mul_rpow
+    (le_of_lt hmu)
+    (le_of_lt hmH)
+    (-(4 / 3 : ℝ))
   
   /-!
   ============================================================
