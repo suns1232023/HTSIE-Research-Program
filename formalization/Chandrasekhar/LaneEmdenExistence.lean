@@ -1352,5 +1352,261 @@ FORMAL_OPEN:
 
 No sorry or additional axioms are introduced.
 -/
+
+/-!
+============================================================
+Section 5.4: Operator Continuity at Positive Radii
+============================================================
+
+For xi > 0:
+
+  T(theta)(xi) = 1 - A(xi) + B(xi)/xi
+
+The auxiliary integrals A and B have already
+been proved continuous on [0,r].
+
+We now establish continuity of T(theta)
+on the positive radial interval (0,r].
+
+This section does not yet establish
+continuity at xi = 0.
+-/
+
+/-!
+------------------------------------------------------------
+Section 5.4.1: Positive Radius Domain
+------------------------------------------------------------
+-/
+
+/--
+  The positive radial interval is (0,r].
+
+  [FORMAL_DEF]
+-/
+def LaneEmdenN3PositiveInterval (r : ℝ) : Set ℝ :=
+  Set.Ioc 0 r
+
+/--
+  Every point of the positive interval
+  is strictly positive.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3PositiveInterval_pos
+    (r xi : ℝ)
+    (hxi : xi ∈ LaneEmdenN3PositiveInterval r) :
+    0 < xi := by
+
+  exact hxi.1
+
+/-!
+------------------------------------------------------------
+Section 5.4.2: Auxiliary Integral Continuity
+------------------------------------------------------------
+-/
+
+/--
+  A is continuous on the positive interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3IntegralA_continuousOn_positive
+    (theta : ℝ → ℝ)
+    (r : ℝ)
+    (hr : 0 < r)
+    (hcont :
+      ContinuousOn theta (Set.Icc 0 r)) :
+
+    ContinuousOn
+      (laneEmdenN3IntegralA theta)
+      (Set.Ioc 0 r) := by
+
+  have hA :=
+    laneEmdenN3IntegralA_continuousOn
+      theta r (le_of_lt hr) hcont
+
+  exact hA.mono (by
+    intro xi hxi
+    exact ⟨le_of_lt hxi.1, hxi.2⟩)
+
+/--
+  B is continuous on the positive interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3IntegralB_continuousOn_positive
+    (theta : ℝ → ℝ)
+    (r : ℝ)
+    (hr : 0 < r)
+    (hcont :
+      ContinuousOn theta (Set.Icc 0 r)) :
+
+    ContinuousOn
+      (laneEmdenN3IntegralB theta)
+      (Set.Ioc 0 r) := by
+
+  have hB :=
+    laneEmdenN3IntegralB_continuousOn
+      theta r (le_of_lt hr) hcont
+
+  exact hB.mono (by
+    intro xi hxi
+    exact ⟨le_of_lt hxi.1, hxi.2⟩)
+
+/-!
+------------------------------------------------------------
+Section 5.4.3: Quotient Continuity
+------------------------------------------------------------
+-/
+
+/--
+  B(xi)/xi is continuous on (0,r].
+
+  The denominator is nonzero throughout
+  the positive interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3IntegralB_div_continuousOn
+    (theta : ℝ → ℝ)
+    (r : ℝ)
+    (hr : 0 < r)
+    (hcont :
+      ContinuousOn theta (Set.Icc 0 r)) :
+
+    ContinuousOn
+      (fun xi : ℝ =>
+        laneEmdenN3IntegralB theta xi / xi)
+      (Set.Ioc 0 r) := by
+
+  have hB :=
+    laneEmdenN3IntegralB_continuousOn_positive
+      theta r hr hcont
+
+  apply hB.div continuousOn_id
+
+  intro xi hxi
+
+  exact ne_of_gt hxi.1
+
+/-!
+------------------------------------------------------------
+Section 5.4.4: Continuity of Decomposed Operator
+------------------------------------------------------------
+-/
+
+/--
+  The decomposed operator expression
+
+    1 - A(xi) + B(xi)/xi
+
+  is continuous on (0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3DecomposedOperator_continuousOn
+    (theta : ℝ → ℝ)
+    (r : ℝ)
+    (hr : 0 < r)
+    (hcont :
+      ContinuousOn theta (Set.Icc 0 r)) :
+
+    ContinuousOn
+      (fun xi : ℝ =>
+        1 -
+          laneEmdenN3IntegralA theta xi +
+          laneEmdenN3IntegralB theta xi / xi)
+      (Set.Ioc 0 r) := by
+
+  have hA :=
+    laneEmdenN3IntegralA_continuousOn_positive
+      theta r hr hcont
+
+  have hBdiv :=
+    laneEmdenN3IntegralB_div_continuousOn
+      theta r hr hcont
+
+  exact (continuousOn_const.sub hA).add hBdiv
+
+/-!
+------------------------------------------------------------
+Section 5.4.5: Operator Continuity
+------------------------------------------------------------
+-/
+
+/--
+  The regularized Lane-Emden operator
+  is continuous on the positive interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Operator_continuousOn_positive
+    (theta : ℝ → ℝ)
+    (r : ℝ)
+    (hr : 0 < r)
+    (hcont :
+      ContinuousOn theta (Set.Icc 0 r)) :
+
+    ContinuousOn
+      (laneEmdenN3Operator theta)
+      (Set.Ioc 0 r) := by
+
+  have hdecomp :=
+    laneEmdenN3DecomposedOperator_continuousOn
+      theta r hr hcont
+
+  have heq :
+      Set.EqOn
+        (laneEmdenN3Operator theta)
+        (fun xi : ℝ =>
+          1 -
+            laneEmdenN3IntegralA theta xi +
+            laneEmdenN3IntegralB theta xi / xi)
+        (Set.Ioc 0 r) := by
+
+    intro xi hxi
+
+    have hcont_xi :
+        ContinuousOn theta (Set.Icc 0 xi) := by
+
+      exact hcont.mono (by
+        intro s hs
+        exact
+          ⟨hs.1, le_trans hs.2 hxi.2⟩)
+
+    exact
+      laneEmdenN3Operator_decompose
+        theta xi hxi.1 hcont_xi
+
+  exact hdecomp.congr_fun heq.symm
+
+/-!
+============================================================
+Section 5.4: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  LaneEmdenN3PositiveInterval
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3PositiveInterval_pos
+  laneEmdenN3IntegralA_continuousOn_positive
+  laneEmdenN3IntegralB_continuousOn_positive
+  laneEmdenN3IntegralB_div_continuousOn
+  laneEmdenN3DecomposedOperator_continuousOn
+  laneEmdenN3Operator_continuousOn_positive
+
+FORMAL_OPEN:
+
+  Operator continuity at xi = 0
+  Full operator continuity on [0,r]
+  Full closed-ball self-mapping
+  Contraction mapping
+  Local fixed-point existence
+
+No sorry or additional axioms are introduced.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
