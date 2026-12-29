@@ -438,6 +438,84 @@ theorem chandrasekhar_mass_independence_goal_proved
 
 /-!
 ============================================================
+Section 6A: Positive Mass Equivalence
+============================================================
+
+For every positive central density, the n=3
+polytropic mass expression equals the
+Chandrasekhar mass expression.
+
+The common mass value is positive under
+the assumptions encoded in ChandrasekharModel.
+
+This is an algebraic result for the defined
+idealized model, not a complete physical
+maximum-mass theorem.
+-/
+
+/--
+  For any positive central density, the n=3
+  polytropic mass equals the Chandrasekhar
+  mass expression, and the common value is positive.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem chandrasekhar_polytropic_mass_eq_and_pos
+    (model : ChandrasekharModel)
+    (rho_c : ℝ)
+    (hrho : 0 < rho_c) :
+
+    polytropicMass
+      model.params.G
+      (eosCoefficient model.params)
+      rho_c
+      3
+      model.xi1
+      model.theta =
+    chandrasekharMass
+      model.params
+      model.xi1
+      model.theta
+    ∧
+    0 <
+      chandrasekharMass
+        model.params
+        model.xi1
+        model.theta := by
+
+  constructor
+
+  ·
+    change
+      polytropicMass
+        model.params.G
+        (eosCoefficient model.params)
+        rho_c
+        3
+        model.xi1
+        model.theta =
+      chandrasekharMassFormula
+        model.params.G
+        (eosCoefficient model.params)
+        model.xi1
+        model.theta
+
+    exact
+      Chandrasekhar.MassLimit.n3_mass_equivalence
+        model.params.G
+        (eosCoefficient model.params)
+        rho_c
+        model.xi1
+        model.theta
+        model.params.G_pos
+        (eosCoefficient_pos model.params)
+        hrho
+
+  ·
+    exact chandrasekhar_model_mass_positive model
+
+/-!
+============================================================
 Section 7: Dimensionless Mass Factor
 ============================================================
 
