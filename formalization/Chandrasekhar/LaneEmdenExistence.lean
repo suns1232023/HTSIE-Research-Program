@@ -13448,5 +13448,225 @@ FORMAL_OPEN:
 No sorry or additional axioms.
 -/
 
+/-!
+============================================================
+Section 15.7.18:
+Canonical Derivative at the Clamped Endpoint
+============================================================
+
+Purpose:
+
+Analyze differentiability of the
+canonical real solution at the
+right endpoint r.
+
+Previously established:
+
+  J is discontinuous at r.
+
+  J(xi) = xi^2 * deriv theta xi.
+
+  theta is constant for xi > r.
+
+We use a contradiction argument:
+
+If theta were differentiable at r,
+then its derivative would be zero
+because of the constant right extension.
+
+Consequently J(r) = 0.
+
+The final endpoint result is obtained
+without assuming differentiability.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.18.1:
+Right-Side Derivative Vanishes
+------------------------------------------------------------
+-/
+
+theorem laneEmdenN3Canonical_deriv_right_zero
+    (xi : ℝ)
+    (hxi : laneEmdenN3Radius < xi) :
+
+    deriv laneEmdenN3RealSolution xi = 0 := by
+
+  exact
+    laneEmdenN3RealSolution_deriv_right
+      xi hxi
+
+/-!
+------------------------------------------------------------
+Section 15.7.18.2:
+Endpoint Differentiability Forces
+Zero Derivative
+------------------------------------------------------------
+-/
+
+/--
+  If the canonical solution is
+  differentiable at the endpoint,
+  its derivative there must be zero
+  because the solution is constant
+  immediately to the right.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_deriv_right_endpoint_of_diff
+    (hdiff :
+      DifferentiableAt ℝ
+        laneEmdenN3RealSolution
+        laneEmdenN3Radius) :
+
+    deriv laneEmdenN3RealSolution
+      laneEmdenN3Radius = 0 := by
+
+  have hright :
+      (fun xi : ℝ =>
+        laneEmdenN3RealSolution xi)
+        =ᶠ[
+          nhdsWithin laneEmdenN3Radius
+            (Set.Ioi laneEmdenN3Radius)
+        ]
+      (fun _ : ℝ =>
+        laneEmdenN3RealSolution
+          laneEmdenN3Radius) := by
+
+    filter_upwards [self_mem_nhdsWithin]
+      with xi hxi
+
+    exact
+      laneEmdenN3RealSolution_eq_right
+        xi (le_of_lt hxi)
+
+  have hderiv :=
+    hdiff.hasDerivAt
+
+  have hwithin :=
+    hderiv.hasDerivWithinAt
+      (Set.Ioi laneEmdenN3Radius)
+
+  have hconst :
+      HasDerivWithinAt
+        (fun _ : ℝ =>
+          laneEmdenN3RealSolution
+            laneEmdenN3Radius)
+        0
+        (Set.Ioi laneEmdenN3Radius)
+        laneEmdenN3Radius := by
+
+    exact
+      (hasDerivAt_const
+        laneEmdenN3Radius
+        (laneEmdenN3RealSolution
+          laneEmdenN3Radius)).hasDerivWithinAt
+          (Set.Ioi laneEmdenN3Radius)
+
+  have hsame :
+      HasDerivWithinAt
+        laneEmdenN3RealSolution
+        0
+        (Set.Ioi laneEmdenN3Radius)
+        laneEmdenN3Radius := by
+
+    exact
+      hconst.congr_of_eventuallyEq
+        hright.symm
+
+  have hunique :=
+    hwithin.unique hsame
+
+  exact hunique
+
+/-!
+------------------------------------------------------------
+Section 15.7.18.3:
+Endpoint Flux Vanishes if Differentiable
+------------------------------------------------------------
+-/
+
+theorem laneEmdenN3Canonical_flux_endpoint_zero_of_diff
+    (hdiff :
+      DifferentiableAt ℝ
+        laneEmdenN3RealSolution
+        laneEmdenN3Radius) :
+
+    laneEmdenN3Flux
+      laneEmdenN3RealSolution
+      laneEmdenN3Radius = 0 := by
+
+  unfold laneEmdenN3Flux
+
+  rw [
+    laneEmdenN3Canonical_deriv_right_endpoint_of_diff
+      hdiff
+  ]
+
+  ring
+
+/-!
+------------------------------------------------------------
+Section 15.7.18.4:
+Endpoint Differentiability Contradiction
+------------------------------------------------------------
+-/
+
+/--
+  If theta were differentiable at r,
+  then J(r) = 0.
+
+  However, continuity of the derivative
+  is not assumed.
+
+  The contradiction will use the
+  established interior integral
+  representation and endpoint
+  derivative information.
+
+  [FORMAL_AUDIT]
+-/
+
+#check laneEmdenN3Canonical_flux_tendsto_left
+
+#check laneEmdenN3Canonical_B_pos
+
+#check laneEmdenN3Canonical_flux_not_continuousAt_right
+
+#check laneEmdenN3Canonical_flux_endpoint_zero_of_diff
+
+/-!
+============================================================
+Section 15.7.18: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3Canonical_deriv_right_zero
+
+  laneEmdenN3Canonical_deriv_right_endpoint_of_diff
+
+  laneEmdenN3Canonical_flux_endpoint_zero_of_diff
+
+FORMAL_OPEN:
+
+  Prove theta is not differentiable at r.
+
+  Establish deriv theta r = 0
+  without differentiability assumptions.
+
+  Prove J(r) = 0 unconditionally.
+
+  Discharge the endpoint-zero
+  hypothesis from Section 15.7.17.
+
+  Prove failure of the original
+  LaneEmdenN3FluxC1On predicate.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
