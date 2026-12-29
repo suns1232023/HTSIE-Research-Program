@@ -1144,5 +1144,213 @@ FORMAL_OPEN:
 
 No sorry or additional axioms are introduced.
 -/  
+
+/-!
+============================================================
+Section 5.3: Auxiliary Integral Continuity
+============================================================
+
+For theta continuous on [0,r], define:
+
+  A(xi) = integral_0^xi s * theta(s)^3 ds
+
+  B(xi) = integral_0^xi s^2 * theta(s)^3 ds
+
+Goal:
+
+  ContinuousOn A (Set.Icc 0 r)
+  ContinuousOn B (Set.Icc 0 r)
+
+These results will support the continuity
+of the regularized Lane-Emden operator.
+-/
+
+/-!
+------------------------------------------------------------
+Section 5.3.1: Continuity of Integrands
+------------------------------------------------------------
+-/
+
+/--
+  The integrand of A is continuous on [0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3IntegrandA_continuousOn
+    (theta : ℝ → ℝ)
+    (r : ℝ)
+    (hcont :
+      ContinuousOn theta (Set.Icc 0 r)) :
+
+    ContinuousOn
+      (laneEmdenN3IntegrandA theta)
+      (Set.Icc 0 r) := by
+
+  unfold laneEmdenN3IntegrandA
+
+  exact continuousOn_id.mul (hcont.pow 3)
+
+/--
+  The integrand of B is continuous on [0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3IntegrandB_continuousOn
+    (theta : ℝ → ℝ)
+    (r : ℝ)
+    (hcont :
+      ContinuousOn theta (Set.Icc 0 r)) :
+
+    ContinuousOn
+      (laneEmdenN3IntegrandB theta)
+      (Set.Icc 0 r) := by
+
+  unfold laneEmdenN3IntegrandB
+
+  exact (continuousOn_id.pow 2).mul (hcont.pow 3)
+
+/-!
+------------------------------------------------------------
+Section 5.3.2: Continuity of Integral A
+------------------------------------------------------------
+-/
+
+/--
+  The auxiliary integral A is continuous
+  on the closed interval [0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3IntegralA_continuousOn
+    (theta : ℝ → ℝ)
+    (r : ℝ)
+    (hr : 0 ≤ r)
+    (hcont :
+      ContinuousOn theta (Set.Icc 0 r)) :
+
+    ContinuousOn
+      (laneEmdenN3IntegralA theta)
+      (Set.Icc 0 r) := by
+
+  have hint :
+      IntervalIntegrable
+        (laneEmdenN3IntegrandA theta)
+        volume 0 r := by
+
+    exact
+      laneEmdenN3IntegrandA_integrable
+        theta r hr hcont
+
+  have hprimitive :=
+    intervalIntegral.continuousOn_primitive_interval
+      (a := (0 : ℝ))
+      (b := r)
+      hint
+
+  simpa [laneEmdenN3IntegralA,
+    Set.uIcc_of_le hr] using hprimitive
+
+/-!
+------------------------------------------------------------
+Section 5.3.3: Continuity of Integral B
+------------------------------------------------------------
+-/
+
+/--
+  The auxiliary integral B is continuous
+  on the closed interval [0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3IntegralB_continuousOn
+    (theta : ℝ → ℝ)
+    (r : ℝ)
+    (hr : 0 ≤ r)
+    (hcont :
+      ContinuousOn theta (Set.Icc 0 r)) :
+
+    ContinuousOn
+      (laneEmdenN3IntegralB theta)
+      (Set.Icc 0 r) := by
+
+  have hint :
+      IntervalIntegrable
+        (laneEmdenN3IntegrandB theta)
+        volume 0 r := by
+
+    exact
+      laneEmdenN3IntegrandB_integrable
+        theta r hr hcont
+
+  have hprimitive :=
+    intervalIntegral.continuousOn_primitive_interval
+      (a := (0 : ℝ))
+      (b := r)
+      hint
+
+  simpa [laneEmdenN3IntegralB,
+    Set.uIcc_of_le hr] using hprimitive
+
+/-!
+------------------------------------------------------------
+Section 5.3.4: Combined Continuity
+------------------------------------------------------------
+-/
+
+/--
+  Both auxiliary integrals are continuous
+  on [0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3AuxiliaryIntegrals_continuousOn
+    (theta : ℝ → ℝ)
+    (r : ℝ)
+    (hr : 0 ≤ r)
+    (hcont :
+      ContinuousOn theta (Set.Icc 0 r)) :
+
+    ContinuousOn
+      (laneEmdenN3IntegralA theta)
+      (Set.Icc 0 r)
+    ∧
+    ContinuousOn
+      (laneEmdenN3IntegralB theta)
+      (Set.Icc 0 r) := by
+
+  constructor
+
+  · exact
+      laneEmdenN3IntegralA_continuousOn
+        theta r hr hcont
+
+  · exact
+      laneEmdenN3IntegralB_continuousOn
+        theta r hr hcont
+
+/-!
+============================================================
+Section 5.3: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3IntegrandA_continuousOn
+  laneEmdenN3IntegrandB_continuousOn
+  laneEmdenN3IntegralA_continuousOn
+  laneEmdenN3IntegralB_continuousOn
+  laneEmdenN3AuxiliaryIntegrals_continuousOn
+
+FORMAL_OPEN:
+
+  Operator continuity at positive radii
+  Operator continuity at the center
+  Full operator continuity on [0,r]
+  Full closed-ball self-mapping
+  Contraction mapping
+  Local fixed-point existence
+
+No sorry or additional axioms are introduced.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
