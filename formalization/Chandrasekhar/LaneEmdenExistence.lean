@@ -4241,5 +4241,120 @@ FORMAL_OPEN:
 
 No sorry or additional axioms are introduced.
 -/
+
+/-!
+============================================================
+Section 11.6: Quadratic Estimate at the Center
+============================================================
+
+For 0 <= xi <= 1/2:
+
+  |theta(xi) - theta(0)| <= (4/3) * xi^2
+
+Since theta(0) = 1, this gives:
+
+  |theta(xi) - 1| <= (4/3) * xi^2
+
+This is the key estimate for proving
+the central derivative condition.
+-/
+
+/--
+  Quadratic estimate relative to the
+  central value.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_center_quadratic
+    (xi : ℝ)
+    (hxi0 : 0 ≤ xi)
+    (hxir : xi ≤ laneEmdenN3Radius) :
+
+    |laneEmdenN3RealSolution xi -
+      laneEmdenN3RealSolution 0|
+      ≤ (4 / 3 : ℝ) * xi ^ 2 := by
+
+  have hball :=
+    laneEmdenN3LocalSolution_unitBall
+
+  have hestimate :=
+    laneEmdenN3Operator_center_quadratic_bound
+      laneEmdenN3RealSolution
+      laneEmdenN3Radius
+      xi
+      laneEmdenN3Radius_pos
+      laneEmdenN3Radius_le_half
+      hball
+      hxi0
+      hxir
+
+  rw [← laneEmdenN3RealSolution_integral_eq
+    xi hxi0 hxir] at hestimate
+
+  rw [← laneEmdenN3RealSolution_fixedPoint_zero]
+    at hestimate
+
+  exact hestimate
+
+/--
+  Quadratic estimate relative to 1.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_quadratic_bound
+    (xi : ℝ)
+    (hxi0 : 0 ≤ xi)
+    (hxir : xi ≤ laneEmdenN3Radius) :
+
+    |laneEmdenN3RealSolution xi - 1|
+      ≤ (4 / 3 : ℝ) * xi ^ 2 := by
+
+  rw [← laneEmdenN3RealSolution_center]
+
+  exact
+    laneEmdenN3RealSolution_center_quadratic
+      xi hxi0 hxir
+
+/--
+  Explicit lower bound near the center.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_lower_bound
+    (xi : ℝ)
+    (hxi0 : 0 ≤ xi)
+    (hxir : xi ≤ laneEmdenN3Radius) :
+
+    1 - (4 / 3 : ℝ) * xi ^ 2
+      ≤ laneEmdenN3RealSolution xi := by
+
+  have h :=
+    laneEmdenN3RealSolution_quadratic_bound
+      xi hxi0 hxir
+
+  have hleft := (abs_le.mp h).1
+
+  linarith
+
+/-!
+============================================================
+Section 11.6: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3RealSolution_center_quadratic
+  laneEmdenN3RealSolution_quadratic_bound
+  laneEmdenN3RealSolution_lower_bound
+
+FORMAL_OPEN:
+
+  Central derivative theta'(0) = 0
+  Positive-radius differentiability
+  Local Lane-Emden ODE regularity
+  First positive zero existence
+
+No sorry or additional axioms are introduced.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
