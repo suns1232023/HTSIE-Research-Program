@@ -11823,5 +11823,345 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.13:
+Formal Proof of Right-Endpoint Flux Discontinuity
+============================================================
+
+Purpose:
+
+Prove that the canonical radial flux
+is not continuous at the right endpoint.
+
+Previously established:
+
+  lim_{xi -> r-} J(xi) = -B(r)
+
+  lim_{xi -> r+} J(xi) = 0
+
+  B(r) > 0
+
+Therefore the two one-sided limits
+are distinct.
+
+The proof does not require knowing
+the actual value J(r).
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.13.1:
+Nontriviality of the Left Filter
+------------------------------------------------------------
+-/
+
+/--
+  The left neighborhood filter at
+  the right endpoint is nontrivial.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_left_filter_neBot :
+
+    NeBot
+      (nhdsWithin laneEmdenN3Radius
+        (Set.Iio laneEmdenN3Radius)) := by
+
+  infer_instance
+
+/-!
+------------------------------------------------------------
+Section 15.7.13.2:
+Nontriviality of the Right Filter
+------------------------------------------------------------
+-/
+
+/--
+  The right neighborhood filter at
+  the right endpoint is nontrivial.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_right_filter_neBot :
+
+    NeBot
+      (nhdsWithin laneEmdenN3Radius
+        (Set.Ioi laneEmdenN3Radius)) := by
+
+  infer_instance
+
+/-!
+------------------------------------------------------------
+Section 15.7.13.3:
+Continuity Forces the Left Limit
+------------------------------------------------------------
+-/
+
+/--
+  If the canonical flux were continuous
+  at r, its left-sided limit would
+  equal its actual endpoint value.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_continuous_left
+    (hcont :
+      ContinuousAt
+        (laneEmdenN3Flux
+          laneEmdenN3RealSolution)
+        laneEmdenN3Radius) :
+
+    Filter.Tendsto
+      (laneEmdenN3Flux
+        laneEmdenN3RealSolution)
+      (nhdsWithin laneEmdenN3Radius
+        (Set.Iio laneEmdenN3Radius))
+      (nhds
+        (laneEmdenN3Flux
+          laneEmdenN3RealSolution
+          laneEmdenN3Radius)) := by
+
+  exact
+    hcont.tendsto.mono_left
+      nhdsWithin_le_nhds
+
+/-!
+------------------------------------------------------------
+Section 15.7.13.4:
+Continuity Forces the Right Limit
+------------------------------------------------------------
+-/
+
+/--
+  If the canonical flux were continuous
+  at r, its right-sided limit would
+  equal its actual endpoint value.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_continuous_right
+    (hcont :
+      ContinuousAt
+        (laneEmdenN3Flux
+          laneEmdenN3RealSolution)
+        laneEmdenN3Radius) :
+
+    Filter.Tendsto
+      (laneEmdenN3Flux
+        laneEmdenN3RealSolution)
+      (nhdsWithin laneEmdenN3Radius
+        (Set.Ioi laneEmdenN3Radius))
+      (nhds
+        (laneEmdenN3Flux
+          laneEmdenN3RealSolution
+          laneEmdenN3Radius)) := by
+
+  exact
+    hcont.tendsto.mono_left
+      nhdsWithin_le_nhds
+
+/-!
+------------------------------------------------------------
+Section 15.7.13.5:
+Continuity Forces the Left Limit Value
+------------------------------------------------------------
+-/
+
+/--
+  Under endpoint continuity, the
+  left-limit value -B(r) must equal
+  the actual endpoint flux value.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_left_value_of_continuous
+    (hcont :
+      ContinuousAt
+        (laneEmdenN3Flux
+          laneEmdenN3RealSolution)
+        laneEmdenN3Radius) :
+
+    -laneEmdenN3IntegralB
+      laneEmdenN3RealSolution
+      laneEmdenN3Radius =
+    laneEmdenN3Flux
+      laneEmdenN3RealSolution
+      laneEmdenN3Radius := by
+
+  have hleft :=
+    laneEmdenN3Canonical_flux_tendsto_left
+
+  have hactual :=
+    laneEmdenN3Canonical_flux_continuous_left
+      hcont
+
+  exact tendsto_nhds_unique hleft hactual
+
+/-!
+------------------------------------------------------------
+Section 15.7.13.6:
+Continuity Forces the Right Limit Value
+------------------------------------------------------------
+-/
+
+/--
+  Under endpoint continuity, the
+  right-limit value zero must equal
+  the actual endpoint flux value.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_right_value_of_continuous
+    (hcont :
+      ContinuousAt
+        (laneEmdenN3Flux
+          laneEmdenN3RealSolution)
+        laneEmdenN3Radius) :
+
+    (0 : ℝ) =
+      laneEmdenN3Flux
+        laneEmdenN3RealSolution
+        laneEmdenN3Radius := by
+
+  have hright :=
+    laneEmdenN3Canonical_flux_tendsto_right
+
+  have hactual :=
+    laneEmdenN3Canonical_flux_continuous_right
+      hcont
+
+  exact tendsto_nhds_unique hright hactual
+
+/-!
+------------------------------------------------------------
+Section 15.7.13.7:
+Endpoint Flux Discontinuity
+------------------------------------------------------------
+-/
+
+/--
+  The canonical radial flux is not
+  continuous at the right endpoint.
+
+  This conclusion is unconditional.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_not_continuousAt_right :
+
+    ¬ ContinuousAt
+      (laneEmdenN3Flux
+        laneEmdenN3RealSolution)
+      laneEmdenN3Radius := by
+
+  intro hcont
+
+  have hleft :=
+    laneEmdenN3Canonical_flux_left_value_of_continuous
+      hcont
+
+  have hright :=
+    laneEmdenN3Canonical_flux_right_value_of_continuous
+      hcont
+
+  have hzero :
+      -laneEmdenN3IntegralB
+        laneEmdenN3RealSolution
+        laneEmdenN3Radius = (0 : ℝ) := by
+
+    calc
+      -laneEmdenN3IntegralB
+          laneEmdenN3RealSolution
+          laneEmdenN3Radius
+          =
+        laneEmdenN3Flux
+          laneEmdenN3RealSolution
+          laneEmdenN3Radius := hleft
+
+      _ = 0 := hright.symm
+
+  exact
+    laneEmdenN3Canonical_flux_endpoint_limits_ne
+      hzero
+
+/-!
+------------------------------------------------------------
+Section 15.7.13.8:
+Endpoint Flux Nondifferentiability
+------------------------------------------------------------
+-/
+
+/--
+  The canonical radial flux cannot
+  be differentiable at the right
+  endpoint because differentiability
+  implies continuity.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_not_differentiableAt_right :
+
+    ¬ DifferentiableAt ℝ
+      (laneEmdenN3Flux
+        laneEmdenN3RealSolution)
+      laneEmdenN3Radius := by
+
+  intro hdiff
+
+  exact
+    laneEmdenN3Canonical_flux_not_continuousAt_right
+      hdiff.continuousAt
+
+/-!
+============================================================
+Section 15.7.13: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3Canonical_left_filter_neBot
+
+  laneEmdenN3Canonical_right_filter_neBot
+
+  laneEmdenN3Canonical_flux_continuous_left
+
+  laneEmdenN3Canonical_flux_continuous_right
+
+  laneEmdenN3Canonical_flux_left_value_of_continuous
+
+  laneEmdenN3Canonical_flux_right_value_of_continuous
+
+  laneEmdenN3Canonical_flux_not_continuousAt_right
+
+  laneEmdenN3Canonical_flux_not_differentiableAt_right
+
+MATHEMATICAL CONCLUSION:
+
+  J is not continuous at r.
+
+  Consequently, J is not
+  differentiable at r.
+
+  The result concerns the canonical
+  constant extension, not a maximal
+  smooth Lane-Emden solution.
+
+FORMAL_OPEN:
+
+  Determine the appropriate
+  closed-interval relative C1 notion.
+
+  Broader local ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
