@@ -12163,5 +12163,411 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.14:
+Closed-Interval Regularity via Continuous Flux Extension
+============================================================
+
+Purpose:
+
+Construct a continuously differentiable
+auxiliary flux extension:
+
+  Jhat(xi) = -B(xi)
+
+This function agrees with the canonical
+radial flux on the half-open interval
+[0,r), but need not agree at r.
+
+We establish:
+
+1. Global differentiability of Jhat.
+2. Its explicit derivative formula.
+3. Global continuity of its derivative.
+4. Agreement with J on [0,r).
+5. The endpoint value Jhat(r) = -B(r).
+6. Strict negativity of Jhat(r).
+7. Closed-interval C1 regularity of Jhat.
+
+No assertion is made that the original
+canonical flux is continuous at r.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.14.1:
+Definition of the Auxiliary Flux Extension
+------------------------------------------------------------
+-/
+
+/--
+  Continuously differentiable auxiliary
+  extension of the interior radial flux.
+
+  [FORMAL_DEF]
+-/
+noncomputable def laneEmdenN3CanonicalFluxExtension
+    (xi : ℝ) : ℝ :=
+
+  -laneEmdenN3IntegralB
+    laneEmdenN3RealSolution xi
+
+/-!
+------------------------------------------------------------
+Section 15.7.14.2:
+Derivative of the Auxiliary Extension
+------------------------------------------------------------
+-/
+
+/--
+  The auxiliary flux extension has
+  the expected derivative everywhere.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CanonicalFluxExtension_hasDerivAt
+    (xi : ℝ) :
+
+    HasDerivAt
+      laneEmdenN3CanonicalFluxExtension
+      (laneEmdenN3CanonicalFluxDerivative xi)
+      xi := by
+
+  unfold laneEmdenN3CanonicalFluxExtension
+  unfold laneEmdenN3CanonicalFluxDerivative
+
+  have hB :=
+    laneEmdenN3IntegralB_hasDerivAt_of_continuous
+      laneEmdenN3RealSolution
+      laneEmdenN3RealSolution_continuous
+      xi
+
+  convert hB.neg using 1 <;>
+    simp [laneEmdenN3IntegrandB]
+
+/-!
+------------------------------------------------------------
+Section 15.7.14.3:
+Global Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  The auxiliary flux extension is
+  differentiable at every real point.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CanonicalFluxExtension_differentiable :
+
+    Differentiable ℝ
+      laneEmdenN3CanonicalFluxExtension := by
+
+  intro xi
+
+  exact
+    (laneEmdenN3CanonicalFluxExtension_hasDerivAt
+      xi).differentiableAt
+
+/-!
+------------------------------------------------------------
+Section 15.7.14.4:
+Global Derivative Formula
+------------------------------------------------------------
+-/
+
+/--
+  The ordinary derivative of the
+  auxiliary extension equals the
+  explicit continuous expression.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CanonicalFluxExtension_deriv
+    (xi : ℝ) :
+
+    deriv
+      laneEmdenN3CanonicalFluxExtension xi =
+        laneEmdenN3CanonicalFluxDerivative xi := by
+
+  exact
+    (laneEmdenN3CanonicalFluxExtension_hasDerivAt
+      xi).deriv
+
+/-!
+------------------------------------------------------------
+Section 15.7.14.5:
+Continuity of the Derivative
+------------------------------------------------------------
+-/
+
+/--
+  The derivative of the auxiliary
+  extension is continuous globally.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CanonicalFluxExtension_deriv_continuous :
+
+    Continuous
+      (deriv
+        laneEmdenN3CanonicalFluxExtension) := by
+
+  have heq :
+      (deriv
+        laneEmdenN3CanonicalFluxExtension)
+        =
+      laneEmdenN3CanonicalFluxDerivative := by
+
+    funext xi
+
+    exact
+      laneEmdenN3CanonicalFluxExtension_deriv xi
+
+  rw [heq]
+
+  exact
+    laneEmdenN3CanonicalFluxDerivative_continuous
+
+/-!
+------------------------------------------------------------
+Section 15.7.14.6:
+Agreement with the Canonical Flux
+------------------------------------------------------------
+-/
+
+/--
+  The auxiliary extension agrees
+  with the original canonical flux
+  throughout [0,r).
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CanonicalFluxExtension_eq_flux_Ico
+    (xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    laneEmdenN3CanonicalFluxExtension xi =
+      laneEmdenN3Flux
+        laneEmdenN3RealSolution xi := by
+
+  by_cases hzero : xi = 0
+
+  · subst xi
+
+    unfold laneEmdenN3CanonicalFluxExtension
+
+    rw [
+      laneEmdenN3IntegralB_zero,
+      laneEmdenN3Flux_zero
+    ]
+
+    ring
+
+  · have hpos : 0 < xi :=
+      lt_of_le_of_ne hxi (Ne.symm hzero)
+
+    unfold laneEmdenN3CanonicalFluxExtension
+
+    exact
+      (laneEmdenN3Canonical_flux_eq_neg_B_positive
+        xi hpos hxir).symm
+
+/-!
+------------------------------------------------------------
+Section 15.7.14.7:
+Endpoint Value of the Extension
+------------------------------------------------------------
+-/
+
+/--
+  The auxiliary extension takes
+  the left-limit value -B(r)
+  at the right endpoint.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CanonicalFluxExtension_right :
+
+    laneEmdenN3CanonicalFluxExtension
+      laneEmdenN3Radius =
+        -laneEmdenN3IntegralB
+          laneEmdenN3RealSolution
+          laneEmdenN3Radius := by
+
+  rfl
+
+/-!
+------------------------------------------------------------
+Section 15.7.14.8:
+Strict Negativity at the Endpoint
+------------------------------------------------------------
+-/
+
+/--
+  The endpoint value of the auxiliary
+  extension is strictly negative.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CanonicalFluxExtension_right_neg :
+
+    laneEmdenN3CanonicalFluxExtension
+      laneEmdenN3Radius < 0 := by
+
+  rw [
+    laneEmdenN3CanonicalFluxExtension_right
+  ]
+
+  exact
+    laneEmdenN3Canonical_flux_left_limit_neg
+
+/-!
+------------------------------------------------------------
+Section 15.7.14.9:
+Closed-Interval Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  The auxiliary extension is
+  differentiable at every point
+  of the closed radial interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CanonicalFluxExtension_differentiableAt_Icc
+    (xi : ℝ)
+    (hxi :
+      xi ∈ Set.Icc 0 laneEmdenN3Radius) :
+
+    DifferentiableAt ℝ
+      laneEmdenN3CanonicalFluxExtension xi := by
+
+  exact
+    laneEmdenN3CanonicalFluxExtension_differentiable xi
+
+/-!
+------------------------------------------------------------
+Section 15.7.14.10:
+Closed-Interval Derivative Continuity
+------------------------------------------------------------
+-/
+
+/--
+  The derivative of the auxiliary
+  extension is continuous on [0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CanonicalFluxExtension_deriv_continuousOn_Icc :
+
+    ContinuousOn
+      (deriv
+        laneEmdenN3CanonicalFluxExtension)
+      (Set.Icc 0 laneEmdenN3Radius) := by
+
+  exact
+    laneEmdenN3CanonicalFluxExtension_deriv_continuous.continuousOn
+
+/-!
+------------------------------------------------------------
+Section 15.7.14.11:
+Closed-Interval C1 Statement
+------------------------------------------------------------
+-/
+
+/--
+  The auxiliary flux extension is
+  continuously differentiable on
+  the closed radial interval.
+
+  The theorem concerns Jhat, not
+  the original clamped flux J.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CanonicalFluxExtension_C1_Icc :
+
+    (∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      DifferentiableAt ℝ
+        laneEmdenN3CanonicalFluxExtension xi)
+    ∧
+    ContinuousOn
+      (deriv
+        laneEmdenN3CanonicalFluxExtension)
+      (Set.Icc 0 laneEmdenN3Radius) := by
+
+  constructor
+
+  · intro xi hxi
+
+    exact
+      laneEmdenN3CanonicalFluxExtension_differentiableAt_Icc
+        xi hxi
+
+  · exact
+      laneEmdenN3CanonicalFluxExtension_deriv_continuousOn_Icc
+
+/-!
+============================================================
+Section 15.7.14: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  laneEmdenN3CanonicalFluxExtension
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3CanonicalFluxExtension_hasDerivAt
+
+  laneEmdenN3CanonicalFluxExtension_differentiable
+
+  laneEmdenN3CanonicalFluxExtension_deriv
+
+  laneEmdenN3CanonicalFluxExtension_deriv_continuous
+
+  laneEmdenN3CanonicalFluxExtension_eq_flux_Ico
+
+  laneEmdenN3CanonicalFluxExtension_right
+
+  laneEmdenN3CanonicalFluxExtension_right_neg
+
+  laneEmdenN3CanonicalFluxExtension_differentiableAt_Icc
+
+  laneEmdenN3CanonicalFluxExtension_deriv_continuousOn_Icc
+
+  laneEmdenN3CanonicalFluxExtension_C1_Icc
+
+MATHEMATICAL SCOPE:
+
+  Jhat = -B is globally C1.
+
+  Jhat agrees with J on [0,r).
+
+  Jhat(r) = -B(r) < 0.
+
+  The original clamped flux J
+  remains discontinuous at r.
+
+FORMAL_OPEN:
+
+  Relative closed-interval formulation
+  for the original interior flux.
+
+  Broader local ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
