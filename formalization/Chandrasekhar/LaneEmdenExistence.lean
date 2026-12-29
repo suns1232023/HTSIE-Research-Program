@@ -10240,5 +10240,268 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.8:
+Unconditional Canonical Flux Derivative at Zero
+============================================================
+
+Purpose:
+
+Prove that the canonical radial flux
+has derivative zero at the singular center.
+
+The proof uses the established
+piecewise representation:
+
+  J(x) = 0       for x <= 0
+  J(x) = -B(x)   for x > 0 near zero
+
+and:
+
+  B'(0) = 0
+
+No differentiability assumption on
+theta' at zero is introduced.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.8.1:
+Left-Side Slope Limit
+------------------------------------------------------------
+-/
+
+/--
+  The piecewise flux has slope
+  tending to zero from the left.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CanonicalFlux_slope_left :
+
+    Filter.Tendsto
+      (slope laneEmdenN3CanonicalFluxNearZero 0)
+      (nhdsWithin 0 (Set.Iio 0))
+      (nhds 0) := by
+
+  have heq :
+      (slope laneEmdenN3CanonicalFluxNearZero 0)
+        =ᶠ[nhdsWithin 0 (Set.Iio 0)]
+      (fun _ : ℝ => (0 : ℝ)) := by
+
+    filter_upwards [self_mem_nhdsWithin]
+      with x hx
+
+    have hleft :
+        laneEmdenN3CanonicalFluxNearZero x = 0 :=
+      laneEmdenN3CanonicalFluxNearZero_left
+        x (le_of_lt hx)
+
+    simp [
+      slope_def_field,
+      hleft,
+      laneEmdenN3CanonicalFluxNearZero_zero
+    ]
+
+  exact
+    tendsto_congr' heq
+      tendsto_const_nhds
+
+/-!
+------------------------------------------------------------
+Section 15.7.8.2:
+Right-Side Slope Limit
+------------------------------------------------------------
+-/
+
+/--
+  The piecewise flux has slope
+  tending to zero from the right.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CanonicalFlux_slope_right :
+
+    Filter.Tendsto
+      (slope laneEmdenN3CanonicalFluxNearZero 0)
+      (nhdsWithin 0 (Set.Ioi 0))
+      (nhds 0) := by
+
+  have hB :
+      HasDerivAt
+        (fun x : ℝ =>
+          -laneEmdenN3IntegralB
+            laneEmdenN3RealSolution x)
+        0
+        0 :=
+    laneEmdenN3Canonical_negB_hasDerivAt_zero
+
+  have htend :
+      Filter.Tendsto
+        (slope
+          (fun x : ℝ =>
+            -laneEmdenN3IntegralB
+              laneEmdenN3RealSolution x)
+          0)
+        (nhdsWithin 0 (Set.Ioi 0))
+        (nhds 0) := by
+
+    exact
+      hB.tendsto_slope.mono_left
+        (by
+          exact
+            inf_le_inf_left
+              (nhds (0 : ℝ))
+              (Filter.principal_mono
+                (by
+                  intro x hx
+                  exact ne_of_gt hx)))
+
+  have heq :
+      (slope laneEmdenN3CanonicalFluxNearZero 0)
+        =ᶠ[nhdsWithin 0 (Set.Ioi 0)]
+      (slope
+        (fun x : ℝ =>
+          -laneEmdenN3IntegralB
+            laneEmdenN3RealSolution x)
+        0) := by
+
+    filter_upwards [self_mem_nhdsWithin]
+      with x hx
+
+    have hright :=
+      laneEmdenN3CanonicalFluxNearZero_right
+        x hx
+
+    simp [
+      slope_def_field,
+      hright,
+      laneEmdenN3CanonicalFluxNearZero_zero,
+      laneEmdenN3IntegralB_zero
+    ]
+
+  exact tendsto_congr' heq htend
+
+/-!
+------------------------------------------------------------
+Section 15.7.8.3:
+Piecewise Flux Derivative at Zero
+------------------------------------------------------------
+-/
+
+/--
+  The piecewise canonical flux
+  has ordinary derivative zero
+  at the singular center.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CanonicalFluxNearZero_hasDerivAt_zero :
+
+    HasDerivAt
+      laneEmdenN3CanonicalFluxNearZero
+      0
+      0 := by
+
+  apply
+    hasDerivAt_iff_tendsto_slope_left_right.mpr
+
+  exact
+    ⟨laneEmdenN3CanonicalFlux_slope_left,
+      laneEmdenN3CanonicalFlux_slope_right⟩
+
+/-!
+------------------------------------------------------------
+Section 15.7.8.4:
+Unconditional Canonical Flux Derivative
+------------------------------------------------------------
+-/
+
+/--
+  The canonical radial flux has
+  derivative zero at the center,
+  without any additional regularity
+  assumptions.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_hasDerivAt_zero :
+
+    HasDerivAt
+      (laneEmdenN3Flux
+        laneEmdenN3RealSolution)
+      0
+      0 := by
+
+  exact
+    laneEmdenN3Canonical_flux_hasDerivAt_zero_of_piecewise
+      laneEmdenN3CanonicalFluxNearZero_hasDerivAt_zero
+
+/-!
+------------------------------------------------------------
+Section 15.7.8.5:
+Ordinary Derivative at Zero
+------------------------------------------------------------
+-/
+
+/--
+  The ordinary derivative of the
+  canonical radial flux equals zero
+  at the singular center.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_deriv_zero :
+
+    deriv
+      (laneEmdenN3Flux
+        laneEmdenN3RealSolution)
+      0 = 0 := by
+
+  exact
+    laneEmdenN3Canonical_flux_hasDerivAt_zero.deriv
+
+/-!
+============================================================
+Section 15.7.8: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3CanonicalFlux_slope_left
+
+  laneEmdenN3CanonicalFlux_slope_right
+
+  laneEmdenN3CanonicalFluxNearZero_hasDerivAt_zero
+
+  laneEmdenN3Canonical_flux_hasDerivAt_zero
+
+  laneEmdenN3Canonical_flux_deriv_zero
+
+MATHEMATICAL TARGET:
+
+  J'(0) = 0
+
+  without assuming differentiability
+  of theta' at zero.
+
+FORMAL_OPEN:
+
+  Full flux C1 regularity
+
+  Right-endpoint regularity
+
+  Broader local ODE uniqueness
+
+  Global continuation
+
+  First positive zero existence
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
