@@ -3872,5 +3872,101 @@ FORMAL_OPEN:
 
 No sorry or additional axioms are introduced.
 -/
+
+/-!
+============================================================
+Section 11.2: Real-Valued Integral Solution
+============================================================
+
+Construct a continuous real-valued extension
+of the unique local integral fixed point.
+
+The integral equation is asserted only
+on the verified radial interval [0, 1/2].
+
+No ODE regularity is asserted.
+No sorry or additional axioms are introduced.
+-/
+
+/--
+  The real-valued extension of the unique
+  local integral solution.
+
+  [FORMAL_DEF]
+-/
+noncomputable def laneEmdenN3RealSolution : ℝ → ℝ :=
+  laneEmdenN3Extend laneEmdenN3LocalSolution
+
+/--
+  The extended solution is continuous
+  on the entire real line.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_continuous :
+    Continuous laneEmdenN3RealSolution := by
+
+  exact
+    laneEmdenN3Extend_continuous
+      laneEmdenN3LocalSolution
+
+/--
+  The extended solution agrees with the
+  original continuous solution on the
+  verified radial interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_apply
+    (x : LaneEmdenN3Interval) :
+
+    laneEmdenN3RealSolution (x : ℝ) =
+      laneEmdenN3LocalSolution x := by
+
+  exact
+    laneEmdenN3Extend_apply
+      laneEmdenN3LocalSolution x
+
+/--
+  The real-valued solution satisfies the
+  regularized integral-operator equation
+  throughout [0, 1/2].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealSolution_integral_eq
+    (xi : ℝ)
+    (hxi0 : 0 ≤ xi)
+    (hxir : xi ≤ laneEmdenN3Radius) :
+
+    laneEmdenN3RealSolution xi =
+      laneEmdenN3Operator
+        laneEmdenN3RealSolution xi := by
+
+  exact
+    laneEmdenN3LocalSolution_integral_eq_real
+      xi hxi0 hxir
+
+/-!
+============================================================
+Section 11.2: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+  laneEmdenN3RealSolution
+
+FORMAL_PENDING_CI:
+  laneEmdenN3RealSolution_continuous
+  laneEmdenN3RealSolution_apply
+  laneEmdenN3RealSolution_integral_eq
+
+FORMAL_OPEN:
+  Explicit integral representation
+  Central boundary conditions
+  Differentiability and ODE regularity
+  First positive zero existence
+
+No sorry or additional axioms are introduced.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
