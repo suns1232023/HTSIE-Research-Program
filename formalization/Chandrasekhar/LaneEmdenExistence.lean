@@ -6001,5 +6001,66 @@ FORMAL_OPEN:
 
 No sorry or additional axioms are introduced.
 -/
+
+/-!
+============================================================
+Section 14: Formal Proof Integrity Audit
+============================================================
+
+Purpose:
+
+Audit the formal proof dependencies
+of the n=3 Lane-Emden local existence
+theorem.
+
+This section does not introduce
+new mathematical assumptions.
+-/
+
+/-!
+------------------------------------------------------------
+Section 14.1: Axiom Dependency Audit
+------------------------------------------------------------
+-/
+
+#print axioms laneEmdenN3BallOperator_metric_contraction
+
+#print axioms laneEmdenN3FixedPoint_existsUnique
+
+#print axioms laneEmdenN3LocalIntegralSolution_existsUnique
+
+#print axioms laneEmdenN3RealSolution_hasDerivAt_zero
+
+#print axioms laneEmdenN3RealSolution_ODE
+
+#print axioms laneEmdenN3LocalODE_exists
+
+#print axioms laneEmdenN3FixedPointExistenceGoal_proved
+
+/-!
+------------------------------------------------------------
+Section 14.2: Theorem Interface Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3LocalODE_exists
+
+#check laneEmdenN3LocalODE_exists_radius
+
+#check laneEmdenN3FixedPointExistenceGoal_proved
+
+#check laneEmdenN3RealSolution_center
+
+#check laneEmdenN3RealSolution_hasDerivAt_zero
+
+#check laneEmdenN3RealSolution_deriv_positive
+
+#check laneEmdenN3RealSolution_second_deriv
+
+#check laneEmdenN3RealSolution_ODE
+
+#check laneEmdenN3RealSolution_ge_two_thirds
+
+#check laneEmdenN3LocalIntegralSolution_existsUnique
    
 end Chandrasekhar.LaneEmdenExistence
