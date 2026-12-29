@@ -34,7 +34,6 @@ import Mathlib.Data.Finset.Card
 import Mathlib.Tactic
 
 import HTSIE.Basic
-import HTSIE.Constraint
 
 namespace HTSIE.Measures
 
