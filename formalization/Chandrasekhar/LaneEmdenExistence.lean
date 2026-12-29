@@ -3250,5 +3250,251 @@ FORMAL_OPEN:
 
 No sorry or additional axioms are introduced.
 -/
+
+/-!
+============================================================
+Section 9: Banach Fixed-Point Theorem
+============================================================
+
+We prove existence and uniqueness of a fixed
+point of the regularized Lane-Emden operator
+on the complete closed-ball function space.
+
+The contraction constant is 1/2.
+
+This section does not yet establish the
+differential Lane-Emden equation.
+-/
+
+/-!
+------------------------------------------------------------
+Section 9.1: Contraction Constant
+------------------------------------------------------------
+-/
+
+/--
+  The contraction constant, represented
+  as a nonnegative real number.
+
+  [FORMAL_DEF]
+-/
+def laneEmdenN3ContractionConstant : NNReal :=
+  1 / 2
+
+/--
+  The contraction constant is strictly
+  smaller than one.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ContractionConstant_lt_one :
+    laneEmdenN3ContractionConstant < 1 := by
+  norm_num [laneEmdenN3ContractionConstant]
+
+/-!
+------------------------------------------------------------
+Section 9.2: Lipschitz Property
+------------------------------------------------------------
+-/
+
+/--
+  The closed-ball operator is Lipschitz
+  with constant 1/2.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3BallOperator_lipschitz :
+    LipschitzWith
+      laneEmdenN3ContractionConstant
+      laneEmdenN3BallOperator := by
+
+  apply LipschitzWith.of_dist_le_mul
+
+  intro f g
+
+  have h :=
+    laneEmdenN3BallOperator_metric_contraction f g
+
+  simpa [laneEmdenN3ContractionConstant]
+    using h
+
+/-!
+------------------------------------------------------------
+Section 9.3: ContractingWith
+------------------------------------------------------------
+-/
+
+/--
+  The closed-ball operator is a genuine
+  contracting self-map.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3BallOperator_contracting :
+    ContractingWith
+      laneEmdenN3ContractionConstant
+      laneEmdenN3BallOperator := by
+
+  exact
+    ⟨laneEmdenN3ContractionConstant_lt_one,
+      laneEmdenN3BallOperator_lipschitz⟩
+
+/-!
+------------------------------------------------------------
+Section 9.4: Nonempty Complete Space
+------------------------------------------------------------
+-/
+
+/--
+  Register the previously proved
+  nonemptiness of the ball subtype.
+
+  [FORMAL_PENDING_CI]
+-/
+noncomputable instance laneEmdenN3BallSpace_nonempty_instance :
+    Nonempty LaneEmdenN3BallSpace :=
+  laneEmdenN3BallSpace_nonempty
+
+/-!
+------------------------------------------------------------
+Section 9.5: Canonical Fixed Point
+------------------------------------------------------------
+-/
+
+/--
+  The unique Banach fixed point of the
+  regularized Lane-Emden operator.
+
+  [FORMAL_DEF]
+-/
+noncomputable def laneEmdenN3FixedPoint :
+    LaneEmdenN3BallSpace :=
+
+  ContractingWith.fixedPoint
+    laneEmdenN3BallOperator
+    laneEmdenN3BallOperator_contracting
+
+/-!
+------------------------------------------------------------
+Section 9.6: Fixed-Point Equation
+------------------------------------------------------------
+-/
+
+/--
+  The canonical fixed point satisfies
+  the operator fixed-point equation.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3FixedPoint_eq :
+
+    laneEmdenN3BallOperator
+      laneEmdenN3FixedPoint =
+        laneEmdenN3FixedPoint := by
+
+  exact
+    ContractingWith.fixedPoint_isFixedPt
+      laneEmdenN3BallOperator_contracting
+
+/-!
+------------------------------------------------------------
+Section 9.7: Fixed-Point Existence
+------------------------------------------------------------
+-/
+
+/--
+  There exists a fixed point of the
+  closed-ball Lane-Emden operator.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3FixedPoint_exists :
+
+    ∃ f : LaneEmdenN3BallSpace,
+      laneEmdenN3BallOperator f = f := by
+
+  exact
+    ⟨laneEmdenN3FixedPoint,
+      laneEmdenN3FixedPoint_eq⟩
+
+/-!
+------------------------------------------------------------
+Section 9.8: Fixed-Point Uniqueness
+------------------------------------------------------------
+-/
+
+/--
+  Every fixed point equals the canonical
+  Banach fixed point.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3FixedPoint_unique
+    (f : LaneEmdenN3BallSpace)
+    (hf : laneEmdenN3BallOperator f = f) :
+
+    f = laneEmdenN3FixedPoint := by
+
+  exact
+    ContractingWith.fixedPoint_unique
+      laneEmdenN3BallOperator_contracting
+      hf
+
+/-!
+------------------------------------------------------------
+Section 9.9: Unique Existence
+------------------------------------------------------------
+-/
+
+/--
+  The regularized Lane-Emden operator
+  has exactly one fixed point in the
+  complete closed-ball function space.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3FixedPoint_existsUnique :
+
+    ∃! f : LaneEmdenN3BallSpace,
+      laneEmdenN3BallOperator f = f := by
+
+  refine ⟨laneEmdenN3FixedPoint,
+    laneEmdenN3FixedPoint_eq, ?_⟩
+
+  intro f hf
+
+  exact laneEmdenN3FixedPoint_unique f hf
+
+/-!
+============================================================
+Section 9: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  laneEmdenN3ContractionConstant
+  laneEmdenN3FixedPoint
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3ContractionConstant_lt_one
+  laneEmdenN3BallOperator_lipschitz
+  laneEmdenN3BallOperator_contracting
+  laneEmdenN3BallSpace_nonempty_instance
+  laneEmdenN3FixedPoint_eq
+  laneEmdenN3FixedPoint_exists
+  laneEmdenN3FixedPoint_unique
+  laneEmdenN3FixedPoint_existsUnique
+
+FORMAL_OPEN:
+
+  Fixed-point-to-integral equation
+  Central boundary conditions
+  Differentiability and regularity
+  Local Lane-Emden ODE solution existence
+  First positive zero existence
+
+No sorry or additional axioms are introduced.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
