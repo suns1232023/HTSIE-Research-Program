@@ -256,6 +256,34 @@ theorem mu_e_mass_factorization
     (le_of_lt hmu)
     (le_of_lt hmH)
     (-(4 / 3 : ℝ))
+
+    /--
+  Reciprocal real-power identity for positive
+  composition parameters.
+
+  (1 / (mu_e * m_H))^(4/3)
+    =
+  (mu_e * m_H)^(-4/3)
+
+  [FORMAL_PENDING_CI]
+-/
+theorem mu_e_reciprocal_rpow
+    (mu_e m_H : ℝ)
+    (hmu : 0 < mu_e)
+    (hmH : 0 < m_H) :
+
+    (1 / (mu_e * m_H)) ^ (4 / 3 : ℝ) =
+      (mu_e * m_H) ^ (-(4 / 3 : ℝ)) := by
+
+  have hprod :
+      0 < mu_e * m_H := by
+    exact mul_pos hmu hmH
+
+  rw [one_div]
+
+  rw [Real.inv_rpow (le_of_lt hprod)]
+
+  rw [Real.rpow_neg (le_of_lt hprod)]
   
   /-!
   ============================================================
