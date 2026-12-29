@@ -757,4 +757,87 @@ FORMAL_OPEN:
 No sorry or additional axioms are introduced.
 -/
 
+/-!
+============================================================
+Section 5: Operator Continuity
+============================================================
+
+Goal:
+
+  ContinuousOn (T theta) (Set.Icc 0 r)
+
+The proof is divided into:
+
+  1. Quadratic estimate near the center.
+  2. Continuity at positive radii.
+  3. Full closed-interval continuity.
+  4. Closed-ball self-mapping.
+
+No fixed-point existence is asserted.
+-/
+
+/-!
+------------------------------------------------------------
+Section 5.1: Quadratic Center Estimate
+------------------------------------------------------------
+-/
+
+/--
+  For theta in the unit ball, the operator
+  differs from its central value by at most
+
+    (4/3) * xi^2
+
+  on [0,r], where 0 < r <= 1/2.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Operator_center_quadratic_bound
+    (theta : ℝ → ℝ)
+    (r xi : ℝ)
+    (hr : 0 < r)
+    (hrhalf : r ≤ (1 / 2 : ℝ))
+    (hball : LaneEmdenN3UnitBallOn theta r)
+    (hxi : 0 ≤ xi)
+    (hxir : xi ≤ r) :
+
+    |laneEmdenN3Operator theta xi -
+      laneEmdenN3Operator theta 0|
+      ≤ (4 / 3 : ℝ) * xi ^ 2 := by
+
+  rw [laneEmdenN3Operator_zero]
+
+  by_cases hzero : xi = 0
+
+  · subst xi
+    norm_num
+
+  · have hxi_pos : 0 < xi := by
+      exact lt_of_le_of_ne hxi (Ne.symm hzero)
+
+    have hcont :
+        ContinuousOn theta (Set.Icc 0 xi) := by
+      exact hball.1.mono
+        (Set.Icc_subset_Icc_right hxir)
+
+    have hbound :
+        ∀ s : ℝ,
+          0 ≤ s →
+          s ≤ xi →
+          |theta s| ≤ 2 := by
+      intro s hs hsxi
+      exact
+        laneEmdenN3UnitBall_abs_le_two
+          theta r s hball hs
+          (le_trans hsxi hxir)
+
+    have hestimate :=
+      laneEmdenN3Operator_abs_sub_one_le
+        theta xi 2 hxi_pos
+        (by norm_num)
+        hbound hcont
+
+    norm_num at hestimate ⊢
+    nlinarith
+
 end Chandrasekhar.LaneEmdenExistence
