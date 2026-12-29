@@ -27,7 +27,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Order.Basic
 import Mathlib.Data.Set.Basic
 import Mathlib.Data.Set.Finite.Basic
-import Mathlib.Tactic.NormCast
+import Mathlib.Tactic
 import Mathlib.Tactic.Linarith
 import HTSIE.Basic
 
