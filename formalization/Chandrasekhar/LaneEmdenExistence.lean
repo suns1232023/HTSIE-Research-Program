@@ -4967,5 +4967,205 @@ FORMAL_OPEN:
 
 No sorry or additional axioms are introduced.
 -/
+
+/-!
+============================================================
+Section 12.3: Fundamental Theorem of Calculus
+============================================================
+
+We establish derivatives of the two
+auxiliary integrals:
+
+  A(xi) = integral_0^xi s * theta(s)^3 ds
+
+  B(xi) = integral_0^xi s^2 * theta(s)^3 ds
+
+The underlying real-valued solution
+is already known to be continuous.
+
+No Lane-Emden ODE identity is asserted.
+-/
+
+/-!
+------------------------------------------------------------
+Section 12.3.1: Continuity of Integrand A
+------------------------------------------------------------
+-/
+
+/--
+  The first auxiliary integrand is
+  continuous on the real line.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealIntegrandA_continuous :
+
+    Continuous
+      (laneEmdenN3IntegrandA
+        laneEmdenN3RealSolution) := by
+
+  unfold laneEmdenN3IntegrandA
+
+  exact
+    continuous_id.mul
+      (laneEmdenN3RealSolution_continuous.pow 3)
+
+/-!
+------------------------------------------------------------
+Section 12.3.2: Continuity of Integrand B
+------------------------------------------------------------
+-/
+
+/--
+  The second auxiliary integrand is
+  continuous on the real line.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealIntegrandB_continuous :
+
+    Continuous
+      (laneEmdenN3IntegrandB
+        laneEmdenN3RealSolution) := by
+
+  unfold laneEmdenN3IntegrandB
+
+  exact
+    (continuous_id.pow 2).mul
+      (laneEmdenN3RealSolution_continuous.pow 3)
+
+/-!
+------------------------------------------------------------
+Section 12.3.3: Derivative of Integral A
+------------------------------------------------------------
+-/
+
+/--
+  Fundamental theorem of calculus
+  for the first auxiliary integral.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealIntegralA_hasDerivAt
+    (xi : ℝ) :
+
+    HasDerivAt
+      (laneEmdenN3IntegralA
+        laneEmdenN3RealSolution)
+      (xi * laneEmdenN3RealSolution xi ^ 3)
+      xi := by
+
+  have h :=
+    laneEmdenN3RealIntegrandA_continuous
+
+  have hFTC :=
+    h.integral_hasStrictDerivAt (0 : ℝ) xi
+
+  have hderiv :=
+    hFTC.hasDerivAt
+
+  simpa
+    [laneEmdenN3IntegralA,
+     laneEmdenN3IntegrandA]
+    using hderiv
+
+/-!
+------------------------------------------------------------
+Section 12.3.4: Derivative of Integral B
+------------------------------------------------------------
+-/
+
+/--
+  Fundamental theorem of calculus
+  for the second auxiliary integral.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealIntegralB_hasDerivAt
+    (xi : ℝ) :
+
+    HasDerivAt
+      (laneEmdenN3IntegralB
+        laneEmdenN3RealSolution)
+      (xi ^ 2 * laneEmdenN3RealSolution xi ^ 3)
+      xi := by
+
+  have h :=
+    laneEmdenN3RealIntegrandB_continuous
+
+  have hFTC :=
+    h.integral_hasStrictDerivAt (0 : ℝ) xi
+
+  have hderiv :=
+    hFTC.hasDerivAt
+
+  simpa
+    [laneEmdenN3IntegralB,
+     laneEmdenN3IntegrandB]
+    using hderiv
+
+/-!
+------------------------------------------------------------
+Section 12.3.5: Ordinary Derivative Values
+------------------------------------------------------------
+-/
+
+/--
+  Ordinary derivative formula for A.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealIntegralA_deriv
+    (xi : ℝ) :
+
+    deriv
+      (laneEmdenN3IntegralA
+        laneEmdenN3RealSolution)
+      xi =
+      xi * laneEmdenN3RealSolution xi ^ 3 := by
+
+  exact
+    (laneEmdenN3RealIntegralA_hasDerivAt xi).deriv
+
+/--
+  Ordinary derivative formula for B.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RealIntegralB_deriv
+    (xi : ℝ) :
+
+    deriv
+      (laneEmdenN3IntegralB
+        laneEmdenN3RealSolution)
+      xi =
+      xi ^ 2 * laneEmdenN3RealSolution xi ^ 3 := by
+
+  exact
+    (laneEmdenN3RealIntegralB_hasDerivAt xi).deriv
+
+/-!
+============================================================
+Section 12.3: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3RealIntegrandA_continuous
+  laneEmdenN3RealIntegrandB_continuous
+  laneEmdenN3RealIntegralA_hasDerivAt
+  laneEmdenN3RealIntegralB_hasDerivAt
+  laneEmdenN3RealIntegralA_deriv
+  laneEmdenN3RealIntegralB_deriv
+
+FORMAL_OPEN:
+
+  First derivative of the local solution
+  Second derivative and ODE identity
+  Local Lane-Emden ODE solution existence
+  First positive zero existence
+
+No sorry or additional axioms are introduced.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
