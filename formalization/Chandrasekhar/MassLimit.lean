@@ -144,6 +144,60 @@ theorem rho_c_rpow_cancellation
   rw [Real.rpow_neg (le_of_lt hrho)]
   rw [Real.rpow_one]
   exact mul_inv_cancel₀ (ne_of_gt hrho)
+
+/--
+  Key n=3 length-scale identity.
+
+  For A > 0 and rho_c > 0:
+
+    ((A / rho_c^(2/3))^(1/2))^3
+      =
+    A^(3/2) / rho_c
+
+  [FORMAL_PENDING_CI]
+-/
+theorem n3_length_scale_identity
+    (A rho_c : ℝ)
+    (hA : 0 < A)
+    (hrho : 0 < rho_c) :
+
+    ((A / rho_c ^ (2 / 3 : ℝ)) ^
+      (1 / 2 : ℝ)) ^ 3 =
+
+    A ^ (3 / 2 : ℝ) / rho_c := by
+
+  have hden :
+      0 < rho_c ^ (2 / 3 : ℝ) := by
+    exact Real.rpow_pos_of_pos hrho _
+
+  have hbase :
+      0 < A / rho_c ^ (2 / 3 : ℝ) := by
+    exact div_pos hA hden
+
+  have hpow :
+      ((A / rho_c ^ (2 / 3 : ℝ)) ^
+        (1 / 2 : ℝ)) ^ 3 =
+      (A / rho_c ^ (2 / 3 : ℝ)) ^
+        (3 / 2 : ℝ) := by
+    rw [← Real.rpow_natCast]
+    rw [Real.rpow_mul (le_of_lt hbase)]
+    congr 1
+    norm_num
+
+  have hrho_pow :
+      (rho_c ^ (2 / 3 : ℝ)) ^
+        (3 / 2 : ℝ) = rho_c := by
+    rw [Real.rpow_mul (le_of_lt hrho)]
+    convert Real.rpow_one rho_c using 1
+    norm_num
+
+  rw [hpow]
+
+  rw [Real.div_rpow
+    (le_of_lt hA)
+    (le_of_lt hden)]
+
+  rw [hrho_pow]
   
   /-!
   ============================================================
