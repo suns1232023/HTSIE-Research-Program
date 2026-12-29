@@ -14305,5 +14305,289 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.21:
+Uniform Negative Secant Bound Near the Endpoint
+============================================================
+
+Purpose:
+
+Convert the negative interior derivative
+limit into a quantitative bound on
+endpoint secant slopes.
+
+Let:
+
+  L = -B(r)/r^2 < 0
+
+and:
+
+  K = L/2 < 0
+
+The eventual goal is:
+
+  (theta(r)-theta(x))/(r-x) < K
+
+for all x sufficiently close to r
+from the left.
+
+The proof uses the previously verified
+endpoint mean value theorem.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.21.1:
+Negative Comparison Constant
+------------------------------------------------------------
+-/
+
+/--
+  Define a fixed negative comparison
+  value halfway between L and zero.
+
+  [FORMAL_DEF]
+-/
+noncomputable def laneEmdenN3CanonicalEndpointSlopeBound : ℝ :=
+
+  laneEmdenN3CanonicalEndpointDerivLimit / 2
+
+/-!
+------------------------------------------------------------
+Section 15.7.21.2:
+Comparison Constant Is Negative
+------------------------------------------------------------
+-/
+
+/--
+  The comparison constant is
+  strictly negative.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CanonicalEndpointSlopeBound_neg :
+
+    laneEmdenN3CanonicalEndpointSlopeBound < 0 := by
+
+  unfold laneEmdenN3CanonicalEndpointSlopeBound
+
+  have hL :=
+    laneEmdenN3CanonicalEndpointDerivLimit_neg
+
+  linarith
+
+/-!
+------------------------------------------------------------
+Section 15.7.21.3:
+Limit Lies Below the Comparison Constant
+------------------------------------------------------------
+-/
+
+/--
+  The derivative limit L is
+  strictly smaller than L/2.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CanonicalEndpointDerivLimit_lt_bound :
+
+    laneEmdenN3CanonicalEndpointDerivLimit <
+      laneEmdenN3CanonicalEndpointSlopeBound := by
+
+  unfold laneEmdenN3CanonicalEndpointSlopeBound
+
+  have hL :=
+    laneEmdenN3CanonicalEndpointDerivLimit_neg
+
+  linarith
+
+/-!
+------------------------------------------------------------
+Section 15.7.21.4:
+Eventually Strict Derivative Bound
+------------------------------------------------------------
+-/
+
+/--
+  The derivative is eventually
+  strictly smaller than the fixed
+  negative comparison constant
+  when approaching r from the left.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_deriv_eventually_lt_bound :
+
+    ∀ᶠ xi in
+      nhdsWithin laneEmdenN3Radius
+        (Set.Iio laneEmdenN3Radius),
+
+      deriv laneEmdenN3RealSolution xi <
+        laneEmdenN3CanonicalEndpointSlopeBound := by
+
+  have hopen :
+      Set.Iio laneEmdenN3CanonicalEndpointSlopeBound ∈
+        nhds laneEmdenN3CanonicalEndpointDerivLimit := by
+
+    exact
+      isOpen_Iio.mem_nhds
+        laneEmdenN3CanonicalEndpointDerivLimit_lt_bound
+
+  exact
+    laneEmdenN3Canonical_deriv_tendsto_endpointLimit.eventually
+      hopen
+
+/-!
+------------------------------------------------------------
+Section 15.7.21.5:
+Secant Bound from a Local Derivative Bound
+------------------------------------------------------------
+-/
+
+/--
+  If the derivative is bounded above
+  by K throughout (a,r), then every
+  endpoint secant slope from x in
+  (a,r) is bounded above by K.
+
+  This is a direct application of
+  the endpoint mean value theorem.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_endpoint_secant_lt_of_deriv_bound
+    (a x : ℝ)
+    (ha : 0 ≤ a)
+    (hax : a < x)
+    (hxr : x < laneEmdenN3Radius)
+    (hbound :
+      ∀ c ∈ Set.Ioo a laneEmdenN3Radius,
+        deriv laneEmdenN3RealSolution c <
+          laneEmdenN3CanonicalEndpointSlopeBound) :
+
+    (laneEmdenN3RealSolution
+        laneEmdenN3Radius -
+      laneEmdenN3RealSolution x) /
+      (laneEmdenN3Radius - x)
+      <
+    laneEmdenN3CanonicalEndpointSlopeBound := by
+
+  have hx0 : 0 ≤ x :=
+    le_trans ha (le_of_lt hax)
+
+  obtain ⟨c, hc, hderiv⟩ :=
+    laneEmdenN3Canonical_exists_endpoint_MVT
+      x hx0 hxr
+
+  have hac : a < c :=
+    lt_trans hax hc.1
+
+  have hc_bound :
+      deriv laneEmdenN3RealSolution c <
+        laneEmdenN3CanonicalEndpointSlopeBound :=
+
+    hbound c ⟨hac, hc.2⟩
+
+  rw [← hderiv]
+
+  exact hc_bound
+
+/-!
+------------------------------------------------------------
+Section 15.7.21.6:
+Strict Negativity of Endpoint Secant Slopes
+------------------------------------------------------------
+-/
+
+/--
+  Under the same local derivative
+  bound, every corresponding endpoint
+  secant slope is strictly negative.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_endpoint_secant_neg_of_deriv_bound
+    (a x : ℝ)
+    (ha : 0 ≤ a)
+    (hax : a < x)
+    (hxr : x < laneEmdenN3Radius)
+    (hbound :
+      ∀ c ∈ Set.Ioo a laneEmdenN3Radius,
+        deriv laneEmdenN3RealSolution c <
+          laneEmdenN3CanonicalEndpointSlopeBound) :
+
+    (laneEmdenN3RealSolution
+        laneEmdenN3Radius -
+      laneEmdenN3RealSolution x) /
+      (laneEmdenN3Radius - x) < 0 := by
+
+  have hsec :=
+    laneEmdenN3Canonical_endpoint_secant_lt_of_deriv_bound
+      a x ha hax hxr hbound
+
+  exact
+    lt_trans hsec
+      laneEmdenN3CanonicalEndpointSlopeBound_neg
+
+/-!
+============================================================
+Section 15.7.21: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  laneEmdenN3CanonicalEndpointSlopeBound
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3CanonicalEndpointSlopeBound_neg
+
+  laneEmdenN3CanonicalEndpointDerivLimit_lt_bound
+
+  laneEmdenN3Canonical_deriv_eventually_lt_bound
+
+  laneEmdenN3Canonical_endpoint_secant_lt_of_deriv_bound
+
+  laneEmdenN3Canonical_endpoint_secant_neg_of_deriv_bound
+
+MATHEMATICAL CONCLUSION:
+
+  L < K < 0.
+
+  The derivative is eventually
+  strictly smaller than K.
+
+  If the derivative bound holds
+  throughout (a,r), then the
+  endpoint secant slopes from
+  x in (a,r) are smaller than K.
+
+FORMAL_OPEN:
+
+  Extract an explicit left
+  neighborhood (a,r) from the
+  eventual derivative bound.
+
+  Prove the resulting unconditional
+  eventual secant-slope inequality.
+
+  Prove endpoint nondifferentiability.
+
+  Establish deriv theta r = 0.
+
+  Establish J(r) = 0.
+
+  Discharge the endpoint condition
+  from Section 15.7.17.
+
+  Prove failure of the original
+  LaneEmdenN3FluxC1On predicate.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
