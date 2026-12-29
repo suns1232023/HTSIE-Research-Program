@@ -1690,5 +1690,75 @@ theorem laneEmdenN3Operator_continuousWithinAt_zero
       nlinarith
     _ < ε := by
       nlinarith
+
+/--
+  The regularized operator is continuous
+  on the entire closed interval [0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Operator_continuousOn
+    (theta : ℝ → ℝ)
+    (r : ℝ)
+    (hr : 0 < r)
+    (hrhalf : r ≤ (1 / 2 : ℝ))
+    (hball : LaneEmdenN3UnitBallOn theta r) :
+
+    ContinuousOn
+      (laneEmdenN3Operator theta)
+      (Set.Icc 0 r) := by
+
+  intro xi hxi
+
+  by_cases hzero : xi = 0
+
+  · subst xi
+
+    exact
+      laneEmdenN3Operator_continuousWithinAt_zero
+        theta r hr hrhalf hball
+
+  · have hxi_pos : 0 < xi := by
+      exact lt_of_le_of_ne hxi.1 (Ne.symm hzero)
+
+    have hpositive :=
+      laneEmdenN3Operator_continuousOn_positive
+        theta r hr hball.1
+
+    have hwithin :=
+      hpositive ⟨hxi_pos, hxi.2⟩
+
+    exact hwithin.mono (by
+      filter_upwards
+        [self_mem_nhdsWithin]
+        with y hy
+      exact ⟨hy.1, hy.2⟩)
+
+  /--
+  The regularized Lane-Emden operator
+  maps the unit ball into itself.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Operator_unitBall_selfMap
+    (theta : ℝ → ℝ)
+    (r : ℝ)
+    (hr : 0 < r)
+    (hrhalf : r ≤ (1 / 2 : ℝ))
+    (hball : LaneEmdenN3UnitBallOn theta r) :
+
+    LaneEmdenN3UnitBallOn
+      (laneEmdenN3Operator theta) r := by
+
+  have hcont :
+      ContinuousOn
+        (laneEmdenN3Operator theta)
+        (Set.Icc 0 r) :=
+    laneEmdenN3Operator_continuousOn
+      theta r hr hrhalf hball
+
+  exact
+    laneEmdenN3Operator_unitBall_of_continuousOn
+      theta r hr hrhalf hball hcont  
    
 end Chandrasekhar.LaneEmdenExistence
