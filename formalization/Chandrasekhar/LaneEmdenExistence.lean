@@ -8782,5 +8782,274 @@ FORMAL_OPEN:
 No sorry or additional axioms.
 -/
 
+/-!
+============================================================
+Section 15.7.3:
+Bridge Regularity Audit and Reduction
+============================================================
+
+Purpose:
+
+Audit the regularity already established
+for the canonical local Lane-Emden solution.
+
+We prove:
+
+1. First differentiability in the
+   positive interior interval.
+
+2. Second differentiability in the
+   positive interior interval.
+
+3. The radial flux derivative identity.
+
+4. For the canonical solution,
+   flux C1 regularity is sufficient
+   to obtain the full bridge predicate.
+
+No unconditional regularity claim
+for arbitrary ODE solutions is made.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.3.1:
+Canonical First Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  The canonical local solution is
+  differentiable at every positive
+  interior radius.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_differentiableAt
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    DifferentiableAt ℝ
+      laneEmdenN3RealSolution xi := by
+
+  exact
+    (laneEmdenN3RealSolution_hasDerivAt_positive
+      xi hxi hxir).differentiableAt
+
+/-!
+------------------------------------------------------------
+Section 15.7.3.2:
+Canonical Second Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  The first derivative of the canonical
+  solution is differentiable at every
+  positive interior radius.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_deriv_differentiableAt
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    DifferentiableAt ℝ
+      (deriv laneEmdenN3RealSolution) xi := by
+
+  exact
+    (laneEmdenN3RealSolution_deriv_hasDerivAt
+      xi hxi hxir).differentiableAt
+
+/-!
+------------------------------------------------------------
+Section 15.7.3.3:
+Canonical Interior Regularity
+------------------------------------------------------------
+-/
+
+/--
+  The canonical solution has both
+  first and second differentiability
+  throughout the positive interior
+  interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_interior_regular
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    DifferentiableAt ℝ
+      laneEmdenN3RealSolution xi
+    ∧
+    DifferentiableAt ℝ
+      (deriv laneEmdenN3RealSolution) xi := by
+
+  constructor
+
+  · exact
+      laneEmdenN3Canonical_differentiableAt
+        xi hxi hxir
+
+  · exact
+      laneEmdenN3Canonical_deriv_differentiableAt
+        xi hxi hxir
+
+/-!
+------------------------------------------------------------
+Section 15.7.3.4:
+Canonical Flux Derivative Identity
+------------------------------------------------------------
+-/
+
+/--
+  The canonical solution satisfies
+  the radial flux derivative identity
+  throughout the positive interior
+  interval.
+
+  J'(xi) = -xi^2 * theta(xi)^3
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_deriv
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    deriv
+      (laneEmdenN3Flux
+        laneEmdenN3RealSolution) xi =
+      -laneEmdenN3Integrand
+        laneEmdenN3RealSolution xi := by
+
+  exact
+    laneEmdenN3Flux_deriv_eq
+      laneEmdenN3RealSolution
+      laneEmdenN3Radius
+      xi
+      laneEmdenN3RealSolution_original_interval
+      hxi
+      hxir
+      (laneEmdenN3Canonical_differentiableAt
+        xi hxi hxir)
+      (laneEmdenN3Canonical_deriv_differentiableAt
+        xi hxi hxir)
+
+/-!
+------------------------------------------------------------
+Section 15.7.3.5:
+Canonical Bridge Regularity
+------------------------------------------------------------
+-/
+
+/--
+  For the canonical local solution,
+  the interior differentiability
+  conditions are already proved.
+
+  Therefore, the full bridge regularity
+  predicate follows from the remaining
+  flux C1 condition.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_bridgeRegular_of_fluxC1
+    (hflux :
+      LaneEmdenN3FluxC1On
+        laneEmdenN3RealSolution
+        laneEmdenN3Radius) :
+
+    LaneEmdenN3BridgeRegularOn
+      laneEmdenN3RealSolution
+      laneEmdenN3Radius := by
+
+  unfold LaneEmdenN3BridgeRegularOn
+
+  refine ⟨hflux, ?_, ?_⟩
+
+  · intro xi hxi hxir
+
+    exact
+      laneEmdenN3Canonical_differentiableAt
+        xi hxi hxir
+
+  · intro xi hxi hxir
+
+    exact
+      laneEmdenN3Canonical_deriv_differentiableAt
+        xi hxi hxir
+
+/-!
+------------------------------------------------------------
+Section 15.7.3.6:
+Bridge Regularity Interface Audit
+------------------------------------------------------------
+-/
+
+#check LaneEmdenN3FluxC1On
+
+#check LaneEmdenN3BridgeRegularOn
+
+#check laneEmdenN3Canonical_interior_regular
+
+#check laneEmdenN3Canonical_flux_deriv
+
+#check laneEmdenN3Canonical_bridgeRegular_of_fluxC1
+
+#check laneEmdenN3LocalODE_unique_of_reg
+
+/-!
+============================================================
+Section 15.7.3: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3Canonical_differentiableAt
+
+  laneEmdenN3Canonical_deriv_differentiableAt
+
+  laneEmdenN3Canonical_interior_regular
+
+  laneEmdenN3Canonical_flux_deriv
+
+  laneEmdenN3Canonical_bridgeRegular_of_fluxC1
+
+ESTABLISHED MATHEMATICAL SCOPE:
+
+  The canonical solution has first
+  and second differentiability on
+  the positive interior interval.
+
+  Its radial flux derivative satisfies
+  the expected Lane-Emden identity.
+
+  For the canonical solution,
+  the full bridge predicate follows
+  from the remaining flux C1 condition.
+
+FORMAL_OPEN:
+
+  Prove flux C1 regularity on the
+  verified closed radial interval.
+
+  Derive sufficient regularity for
+  arbitrary admissible ODE solutions.
+
+  Broader local ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
