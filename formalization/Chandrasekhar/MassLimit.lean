@@ -284,6 +284,59 @@ theorem mu_e_reciprocal_rpow
   rw [Real.inv_rpow (le_of_lt hprod)]
 
   rw [Real.rpow_neg (le_of_lt hprod)]
+
+  /--
+  EOS coefficient with the explicit mu_e factor removed.
+
+  C = (hbar*c/4) * (3/pi)^(1/3) * m_H^(-4/3)
+
+  This expression does not explicitly contain mu_e.
+
+  [FORMAL_DEF]
+-/
+noncomputable def eosBaseCoefficient
+    (p : ChandrasekharParams) : ℝ :=
+
+  (p.hbar * p.c / 4) *
+  (3 / Real.pi) ^ (1 / 3 : ℝ) *
+  p.m_H ^ (-(4 / 3 : ℝ))
+
+  /--
+  Factorization of the actual EOS coefficient:
+
+    eosCoefficient p
+      =
+    eosBaseCoefficient p * p.mu_e^(-4/3)
+
+  [FORMAL_PENDING_CI]
+-/
+theorem eosCoefficient_mu_e_factorization
+    (p : ChandrasekharParams) :
+
+    eosCoefficient p =
+      eosBaseCoefficient p *
+      p.mu_e ^ (-(4 / 3 : ℝ)) := by
+
+  unfold eosCoefficient eosBaseCoefficient
+
+  rw [
+    mu_e_reciprocal_rpow
+      p.mu_e
+      p.m_H
+      p.mu_e_pos
+      p.m_H_pos
+  ]
+
+  rw [
+    mu_e_mass_factorization
+      p.mu_e
+      p.m_H
+      p.mu_e_pos
+      p.m_H_pos
+  ]
+
+  ring
+
   
   /-!
   ============================================================
