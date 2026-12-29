@@ -7567,5 +7567,267 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.6:
+Local ODE Uniqueness under Verified Regularity
+============================================================
+
+Section 15.6.1:
+Restriction to the Continuous Function Space
+
+Purpose:
+
+Connect continuous real-valued functions
+to the complete continuous-function space
+used in the Banach fixed-point construction.
+
+We establish:
+
+1. Restriction to the radial interval.
+2. Evaluation of the restricted function.
+3. Unit-ball to closed-ball membership.
+4. Equality of the clamped extension
+   and the original function on the interval.
+
+These results prepare the uniqueness proof.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.6.1.1:
+Restriction to the Radial Interval
+------------------------------------------------------------
+-/
+
+/--
+  Restrict a continuous real-valued
+  function to the verified radial interval.
+
+  [FORMAL_DEF]
+-/
+noncomputable def laneEmdenN3Restrict
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta) :
+    LaneEmdenN3FunctionSpace :=
+
+  ⟨
+    fun x : LaneEmdenN3Interval => theta (x : ℝ),
+    hcont.comp continuous_subtype_val
+  ⟩
+
+/-!
+------------------------------------------------------------
+Section 15.6.1.2:
+Evaluation of the Restriction
+------------------------------------------------------------
+-/
+
+/--
+  The restricted function agrees with
+  the original real-valued function.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Restrict_apply
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (x : LaneEmdenN3Interval) :
+
+    laneEmdenN3Restrict theta hcont x =
+      theta (x : ℝ) := by
+
+  rfl
+
+/-!
+------------------------------------------------------------
+Section 15.6.1.3:
+Unit-Ball to Closed-Ball Membership
+------------------------------------------------------------
+-/
+
+/--
+  A continuous real-valued function
+  satisfying the pointwise unit-ball
+  condition restricts to a member
+  of the continuous-function closed ball.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Restrict_mem_closedBall
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (hball :
+      LaneEmdenN3UnitBallOn
+        theta laneEmdenN3Radius) :
+
+    laneEmdenN3Restrict theta hcont
+      ∈ LaneEmdenN3ClosedBall := by
+
+  unfold LaneEmdenN3ClosedBall
+
+  apply Metric.mem_closedBall.mpr
+
+  apply
+    (ContinuousMap.dist_le
+      (f := laneEmdenN3Restrict theta hcont)
+      (g := laneEmdenN3Center)
+      (C := (1 : ℝ))
+      (by norm_num)).2
+
+  intro x
+
+  have hx0 : 0 ≤ (x : ℝ) :=
+    x.property.1
+
+  have hxr :
+      (x : ℝ) ≤ laneEmdenN3Radius :=
+    x.property.2
+
+  have hbound :=
+    hball.2 (x : ℝ) hx0 hxr
+
+  rw [laneEmdenN3Center_apply]
+
+  simpa [
+    laneEmdenN3Restrict_apply,
+    Real.dist_eq
+  ] using hbound
+
+/-!
+------------------------------------------------------------
+Section 15.6.1.4:
+Clamped Extension Agreement
+------------------------------------------------------------
+-/
+
+/--
+  The clamped extension of a restricted
+  continuous function agrees with the
+  original function throughout the
+  verified closed radial interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Extend_restrict_apply
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi ≤ laneEmdenN3Radius) :
+
+    laneEmdenN3Extend
+        (laneEmdenN3Restrict theta hcont) xi =
+      theta xi := by
+
+  let x : LaneEmdenN3Interval :=
+    ⟨xi, ⟨hxi, hxir⟩⟩
+
+  have hext :=
+    laneEmdenN3Extend_apply
+      (laneEmdenN3Restrict theta hcont) x
+
+  rw [laneEmdenN3Restrict_apply] at hext
+
+  exact hext
+
+/-!
+------------------------------------------------------------
+Section 15.6.1.5:
+Closed-Ball Packaging
+------------------------------------------------------------
+-/
+
+/--
+  Package a continuous unit-ball function
+  as an element of the complete closed-ball
+  function space.
+
+  [FORMAL_DEF]
+-/
+noncomputable def laneEmdenN3RestrictToBall
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (hball :
+      LaneEmdenN3UnitBallOn
+        theta laneEmdenN3Radius) :
+    LaneEmdenN3BallSpace :=
+
+  ⟨
+    laneEmdenN3Restrict theta hcont,
+    laneEmdenN3Restrict_mem_closedBall
+      theta hcont hball
+  ⟩
+
+/-!
+------------------------------------------------------------
+Section 15.6.1.6:
+Evaluation of the Packaged Function
+------------------------------------------------------------
+-/
+
+/--
+  The packaged closed-ball function
+  evaluates to the original function
+  on the radial interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RestrictToBall_apply
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (hball :
+      LaneEmdenN3UnitBallOn
+        theta laneEmdenN3Radius)
+    (x : LaneEmdenN3Interval) :
+
+    (laneEmdenN3RestrictToBall
+      theta hcont hball).1 x =
+        theta (x : ℝ) := by
+
+  rfl
+
+/-!
+============================================================
+Section 15.6.1: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  laneEmdenN3Restrict
+
+  laneEmdenN3RestrictToBall
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3Restrict_apply
+
+  laneEmdenN3Restrict_mem_closedBall
+
+  laneEmdenN3Extend_restrict_apply
+
+  laneEmdenN3RestrictToBall_apply
+
+FORMAL_OPEN:
+
+  Transfer the regularized fixed-point
+  equation to the restricted function
+
+  Apply Banach fixed-point uniqueness
+
+  Establish conditional local ODE uniqueness
+
+  Remove unnecessary regularity
+  assumptions where justified
+
+  Global continuation
+
+  First positive zero existence
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
