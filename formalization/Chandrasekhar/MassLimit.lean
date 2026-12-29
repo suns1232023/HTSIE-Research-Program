@@ -506,6 +506,35 @@ theorem chandrasekharMass_mu_e_factorization
   -- Step 10: Rearrange the remaining factors.
 
   ring
+
+  /--
+  Equality of mass base coefficients when the
+  relevant physical constants are identical.
+
+  The two parameter structures may have
+  different values of mu_e.
+
+  The same xi1 and theta are used.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem massBaseCoefficient_eq_of_same_constants
+    (p1 p2 : ChandrasekharParams)
+    (xi1 : ℝ)
+    (theta : ℝ → ℝ)
+
+    (hG : p1.G = p2.G)
+    (hhbar : p1.hbar = p2.hbar)
+    (hc : p1.c = p2.c)
+    (hmH : p1.m_H = p2.m_H) :
+
+    massBaseCoefficient p1 xi1 theta =
+      massBaseCoefficient p2 xi1 theta := by
+
+  unfold massBaseCoefficient
+  unfold eosBaseCoefficient
+
+  rw [hG, hhbar, hc, hmH]
   
   /-!
   ============================================================
