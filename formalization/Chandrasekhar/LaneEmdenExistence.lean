@@ -13668,5 +13668,320 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.19:
+Left-Sided Derivative Limit at the Clamped Endpoint
+============================================================
+
+Purpose:
+
+Establish the left limit of the
+ordinary derivative of the canonical
+Lane-Emden solution.
+
+For 0 < xi < r:
+
+  xi^2 * theta'(xi) = -B(xi)
+
+Therefore:
+
+  theta'(xi) = -B(xi) / xi^2
+
+Since B is continuous and r > 0:
+
+  lim_{xi -> r-} theta'(xi)
+    = -B(r) / r^2
+
+The limit is strictly negative.
+
+No claim is made yet about the
+ordinary derivative at r.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.19.1:
+Positive Radius Is Nonzero
+------------------------------------------------------------
+-/
+
+theorem laneEmdenN3Canonical_radius_ne_zero :
+
+    laneEmdenN3Radius ≠ 0 := by
+
+  exact ne_of_gt laneEmdenN3Radius_pos
+
+/-!
+------------------------------------------------------------
+Section 15.7.19.2:
+Derivative Formula at Positive Radii
+------------------------------------------------------------
+-/
+
+/--
+  The ordinary derivative of theta
+  equals -B(xi)/xi^2 at every
+  strictly positive interior radius.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_deriv_eq_negB_div
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    deriv laneEmdenN3RealSolution xi =
+      -laneEmdenN3IntegralB
+        laneEmdenN3RealSolution xi / xi ^ 2 := by
+
+  have hflux :=
+    laneEmdenN3Canonical_flux_eq_neg_B_positive
+      xi hxi hxir
+
+  unfold laneEmdenN3Flux at hflux
+
+  have hne : xi ≠ 0 :=
+    ne_of_gt hxi
+
+  apply (eq_div_iff (pow_ne_zero 2 hne)).mpr
+
+  nlinarith [hflux]
+
+/-!
+------------------------------------------------------------
+Section 15.7.19.3:
+Continuity of the Quotient Expression
+------------------------------------------------------------
+-/
+
+/--
+  The expression -B(xi)/xi^2
+  is continuous at the positive
+  right endpoint.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_negB_div_continuousAt_right :
+
+    ContinuousAt
+      (fun xi : ℝ =>
+        -laneEmdenN3IntegralB
+          laneEmdenN3RealSolution xi / xi ^ 2)
+      laneEmdenN3Radius := by
+
+  have hnum :
+      ContinuousAt
+        (fun xi : ℝ =>
+          -laneEmdenN3IntegralB
+            laneEmdenN3RealSolution xi)
+        laneEmdenN3Radius :=
+
+    laneEmdenN3Canonical_B_continuousAt_right.neg
+
+  have hden :
+      ContinuousAt
+        (fun xi : ℝ => xi ^ 2)
+        laneEmdenN3Radius :=
+
+    continuousAt_id.pow 2
+
+  have hne :
+      laneEmdenN3Radius ^ 2 ≠ 0 :=
+
+    pow_ne_zero 2
+      laneEmdenN3Canonical_radius_ne_zero
+
+  exact hnum.div hden hne
+
+/-!
+------------------------------------------------------------
+Section 15.7.19.4:
+Quotient Expression Left Limit
+------------------------------------------------------------
+-/
+
+/--
+  The explicit derivative expression
+  tends to its endpoint value
+  from the left.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_negB_div_tendsto_left :
+
+    Filter.Tendsto
+      (fun xi : ℝ =>
+        -laneEmdenN3IntegralB
+          laneEmdenN3RealSolution xi / xi ^ 2)
+      (nhdsWithin laneEmdenN3Radius
+        (Set.Iio laneEmdenN3Radius))
+      (nhds
+        (-laneEmdenN3IntegralB
+          laneEmdenN3RealSolution
+          laneEmdenN3Radius /
+          laneEmdenN3Radius ^ 2)) := by
+
+  exact
+    laneEmdenN3Canonical_negB_div_continuousAt_right.tendsto.mono_left
+      nhdsWithin_le_nhds
+
+/-!
+------------------------------------------------------------
+Section 15.7.19.5:
+Derivative Equality Near the Endpoint
+------------------------------------------------------------
+-/
+
+/--
+  The derivative of the canonical
+  solution agrees eventually with
+  the quotient expression when
+  approaching r from the left.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_deriv_eventuallyEq_left :
+
+    (deriv laneEmdenN3RealSolution)
+      =ᶠ[
+        nhdsWithin laneEmdenN3Radius
+          (Set.Iio laneEmdenN3Radius)
+      ]
+      (fun xi : ℝ =>
+        -laneEmdenN3IntegralB
+          laneEmdenN3RealSolution xi / xi ^ 2) := by
+
+  have hpos :
+      Set.Ioi (0 : ℝ) ∈
+        nhds laneEmdenN3Radius :=
+
+    isOpen_Ioi.mem_nhds
+      laneEmdenN3Radius_pos
+
+  filter_upwards
+    [self_mem_nhdsWithin,
+      nhdsWithin_le_nhds hpos]
+    with xi hxir hxi
+
+  exact
+    laneEmdenN3Canonical_deriv_eq_negB_div
+      xi hxi hxir
+
+/-!
+------------------------------------------------------------
+Section 15.7.19.6:
+Left Limit of the Ordinary Derivative
+------------------------------------------------------------
+-/
+
+/--
+  The ordinary derivative of the
+  canonical solution has a finite
+  left limit at the right endpoint.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_deriv_tendsto_left :
+
+    Filter.Tendsto
+      (deriv laneEmdenN3RealSolution)
+      (nhdsWithin laneEmdenN3Radius
+        (Set.Iio laneEmdenN3Radius))
+      (nhds
+        (-laneEmdenN3IntegralB
+          laneEmdenN3RealSolution
+          laneEmdenN3Radius /
+          laneEmdenN3Radius ^ 2)) := by
+
+  exact
+    laneEmdenN3Canonical_negB_div_tendsto_left.congr'
+      laneEmdenN3Canonical_deriv_eventuallyEq_left.symm
+
+/-!
+------------------------------------------------------------
+Section 15.7.19.7:
+Strict Negativity of the Limit
+------------------------------------------------------------
+-/
+
+/--
+  The left-limit value of theta'
+  is strictly negative.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_deriv_left_limit_neg :
+
+    -laneEmdenN3IntegralB
+      laneEmdenN3RealSolution
+      laneEmdenN3Radius /
+      laneEmdenN3Radius ^ 2 < 0 := by
+
+  have hB :
+      0 <
+        laneEmdenN3IntegralB
+          laneEmdenN3RealSolution
+          laneEmdenN3Radius :=
+
+    laneEmdenN3Canonical_B_pos
+
+  have hr2 :
+      0 < laneEmdenN3Radius ^ 2 := by
+
+    positivity
+
+  exact div_neg_of_neg_of_pos (neg_neg.mpr hB) hr2
+
+/-!
+============================================================
+Section 15.7.19: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3Canonical_radius_ne_zero
+
+  laneEmdenN3Canonical_deriv_eq_negB_div
+
+  laneEmdenN3Canonical_negB_div_continuousAt_right
+
+  laneEmdenN3Canonical_negB_div_tendsto_left
+
+  laneEmdenN3Canonical_deriv_eventuallyEq_left
+
+  laneEmdenN3Canonical_deriv_tendsto_left
+
+  laneEmdenN3Canonical_deriv_left_limit_neg
+
+MATHEMATICAL CONCLUSION:
+
+  lim_{xi -> r-} theta'(xi)
+    = -B(r)/r^2 < 0
+
+FORMAL_OPEN:
+
+  Convert the interior derivative
+  limit into a left-sided difference
+  quotient limit at r.
+
+  Prove theta is not differentiable
+  at the clamped endpoint.
+
+  Establish deriv theta r = 0.
+
+  Establish J(r) = 0.
+
+  Discharge the endpoint condition
+  from Section 15.7.17.
+
+  Prove failure of the original
+  LaneEmdenN3FluxC1On predicate.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
