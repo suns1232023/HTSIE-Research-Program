@@ -21828,5 +21828,492 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.42:
+Connecting the Nested Integral Equation
+to the Regularized Fixed-Point Operator
+============================================================
+
+Purpose:
+
+Connect the integral of the regularized
+derivative to the original Lane-Emden
+fixed-point operator.
+
+Define the auxiliary primitive:
+
+  P_theta(xi) =
+    -A_theta(xi) + B_theta(xi)/xi
+
+for xi != 0, and P_theta(0)=0.
+
+If P_theta has derivative D_theta
+on the relevant initial interval,
+FTC gives:
+
+  integral_0^xi D_theta(t) dt
+    = -A_theta(xi) + B_theta(xi)/xi
+
+This section establishes the conditional
+FTC bridge and its consequences.
+
+The derivative identity for P_theta
+remains a separate proof obligation.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.42.1:
+Auxiliary Primitive Definition
+------------------------------------------------------------
+-/
+
+/--
+  Auxiliary primitive for the
+  regularized derivative.
+
+  [FORMAL_DEF]
+-/
+noncomputable def laneEmdenN3ABPrimitive
+    (theta : ℝ → ℝ)
+    (xi : ℝ) : ℝ :=
+
+  if xi = 0 then
+    0
+  else
+    -laneEmdenN3IntegralA theta xi +
+      laneEmdenN3IntegralB theta xi / xi
+
+/-!
+------------------------------------------------------------
+Section 15.7.42.2:
+Primitive Value at Zero
+------------------------------------------------------------
+-/
+
+/--
+  The auxiliary primitive is
+  normalized to zero at the center.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitive_zero
+    (theta : ℝ → ℝ) :
+
+    laneEmdenN3ABPrimitive theta 0 = 0 := by
+
+  simp [laneEmdenN3ABPrimitive]
+
+/-!
+------------------------------------------------------------
+Section 15.7.42.3:
+Primitive Formula at Positive Radius
+------------------------------------------------------------
+-/
+
+/--
+  At positive radius, the primitive
+  agrees with -A+B/xi.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitive_pos
+    (theta : ℝ → ℝ)
+    (xi : ℝ)
+    (hxi : 0 < xi) :
+
+    laneEmdenN3ABPrimitive theta xi =
+      -laneEmdenN3IntegralA theta xi +
+        laneEmdenN3IntegralB theta xi / xi := by
+
+  simp [
+    laneEmdenN3ABPrimitive,
+    ne_of_gt hxi
+  ]
+
+/-!
+------------------------------------------------------------
+Section 15.7.42.4:
+General FTC Bridge
+------------------------------------------------------------
+-/
+
+/--
+  If the auxiliary primitive has
+  derivative D_theta on [0,xi],
+  its endpoint value equals the
+  integral of D_theta.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitive_integral_eq
+    (theta : ℝ → ℝ)
+    (xi : ℝ)
+    (hderiv :
+      ∀ t ∈ Set.uIcc 0 xi,
+        HasDerivAt
+          (laneEmdenN3ABPrimitive theta)
+          (laneEmdenN3RegularizedDerivative theta t)
+          t)
+    (hint :
+      IntervalIntegrable
+        (laneEmdenN3RegularizedDerivative theta)
+        MeasureTheory.volume
+        0 xi) :
+
+    (∫ t in (0 : ℝ)..xi,
+      laneEmdenN3RegularizedDerivative theta t)
+      =
+    laneEmdenN3ABPrimitive theta xi := by
+
+  have hFTC :=
+    intervalIntegral.integral_eq_sub_of_hasDerivAt
+      hderiv hint
+
+  simpa [laneEmdenN3ABPrimitive_zero] using hFTC
+
+/-!
+------------------------------------------------------------
+Section 15.7.42.5:
+Nested Integral to A-B Identity
+------------------------------------------------------------
+-/
+
+/--
+  The FTC bridge gives the desired
+  identity between the nested integral
+  and the auxiliary integrals A and B.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_nestedIntegral_eq_AB
+    (theta : ℝ → ℝ)
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hderiv :
+      ∀ t ∈ Set.uIcc 0 xi,
+        HasDerivAt
+          (laneEmdenN3ABPrimitive theta)
+          (laneEmdenN3RegularizedDerivative theta t)
+          t)
+    (hint :
+      IntervalIntegrable
+        (laneEmdenN3RegularizedDerivative theta)
+        MeasureTheory.volume
+        0 xi) :
+
+    (∫ t in (0 : ℝ)..xi,
+      laneEmdenN3RegularizedDerivative theta t)
+      =
+    -laneEmdenN3IntegralA theta xi +
+      laneEmdenN3IntegralB theta xi / xi := by
+
+  rw [
+    laneEmdenN3ABPrimitive_integral_eq
+      theta xi hderiv hint
+  ]
+
+  exact laneEmdenN3ABPrimitive_pos theta xi hxi
+
+/-!
+------------------------------------------------------------
+Section 15.7.42.6:
+Connection to the Original Operator
+------------------------------------------------------------
+-/
+
+/--
+  The nested integral representation
+  agrees with the original regularized
+  operator at positive radius.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_nestedIntegral_eq_operator
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hderiv :
+      ∀ t ∈ Set.uIcc 0 xi,
+        HasDerivAt
+          (laneEmdenN3ABPrimitive theta)
+          (laneEmdenN3RegularizedDerivative theta t)
+          t)
+    (hint :
+      IntervalIntegrable
+        (laneEmdenN3RegularizedDerivative theta)
+        MeasureTheory.volume
+        0 xi) :
+
+    1 +
+      (∫ t in (0 : ℝ)..xi,
+        laneEmdenN3RegularizedDerivative theta t)
+      =
+    laneEmdenN3Operator theta xi := by
+
+  have hAB :=
+    laneEmdenN3_nestedIntegral_eq_AB
+      theta xi hxi hderiv hint
+
+  have hcontIcc :
+      ContinuousOn theta (Set.Icc 0 xi) :=
+    hcont.continuousOn
+
+  have hoperator :=
+    laneEmdenN3Operator_decompose
+      theta xi hxi hcontIcc
+
+  rw [hAB, hoperator]
+
+  ring
+
+/-!
+------------------------------------------------------------
+Section 15.7.42.7:
+Fixed-Point Equation from the Nested Integral
+------------------------------------------------------------
+-/
+
+/--
+  A function satisfying the nested
+  integral equation is a fixed point
+  of the original regularized operator,
+  provided the auxiliary primitive
+  derivative bridge is available.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_nestedIntegral_implies_fixedPoint
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hintegral :
+      theta xi =
+        1 +
+          ∫ t in (0 : ℝ)..xi,
+            laneEmdenN3RegularizedDerivative theta t)
+    (hderiv :
+      ∀ t ∈ Set.uIcc 0 xi,
+        HasDerivAt
+          (laneEmdenN3ABPrimitive theta)
+          (laneEmdenN3RegularizedDerivative theta t)
+          t)
+    (hint :
+      IntervalIntegrable
+        (laneEmdenN3RegularizedDerivative theta)
+        MeasureTheory.volume
+        0 xi) :
+
+    theta xi =
+      laneEmdenN3Operator theta xi := by
+
+  calc
+    theta xi =
+      1 +
+        ∫ t in (0 : ℝ)..xi,
+          laneEmdenN3RegularizedDerivative theta t :=
+            hintegral
+
+    _ = laneEmdenN3Operator theta xi :=
+      laneEmdenN3_nestedIntegral_eq_operator
+        theta hcont xi hxi hderiv hint
+
+/-!
+------------------------------------------------------------
+Section 15.7.42.8:
+Center Compatibility
+------------------------------------------------------------
+-/
+
+/--
+  The normalized center value agrees
+  with the regularized operator.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_center_fixedPoint_of_normalized
+    (theta : ℝ → ℝ)
+    (hcenter : theta 0 = 1) :
+
+    theta 0 =
+      laneEmdenN3Operator theta 0 := by
+
+  rw [hcenter, laneEmdenN3Operator_zero]
+
+/-!
+------------------------------------------------------------
+Section 15.7.42.9:
+Conditional Fixed-Point Equation on [0,r)
+------------------------------------------------------------
+-/
+
+/--
+  An admissible local ODE solution
+  satisfying the nested integral
+  equation and the primitive derivative
+  bridge is a fixed point on [0,r).
+
+  Positive differentiability is supplied
+  by the explicit regularity predicate.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_fixedPoint_Ico_of_primitive
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hbridge :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hreg :
+      LaneEmdenN3PositiveDifferentiable theta)
+    (hprimitive :
+      ∀ xi ∈ Set.Ioo 0 laneEmdenN3Radius,
+        ∀ t ∈ Set.uIcc 0 xi,
+          HasDerivAt
+            (laneEmdenN3ABPrimitive theta)
+            (laneEmdenN3RegularizedDerivative theta t)
+            t) :
+
+    ∀ xi ∈ Set.Ico 0 laneEmdenN3Radius,
+      theta xi =
+        laneEmdenN3Operator theta xi := by
+
+  intro xi hxi
+
+  by_cases hzero : xi = 0
+
+  · subst xi
+
+    exact
+      laneEmdenN3_center_fixedPoint_of_normalized
+        theta
+        (laneEmdenN3LocalODE_center_value
+          theta hlocal)
+
+  · have hpos : 0 < xi :=
+      lt_of_le_of_ne hxi.1 (Ne.symm hzero)
+
+    have hintegral :=
+      laneEmdenN3LocalODE_regularized_integral_eq_of_regular
+        theta hlocal hbridge hreg
+        xi hxi
+
+    have hbound :=
+      laneEmdenN3LocalODE_bounds_Icc
+        theta hlocal
+
+    have hint :=
+      laneEmdenN3RegularizedDerivative_intervalIntegrable_initial
+        theta hlocal.1
+        laneEmdenN3Radius xi
+        laneEmdenN3Radius_pos
+        hbound
+        hxi.1
+        (le_of_lt hxi.2)
+
+    exact
+      laneEmdenN3_nestedIntegral_implies_fixedPoint
+        theta hlocal.1 xi hpos
+        hintegral
+        (hprimitive xi ⟨hpos, hxi.2⟩)
+        hint
+
+/-!
+------------------------------------------------------------
+Section 15.7.42.10:
+Evidence and Dependency Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3ABPrimitive
+
+#check laneEmdenN3ABPrimitive_zero
+
+#check laneEmdenN3ABPrimitive_pos
+
+#check laneEmdenN3ABPrimitive_integral_eq
+
+#check laneEmdenN3_nestedIntegral_eq_AB
+
+#check laneEmdenN3_nestedIntegral_eq_operator
+
+#check laneEmdenN3_nestedIntegral_implies_fixedPoint
+
+#check laneEmdenN3_center_fixedPoint_of_normalized
+
+#check laneEmdenN3LocalODE_fixedPoint_Ico_of_primitive
+
+/-!
+============================================================
+Section 15.7.42: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  laneEmdenN3ABPrimitive
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3ABPrimitive_zero
+
+  laneEmdenN3ABPrimitive_pos
+
+  laneEmdenN3ABPrimitive_integral_eq
+
+  laneEmdenN3_nestedIntegral_eq_AB
+
+  laneEmdenN3_nestedIntegral_eq_operator
+
+  laneEmdenN3_nestedIntegral_implies_fixedPoint
+
+  laneEmdenN3_center_fixedPoint_of_normalized
+
+  laneEmdenN3LocalODE_fixedPoint_Ico_of_primitive
+
+MATHEMATICAL SCOPE:
+
+  The auxiliary primitive P is defined.
+
+  Its center value and positive-radius
+  representation are established.
+
+  Assuming the primitive derivative
+  identity, FTC connects the nested
+  integral to the A-B representation.
+
+  The A-B representation agrees with
+  the original regularized operator.
+
+  The conditional fixed-point equation
+  follows on [0,r).
+
+FORMAL_OPEN:
+
+  Prove the primitive derivative identity
+  at positive radii.
+
+  Prove the primitive derivative identity
+  at the singular center.
+
+  Remove the primitive derivative
+  assumption from the bridge.
+
+  Extend the fixed-point equation to r.
+
+  Connect to local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
