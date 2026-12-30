@@ -21238,5 +21238,297 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.40:
+Eliminating the Explicit Differentiability Assumption
+============================================================
+
+Purpose:
+
+Reduce the differentiability assumptions
+needed for the regularized integral equation.
+
+The center differentiability condition
+is extracted from the local ODE predicate.
+
+Positive-radius differentiability is
+handled separately.
+
+The resulting theorem no longer requires
+a differentiability hypothesis on every
+initial closed interval.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.40.1:
+Differentiability at the Center
+------------------------------------------------------------
+-/
+
+/--
+  A local ODE solution is differentiable
+  at the singular center.
+
+  This follows from the center
+  derivative condition already included
+  in the local ODE predicate.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_differentiableAt_zero
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    DifferentiableAt ℝ theta 0 := by
+
+  exact hlocal.2.2.1.differentiableAt
+
+/-!
+------------------------------------------------------------
+Section 15.7.40.2:
+Positive-Radius Differentiability Interface
+------------------------------------------------------------
+-/
+
+/--
+  Differentiability on the positive
+  interior, together with the local
+  center condition, gives
+  differentiability on [0,r).
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_differentiableAt_Ico
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hdiff_pos :
+      ∀ xi ∈ Set.Ioo 0 laneEmdenN3Radius,
+        DifferentiableAt ℝ theta xi) :
+
+    ∀ xi ∈ Set.Ico 0 laneEmdenN3Radius,
+      DifferentiableAt ℝ theta xi := by
+
+  intro xi hxi
+
+  by_cases hzero : xi = 0
+
+  · subst xi
+
+    exact
+      laneEmdenN3LocalODE_differentiableAt_zero
+        theta hlocal
+
+  · have hpos : 0 < xi := by
+      exact lt_of_le_of_ne hxi.1 (Ne.symm hzero)
+
+    exact
+      hdiff_pos xi ⟨hpos, hxi.2⟩
+
+/-!
+------------------------------------------------------------
+Section 15.7.40.3:
+Integral Equation from Positive Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  The regularized integral equation
+  follows from positive-radius
+  differentiability.
+
+  Center differentiability is obtained
+  from the local ODE predicate.
+
+  No separate closed-interval
+  differentiability assumption is needed.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_regularized_integral_eq_of_pos_diff
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hreg :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hcont : Continuous theta)
+    (hdiff_pos :
+      ∀ xi ∈ Set.Ioo 0 laneEmdenN3Radius,
+        DifferentiableAt ℝ theta xi) :
+
+    ∀ xi ∈ Set.Ico 0 laneEmdenN3Radius,
+      theta xi =
+        1 +
+          ∫ t in (0 : ℝ)..xi,
+            laneEmdenN3RegularizedDerivative theta t := by
+
+  have hdiff :=
+    laneEmdenN3LocalODE_differentiableAt_Ico
+      theta hlocal hdiff_pos
+
+  exact
+    laneEmdenN3LocalODE_regularized_integral_eq_Ico
+      theta hlocal hreg hcont hdiff
+
+/-!
+------------------------------------------------------------
+Section 15.7.40.4:
+Initial-Interval Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  Positive-radius differentiability
+  and the local center condition imply
+  differentiability on every initial
+  interval [0,xi], where xi<r.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_differentiableAt_initial
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hdiff_pos :
+      ∀ t ∈ Set.Ioo 0 laneEmdenN3Radius,
+        DifferentiableAt ℝ theta t)
+    (xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    ∀ t ∈ Set.Icc 0 xi,
+      DifferentiableAt ℝ theta t := by
+
+  intro t ht
+
+  exact
+    laneEmdenN3LocalODE_differentiableAt_Ico
+      theta hlocal hdiff_pos
+      t ⟨ht.1, lt_of_le_of_lt ht.2 hxir⟩
+
+/-!
+------------------------------------------------------------
+Section 15.7.40.5:
+Pointwise Integral Equation
+------------------------------------------------------------
+-/
+
+/--
+  The normalized integral equation
+  holds at any interior radius,
+  assuming differentiability on
+  the positive interior.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_regularized_integral_eq_pointwise
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hreg :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hcont : Continuous theta)
+    (hdiff_pos :
+      ∀ t ∈ Set.Ioo 0 laneEmdenN3Radius,
+        DifferentiableAt ℝ theta t)
+    (xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    theta xi =
+      1 +
+        ∫ t in (0 : ℝ)..xi,
+          laneEmdenN3RegularizedDerivative theta t := by
+
+  have hdiff :=
+    laneEmdenN3LocalODE_differentiableAt_initial
+      theta hlocal hdiff_pos xi hxi hxir
+
+  exact
+    laneEmdenN3LocalODE_regularized_integral_eq_simplified
+      theta hlocal hreg hcont
+      xi hxi hxir hdiff
+
+/-!
+------------------------------------------------------------
+Section 15.7.40.6:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3LocalODE_differentiableAt_zero
+
+#check laneEmdenN3LocalODE_differentiableAt_Ico
+
+#check laneEmdenN3LocalODE_regularized_integral_eq_of_pos_diff
+
+#check laneEmdenN3LocalODE_differentiableAt_initial
+
+#check laneEmdenN3LocalODE_regularized_integral_eq_pointwise
+
+/-!
+============================================================
+Section 15.7.40: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3LocalODE_differentiableAt_zero
+
+  laneEmdenN3LocalODE_differentiableAt_Ico
+
+  laneEmdenN3LocalODE_regularized_integral_eq_of_pos_diff
+
+  laneEmdenN3LocalODE_differentiableAt_initial
+
+  laneEmdenN3LocalODE_regularized_integral_eq_pointwise
+
+MATHEMATICAL SCOPE:
+
+  Center differentiability is obtained
+  from the local ODE predicate.
+
+  Positive-radius differentiability
+  remains an explicit hypothesis.
+
+  These facts provide differentiability
+  on every initial interval [0,xi].
+
+  The regularized integral equation
+  follows without a separate
+  closed-interval differentiability
+  assumption.
+
+FORMAL_OPEN:
+
+  Extract positive-radius
+  differentiability directly from
+  the local ODE predicate.
+
+  Remove hdiff_pos.
+
+  Remove redundant continuity
+  assumptions where justified.
+
+  Extend the integral equation to r.
+
+  Connect to fixed-point uniqueness.
+
+  Broader local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
