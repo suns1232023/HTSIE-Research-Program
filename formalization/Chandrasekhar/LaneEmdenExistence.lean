@@ -27090,5 +27090,534 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.54:
+Removing the Global Negative-Radius Bound
+by Local Continuity
+============================================================
+
+Purpose:
+
+Replace the global negative-radius
+bound with a local bound obtained
+from continuity at the origin.
+
+Consequences:
+
+1. Local two-sided bounds.
+2. Primitive derivative at zero.
+3. Primitive derivative bridge.
+4. Closed-interval fixed-point identity.
+5. Conditional local uniqueness
+   without hnegative.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.54.1:
+Local Two-Sided Bounds from Continuity
+------------------------------------------------------------
+-/
+
+/--
+  Continuity at zero and theta(0)=1
+  imply that theta is bounded between
+  zero and two on a sufficiently
+  small symmetric interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_local_twoSided_bounds
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (hzero : theta 0 = 1) :
+
+    ∃ rho : ℝ,
+      0 < rho ∧
+      rho ≤ laneEmdenN3Radius ∧
+      (∀ s ∈ Set.Icc (-rho) rho,
+        0 ≤ theta s ∧ theta s ≤ 2) := by
+
+  have hcont0 : ContinuousAt theta 0 :=
+    hcont.continuousAt
+
+  obtain ⟨delta, hdelta, hbound⟩ :=
+    (Metric.continuousAt_iff.mp hcont0)
+      (1 / 2 : ℝ)
+      (by norm_num)
+
+  let rho : ℝ :=
+    min (delta / 2) laneEmdenN3Radius
+
+  have hrho_pos : 0 < rho := by
+    dsimp [rho]
+    apply lt_min
+    · linarith
+    · exact laneEmdenN3Radius_pos
+
+  have hrho_radius :
+      rho ≤ laneEmdenN3Radius := by
+    dsimp [rho]
+    exact min_le_right _ _
+
+  have hrho_delta : rho < delta := by
+    have hle : rho ≤ delta / 2 := by
+      dsimp [rho]
+      exact min_le_left _ _
+    linarith
+
+  refine ⟨rho, hrho_pos, hrho_radius, ?_⟩
+
+  intro s hs
+
+  have hsabs : |s| ≤ rho := by
+    apply abs_le.mpr
+    constructor
+    · exact hs.1
+    · exact hs.2
+
+  have hsdist : dist s (0 : ℝ) < delta := by
+    rw [Real.dist_eq]
+    simpa using
+      (lt_of_le_of_lt hsabs hrho_delta)
+
+  have htheta_dist :=
+    hbound hsdist
+
+  rw [Real.dist_eq, hzero] at htheta_dist
+
+  have htheta_abs :
+      |theta s - 1| < (1 / 2 : ℝ) :=
+    htheta_dist
+
+  have htheta_interval :=
+    abs_lt.mp htheta_abs
+
+  constructor
+  · linarith
+  · linarith
+
+/-!
+------------------------------------------------------------
+Section 15.7.54.2:
+Local Negative-Radius Bounds
+------------------------------------------------------------
+-/
+
+/--
+  A local ODE candidate satisfies
+  the negative-radius bounds on
+  some sufficiently small interval.
+
+  No global negative-radius bound
+  is assumed.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_exists_negativeBounds
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    ∃ rho : ℝ,
+      0 < rho ∧
+      rho ≤ laneEmdenN3Radius ∧
+      LaneEmdenN3NegativeBoundsOn theta rho := by
+
+  obtain ⟨rho, hrho, hradius, hbounds⟩ :=
+    laneEmdenN3_local_twoSided_bounds
+      theta hlocal.1 hlocal.2.1
+
+  refine ⟨rho, hrho, hradius, ?_⟩
+
+  intro s hs
+
+  apply hbounds s
+
+  exact
+    ⟨hs.1, le_trans hs.2 (le_of_lt hrho)⟩
+
+/-!
+------------------------------------------------------------
+Section 15.7.54.3:
+Local Positive-Radius Bounds
+------------------------------------------------------------
+-/
+
+/--
+  The established local ODE bounds
+  also hold on every smaller
+  positive radial interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_positiveBounds_small
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (rho : ℝ)
+    (hrho : 0 < rho)
+    (hradius : rho ≤ laneEmdenN3Radius) :
+
+    ∀ s ∈ Set.Icc 0 rho,
+      0 ≤ theta s ∧ theta s ≤ 2 := by
+
+  intro s hs
+
+  obtain ⟨hlower, hupper⟩ :=
+    laneEmdenN3LocalODE_bounds_Icc
+      theta hlocal s
+      ⟨hs.1, le_trans hs.2 hradius⟩
+
+  constructor
+  · linarith
+  · exact hupper
+
+/-!
+------------------------------------------------------------
+Section 15.7.54.4:
+Primitive Derivative at the Origin
+------------------------------------------------------------
+-/
+
+/--
+  The auxiliary primitive has
+  derivative zero at the origin.
+
+  Only local two-sided bounds
+  are needed.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_primitive_hasDerivAt_zero
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    HasDerivAt
+      (laneEmdenN3ABPrimitive theta)
+      0 0 := by
+
+  obtain ⟨rho, hrho, hradius, hnegative⟩ :=
+    laneEmdenN3LocalODE_exists_negativeBounds
+      theta hlocal
+
+  have hpositive :
+      ∀ s ∈ Set.Icc 0 rho,
+        0 ≤ theta s ∧ theta s ≤ 2 :=
+    laneEmdenN3LocalODE_positiveBounds_small
+      theta hlocal rho hrho hradius
+
+  exact
+    laneEmdenN3ABPrimitive_hasDerivAt_zero_of_bounds
+      theta hlocal.1 rho hrho
+      hpositive hnegative
+
+/-!
+------------------------------------------------------------
+Section 15.7.54.5:
+Primitive Derivative Bridge without hnegative
+------------------------------------------------------------
+-/
+
+/--
+  The primitive derivative bridge
+  follows from the local ODE
+  assumptions alone.
+
+  The global negative-radius bound
+  is no longer required.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_primitive_derivativeBridge
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    ∀ xi ∈ Set.Ioo 0 laneEmdenN3Radius,
+      ∀ t ∈ Set.uIcc 0 xi,
+        HasDerivAt
+          (laneEmdenN3ABPrimitive theta)
+          (laneEmdenN3RegularizedDerivative theta t)
+          t := by
+
+  intro xi hxi t ht
+
+  have ht_interval :
+      t ∈ Set.Icc 0 xi := by
+    simpa [Set.uIcc_of_le (le_of_lt hxi.1)] using ht
+
+  by_cases htzero : t = 0
+
+  · subst t
+
+    have hderiv :=
+      laneEmdenN3LocalODE_primitive_hasDerivAt_zero
+        theta hlocal
+
+    simpa [laneEmdenN3RegularizedDerivative] using hderiv
+
+  · have htpos : 0 < t :=
+      lt_of_le_of_ne ht_interval.1
+        (Ne.symm htzero)
+
+    exact
+      laneEmdenN3ABPrimitive_hasDerivAt_positive
+        theta hlocal.1 t htpos
+
+/-!
+------------------------------------------------------------
+Section 15.7.54.6:
+Fixed-Point Identity on [0,r)
+------------------------------------------------------------
+-/
+
+/--
+  The candidate satisfies the
+  fixed-point equation on [0,r)
+  without a negative-radius bound.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_fixedPoint_Ico_noNegativeBounds
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hbridge :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hreg :
+      LaneEmdenN3PositiveDifferentiable theta) :
+
+    ∀ xi ∈ Set.Ico 0 laneEmdenN3Radius,
+      theta xi =
+        laneEmdenN3Operator theta xi := by
+
+  have hprimitive :=
+    laneEmdenN3LocalODE_primitive_derivativeBridge
+      theta hlocal
+
+  exact
+    laneEmdenN3LocalODE_fixedPoint_Ico_of_primitive
+      theta hlocal hbridge hreg hprimitive
+
+/-!
+------------------------------------------------------------
+Section 15.7.54.7:
+Fixed-Point Identity on [0,r]
+------------------------------------------------------------
+-/
+
+/--
+  The fixed-point equation extends
+  to the closed interval without
+  any negative-radius bound.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_fixedPoint_Icc_noNegativeBounds
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hbridge :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hreg :
+      LaneEmdenN3PositiveDifferentiable theta) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi =
+        laneEmdenN3Operator theta xi := by
+
+  have hfixed :=
+    laneEmdenN3LocalODE_fixedPoint_Ico_noNegativeBounds
+      theta hlocal hbridge hreg
+
+  exact
+    laneEmdenN3LocalODE_fixedPoint_Icc_of_Ico
+      theta hlocal hfixed
+
+/-!
+------------------------------------------------------------
+Section 15.7.54.8:
+Conditional Local Uniqueness without hnegative
+------------------------------------------------------------
+-/
+
+/--
+  A local ODE candidate satisfying
+  the interior bridge and positive
+  differentiability conditions
+  equals the canonical solution.
+
+  No negative-radius bound is needed.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_eq_canonical_noNegativeBounds
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hbridge :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hreg :
+      LaneEmdenN3PositiveDifferentiable theta) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi =
+        laneEmdenN3RealSolution xi := by
+
+  have hfixed :=
+    laneEmdenN3LocalODE_fixedPoint_Icc_noNegativeBounds
+      theta hlocal hbridge hreg
+
+  exact
+    laneEmdenN3LocalODE_eq_canonical_of_fixedPoint
+      theta hlocal hfixed
+
+/-!
+------------------------------------------------------------
+Section 15.7.54.9:
+Uniqueness of Two Regular Candidates
+------------------------------------------------------------
+-/
+
+/--
+  Two admissible local ODE
+  candidates agree on [0,r].
+
+  Negative-radius assumptions
+  have been eliminated.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_unique_noNegativeBounds
+    (theta phi : ℝ → ℝ)
+    (hlocalTheta :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hlocalPhi :
+      IsLaneEmdenN3LocalODESolution phi)
+    (hbridgeTheta :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hbridgePhi :
+      LaneEmdenN3InteriorBridgeRegularOn
+        phi laneEmdenN3Radius)
+    (hregTheta :
+      LaneEmdenN3PositiveDifferentiable theta)
+    (hregPhi :
+      LaneEmdenN3PositiveDifferentiable phi) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi = phi xi := by
+
+  intro xi hxi
+
+  have htheta :=
+    laneEmdenN3LocalODE_eq_canonical_noNegativeBounds
+      theta hlocalTheta hbridgeTheta hregTheta
+      xi hxi
+
+  have hphi :=
+    laneEmdenN3LocalODE_eq_canonical_noNegativeBounds
+      phi hlocalPhi hbridgePhi hregPhi
+      xi hxi
+
+  exact htheta.trans hphi.symm
+
+/-!
+------------------------------------------------------------
+Section 15.7.54.10:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_local_twoSided_bounds
+
+#check laneEmdenN3LocalODE_exists_negativeBounds
+
+#check laneEmdenN3LocalODE_positiveBounds_small
+
+#check laneEmdenN3LocalODE_primitive_hasDerivAt_zero
+
+#check laneEmdenN3LocalODE_primitive_derivativeBridge
+
+#check laneEmdenN3LocalODE_fixedPoint_Ico_noNegativeBounds
+
+#check laneEmdenN3LocalODE_fixedPoint_Icc_noNegativeBounds
+
+#check laneEmdenN3LocalODE_eq_canonical_noNegativeBounds
+
+#check laneEmdenN3LocalODE_unique_noNegativeBounds
+
+/-!
+============================================================
+Section 15.7.54: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3_local_twoSided_bounds
+
+  laneEmdenN3LocalODE_exists_negativeBounds
+
+  laneEmdenN3LocalODE_positiveBounds_small
+
+  laneEmdenN3LocalODE_primitive_hasDerivAt_zero
+
+  laneEmdenN3LocalODE_primitive_derivativeBridge
+
+  laneEmdenN3LocalODE_fixedPoint_Ico_noNegativeBounds
+
+  laneEmdenN3LocalODE_fixedPoint_Icc_noNegativeBounds
+
+  laneEmdenN3LocalODE_eq_canonical_noNegativeBounds
+
+  laneEmdenN3LocalODE_unique_noNegativeBounds
+
+MATHEMATICAL SCOPE:
+
+  Continuity at the origin provides
+  local two-sided function bounds.
+
+  These bounds establish the
+  primitive derivative at zero.
+
+  The primitive derivative bridge
+  no longer requires global
+  negative-radius bounds.
+
+  The fixed-point identity holds
+  throughout the closed interval
+  under the remaining assumptions.
+
+  Conditional local uniqueness
+  no longer requires hnegative.
+
+FORMAL_OPEN:
+
+  Remove positive differentiability
+  where mathematically justified.
+
+  Remove remaining interior bridge
+  regularity assumptions.
+
+  Establish broader local ODE
+  uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
