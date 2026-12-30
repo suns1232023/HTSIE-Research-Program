@@ -16327,5 +16327,320 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.27:
+Generalized Interior Flux-to-Integral Identity
+============================================================
+
+Purpose:
+
+Derive the Lane-Emden flux integral
+identity from the generalized
+interior FTC established in
+Section 15.7.26.
+
+For a candidate solution theta,
+let F be its radial flux.
+
+Assumptions:
+
+1. F has a globally C1 extension Fhat.
+2. F and Fhat agree on [0,r).
+3. Their ordinary derivatives agree
+   on [0,r).
+4. F(0) = 0.
+5. F'(s) = -Integrand(theta,s)
+   throughout [0,r).
+
+Conclusion:
+
+  F(xi) = -integral_0^xi Integrand(theta,s)
+
+for every 0 <= xi < r.
+
+The original strong FluxC1On
+predicate is not required.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.27.1:
+Integral of the Flux Derivative
+------------------------------------------------------------
+-/
+
+/--
+  If the flux derivative equals
+  the negative Lane-Emden integrand,
+  their interval integrals agree.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_general_flux_deriv_integral_eq
+    (theta F : ℝ → ℝ)
+    (r xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi < r)
+    (hderiv :
+      ∀ s ∈ Set.Ico 0 r,
+        deriv F s =
+          -laneEmdenN3Integrand theta s) :
+
+    (∫ s in (0 : ℝ)..xi,
+      deriv F s)
+      =
+    (∫ s in (0 : ℝ)..xi,
+      -laneEmdenN3Integrand theta s) := by
+
+  apply intervalIntegral.integral_congr
+
+  intro s hs
+
+  have hs0 : 0 ≤ s :=
+    le_of_lt hs.1
+
+  have hsr : s < r :=
+    lt_of_le_of_lt hs.2 hxir
+
+  exact hderiv s ⟨hs0, hsr⟩
+
+/-!
+------------------------------------------------------------
+Section 15.7.27.2:
+General Flux Difference Identity
+------------------------------------------------------------
+-/
+
+/--
+  The flux difference equals the
+  integral of the negative
+  Lane-Emden integrand.
+
+  This is a generalized version
+  of the interior FTC-to-ODE bridge.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_general_flux_difference_integral
+    (theta F Fhat : ℝ → ℝ)
+    (r xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi < r)
+    (hdiff : Differentiable ℝ Fhat)
+    (hcont : Continuous (deriv Fhat))
+    (heq :
+      ∀ s ∈ Set.Ico 0 r,
+        F s = Fhat s)
+    (hderivEq :
+      ∀ s ∈ Set.Ico 0 r,
+        deriv F s = deriv Fhat s)
+    (hODE :
+      ∀ s ∈ Set.Ico 0 r,
+        deriv F s =
+          -laneEmdenN3Integrand theta s) :
+
+    F xi - F 0 =
+      (∫ s in (0 : ℝ)..xi,
+        -laneEmdenN3Integrand theta s) := by
+
+  have hFTC :=
+    laneEmdenN3_general_interior_FTC
+      F Fhat r xi
+      hxi hxir
+      hdiff hcont heq hderivEq
+
+  have hint :=
+    laneEmdenN3_general_flux_deriv_integral_eq
+      theta F r xi hxi hxir hODE
+
+  calc
+    F xi - F 0 =
+      (∫ s in (0 : ℝ)..xi,
+        deriv F s) := hFTC.symm
+
+    _ =
+      (∫ s in (0 : ℝ)..xi,
+        -laneEmdenN3Integrand theta s) := hint
+
+/-!
+------------------------------------------------------------
+Section 15.7.27.3:
+General Flux Integral Identity
+------------------------------------------------------------
+-/
+
+/--
+  If the center flux vanishes,
+  the generalized FTC gives the
+  regularized Lane-Emden flux
+  integral identity.
+
+  The result holds on [0,r).
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_general_flux_integral_identity
+    (theta F Fhat : ℝ → ℝ)
+    (r xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi < r)
+    (hdiff : Differentiable ℝ Fhat)
+    (hcont : Continuous (deriv Fhat))
+    (heq :
+      ∀ s ∈ Set.Ico 0 r,
+        F s = Fhat s)
+    (hderivEq :
+      ∀ s ∈ Set.Ico 0 r,
+        deriv F s = deriv Fhat s)
+    (hcenter : F 0 = 0)
+    (hODE :
+      ∀ s ∈ Set.Ico 0 r,
+        deriv F s =
+          -laneEmdenN3Integrand theta s) :
+
+    F xi =
+      -(∫ s in (0 : ℝ)..xi,
+        laneEmdenN3Integrand theta s) := by
+
+  have hdiffIntegral :=
+    laneEmdenN3_general_flux_difference_integral
+      theta F Fhat r xi
+      hxi hxir
+      hdiff hcont heq hderivEq hODE
+
+  rw [hcenter] at hdiffIntegral
+
+  simpa only [
+    sub_zero,
+    intervalIntegral.integral_neg
+  ] using hdiffIntegral
+
+/-!
+------------------------------------------------------------
+Section 15.7.27.4:
+Specialization to the Radial Flux
+------------------------------------------------------------
+-/
+
+/--
+  Apply the generalized integral
+  identity to the radial flux
+
+    F = laneEmdenN3Flux theta.
+
+  The regularity and differential
+  identities remain explicit
+  assumptions for arbitrary theta.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_general_radial_flux_integral_identity
+    (theta Fhat : ℝ → ℝ)
+    (r xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi < r)
+    (hdiff : Differentiable ℝ Fhat)
+    (hcont : Continuous (deriv Fhat))
+    (heq :
+      ∀ s ∈ Set.Ico 0 r,
+        laneEmdenN3Flux theta s = Fhat s)
+    (hderivEq :
+      ∀ s ∈ Set.Ico 0 r,
+        deriv (laneEmdenN3Flux theta) s =
+          deriv Fhat s)
+    (hcenter :
+      laneEmdenN3Flux theta 0 = 0)
+    (hODE :
+      ∀ s ∈ Set.Ico 0 r,
+        deriv (laneEmdenN3Flux theta) s =
+          -laneEmdenN3Integrand theta s) :
+
+    laneEmdenN3Flux theta xi =
+      -(∫ s in (0 : ℝ)..xi,
+        laneEmdenN3Integrand theta s) := by
+
+  exact
+    laneEmdenN3_general_flux_integral_identity
+      theta
+      (laneEmdenN3Flux theta)
+      Fhat
+      r xi
+      hxi hxir
+      hdiff hcont
+      heq hderivEq
+      hcenter hODE
+
+/-!
+------------------------------------------------------------
+Section 15.7.27.5:
+Evidence and Dependency Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_general_interior_FTC
+
+#check laneEmdenN3_general_flux_deriv_integral_eq
+
+#check laneEmdenN3_general_flux_difference_integral
+
+#check laneEmdenN3_general_flux_integral_identity
+
+#check laneEmdenN3_general_radial_flux_integral_identity
+
+/-!
+============================================================
+Section 15.7.27: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3_general_flux_deriv_integral_eq
+
+  laneEmdenN3_general_flux_difference_integral
+
+  laneEmdenN3_general_flux_integral_identity
+
+  laneEmdenN3_general_radial_flux_integral_identity
+
+MATHEMATICAL SCOPE:
+
+  The generalized flux integral
+  identity holds on [0,r).
+
+  The strong FluxC1On predicate
+  is not required.
+
+  Global C1 extension regularity,
+  function agreement, derivative
+  agreement, center flux zero,
+  and the flux differential
+  identity are explicit hypotheses.
+
+  No identity at xi = r is asserted.
+
+FORMAL_OPEN:
+
+  Derive the extension conditions
+  from natural candidate-solution
+  regularity assumptions.
+
+  Establish the center derivative
+  agreement for arbitrary solutions.
+
+  Connect this bridge to the
+  existing uniqueness framework.
+
+  Broader local ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
