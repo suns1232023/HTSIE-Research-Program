@@ -15337,5 +15337,210 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.24:
+Uniqueness Regularity Assumption Audit
+============================================================
+
+Purpose:
+
+Audit the regularity assumptions
+used by the existing local uniqueness
+framework.
+
+Previously verified:
+
+1. The canonical solution does not
+   satisfy the original strong
+   FluxC1On predicate.
+
+2. The canonical interior flux admits
+   a global C1 extension.
+
+3. The original flux and its extension
+   agree on [0,r).
+
+4. Their ordinary derivatives agree
+   on [0,r).
+
+This section records the exact
+compatibility facts and prepares
+the uniqueness assumption audit.
+
+No existing theorem is modified.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.24.1:
+Original Strong Regularity Predicate
+------------------------------------------------------------
+-/
+
+#check LaneEmdenN3FluxC1On
+
+#print LaneEmdenN3FluxC1On
+
+/-!
+------------------------------------------------------------
+Section 15.7.24.2:
+Endpoint-Compatible Regularity Predicate
+------------------------------------------------------------
+-/
+
+#check LaneEmdenN3FluxC1ExtendableOn
+
+#print LaneEmdenN3FluxC1ExtendableOn
+
+/-!
+------------------------------------------------------------
+Section 15.7.24.3:
+Verified Failure of Strong Regularity
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3Canonical_not_FluxC1On
+
+#print axioms laneEmdenN3Canonical_not_FluxC1On
+
+/-!
+------------------------------------------------------------
+Section 15.7.24.4:
+Verified Endpoint-Compatible Regularity
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3Canonical_flux_C1_extendable
+
+#check laneEmdenN3Canonical_flux_endpoint_compatible_C1
+
+#print axioms laneEmdenN3Canonical_flux_endpoint_compatible_C1
+
+/-!
+------------------------------------------------------------
+Section 15.7.24.5:
+Verified Interior Flux Identity
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3Canonical_flux_eq_neg_B_positive
+
+#check laneEmdenN3Canonical_flux_deriv_eq_Ico
+
+#check laneEmdenN3Canonical_flux_deriv_eq_extension_Ico
+
+/-!
+------------------------------------------------------------
+Section 15.7.24.6:
+Verified Center Regularity
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3Canonical_flux_hasDerivAt_zero
+
+#check laneEmdenN3Canonical_flux_deriv_zero
+
+/-!
+------------------------------------------------------------
+Section 15.7.24.7:
+Verified Endpoint Obstruction
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3Canonical_not_differentiableAt_right
+
+#check laneEmdenN3Canonical_flux_right_endpoint_zero
+
+#check laneEmdenN3Canonical_flux_not_continuousAt_right
+
+/-!
+------------------------------------------------------------
+Section 15.7.24.8:
+Compatibility Statement
+------------------------------------------------------------
+-/
+
+/--
+  The canonical solution satisfies
+  the endpoint-compatible flux
+  regularity predicate but fails
+  the original strong predicate.
+
+  This theorem records both facts
+  without changing either definition.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_regularity_compatibility :
+
+    LaneEmdenN3FluxC1ExtendableOn
+      (laneEmdenN3Flux
+        laneEmdenN3RealSolution)
+      laneEmdenN3Radius
+    ∧
+    ¬ LaneEmdenN3FluxC1On
+        laneEmdenN3RealSolution
+        laneEmdenN3Radius := by
+
+  constructor
+
+  · exact
+      laneEmdenN3Canonical_flux_C1_extendable
+
+  · exact
+      laneEmdenN3Canonical_not_FluxC1On
+
+/-!
+------------------------------------------------------------
+Section 15.7.24.9:
+Regularity Compatibility Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3Canonical_flux_regularity_compatibility
+
+#print axioms laneEmdenN3Canonical_flux_regularity_compatibility
+
+/-!
+============================================================
+Section 15.7.24: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3Canonical_flux_regularity_compatibility
+
+FORMAL_AUDIT_PENDING:
+
+  Identify every uniqueness theorem
+  requiring LaneEmdenN3FluxC1On.
+
+  Inspect the exact hypotheses
+  and proof dependencies.
+
+  Determine whether the uniqueness
+  argument uses endpoint values.
+
+  Determine whether the existing
+  endpoint-compatible extension
+  provides sufficient regularity.
+
+FORMAL_OPEN:
+
+  Weaken uniqueness assumptions
+  only after dependency inspection.
+
+  Broader local ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
