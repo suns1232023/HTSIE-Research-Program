@@ -17093,5 +17093,393 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.29:
+Interior Bridge Regularity
+to Flux Integral Identity
+============================================================
+
+Purpose:
+
+Connect the endpoint-compatible
+interior bridge regularity predicate
+to the generalized flux integral
+identity from Section 15.7.27.
+
+The original strong predicate:
+
+  LaneEmdenN3FluxC1On theta r
+
+is not required.
+
+The new bridge supplies:
+
+1. A globally C1 flux extension.
+2. Function agreement on [0,r).
+3. Ordinary derivative agreement
+   on [0,r).
+4. Interior differentiability of
+   theta and deriv theta.
+
+The flux differential identity
+remains an explicit hypothesis.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.29.1:
+Center Flux Vanishes
+------------------------------------------------------------
+-/
+
+/--
+  The radial flux vanishes at zero
+  for every real-valued theta.
+
+  This follows directly from the
+  factor xi^2 in the flux definition.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_general_flux_zero
+    (theta : ℝ → ℝ) :
+
+    laneEmdenN3Flux theta 0 = 0 := by
+
+  unfold laneEmdenN3Flux
+
+  ring
+
+/-!
+------------------------------------------------------------
+Section 15.7.29.2:
+Extract the Extension Witness
+------------------------------------------------------------
+-/
+
+/--
+  The new interior bridge predicate
+  supplies a globally differentiable
+  extension with continuous derivative
+  and agreement on [0,r).
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_interiorBridge_extension_data
+    (theta : ℝ → ℝ)
+    (r : ℝ)
+    (hreg :
+      LaneEmdenN3InteriorBridgeRegularOn theta r) :
+
+    ∃ Fhat : ℝ → ℝ,
+      Differentiable ℝ Fhat
+      ∧
+      Continuous (deriv Fhat)
+      ∧
+      (∀ xi ∈ Set.Ico 0 r,
+        laneEmdenN3Flux theta xi = Fhat xi)
+      ∧
+      (∀ xi ∈ Set.Ico 0 r,
+        deriv (laneEmdenN3Flux theta) xi =
+          deriv Fhat xi) := by
+
+  exact hreg.extension
+
+/-!
+------------------------------------------------------------
+Section 15.7.29.3:
+Generalized Interior FTC from Bridge Regularity
+------------------------------------------------------------
+-/
+
+/--
+  The new bridge predicate is
+  sufficient to establish the
+  fundamental theorem of calculus
+  for the original radial flux
+  throughout [0,r).
+
+  No FluxC1On assumption is used.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_interiorBridge_FTC
+    (theta : ℝ → ℝ)
+    (r xi : ℝ)
+    (hreg :
+      LaneEmdenN3InteriorBridgeRegularOn theta r)
+    (hxi : 0 ≤ xi)
+    (hxir : xi < r) :
+
+    (∫ s in (0 : ℝ)..xi,
+      deriv (laneEmdenN3Flux theta) s)
+      =
+    laneEmdenN3Flux theta xi -
+      laneEmdenN3Flux theta 0 := by
+
+  obtain ⟨Fhat, hdiff, hcont, heq, hderivEq⟩ :=
+    laneEmdenN3_interiorBridge_extension_data
+      theta r hreg
+
+  exact
+    laneEmdenN3_general_interior_FTC
+      (laneEmdenN3Flux theta)
+      Fhat
+      r xi
+      hxi hxir
+      hdiff hcont
+      heq hderivEq
+
+/-!
+------------------------------------------------------------
+Section 15.7.29.4:
+Flux Integral Identity from Bridge Regularity
+------------------------------------------------------------
+-/
+
+/--
+  The new bridge predicate, together
+  with the flux differential identity,
+  implies the Lane-Emden flux
+  integral identity on [0,r).
+
+  The center flux condition is
+  discharged automatically.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_interiorBridge_flux_integral
+    (theta : ℝ → ℝ)
+    (r xi : ℝ)
+    (hreg :
+      LaneEmdenN3InteriorBridgeRegularOn theta r)
+    (hODE :
+      ∀ s ∈ Set.Ico 0 r,
+        deriv (laneEmdenN3Flux theta) s =
+          -laneEmdenN3Integrand theta s)
+    (hxi : 0 ≤ xi)
+    (hxir : xi < r) :
+
+    laneEmdenN3Flux theta xi =
+      -(∫ s in (0 : ℝ)..xi,
+        laneEmdenN3Integrand theta s) := by
+
+  obtain ⟨Fhat, hdiff, hcont, heq, hderivEq⟩ :=
+    laneEmdenN3_interiorBridge_extension_data
+      theta r hreg
+
+  exact
+    laneEmdenN3_general_radial_flux_integral_identity
+      theta
+      Fhat
+      r xi
+      hxi hxir
+      hdiff hcont
+      heq hderivEq
+      (laneEmdenN3_general_flux_zero theta)
+      hODE
+
+/-!
+------------------------------------------------------------
+Section 15.7.29.5:
+Integral Identity for Every Interior Radius
+------------------------------------------------------------
+-/
+
+/--
+  Package the flux integral identity
+  as a statement valid throughout
+  the half-open radial interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_interiorBridge_flux_integral_all
+    (theta : ℝ → ℝ)
+    (r : ℝ)
+    (hreg :
+      LaneEmdenN3InteriorBridgeRegularOn theta r)
+    (hODE :
+      ∀ s ∈ Set.Ico 0 r,
+        deriv (laneEmdenN3Flux theta) s =
+          -laneEmdenN3Integrand theta s) :
+
+    ∀ xi ∈ Set.Ico 0 r,
+      laneEmdenN3Flux theta xi =
+        -(∫ s in (0 : ℝ)..xi,
+          laneEmdenN3Integrand theta s) := by
+
+  intro xi hxi
+
+  exact
+    laneEmdenN3_interiorBridge_flux_integral
+      theta r xi
+      hreg hODE
+      hxi.1 hxi.2
+
+/-!
+------------------------------------------------------------
+Section 15.7.29.6:
+Canonical Flux Differential Identity
+------------------------------------------------------------
+-/
+
+/--
+  The canonical solution satisfies
+  the required flux differential
+  identity throughout [0,r).
+
+  This is already supported by the
+  verified canonical derivative
+  formula.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_interiorBridge_flux_deriv :
+
+    ∀ s ∈ Set.Ico 0 laneEmdenN3Radius,
+      deriv
+        (laneEmdenN3Flux
+          laneEmdenN3RealSolution)
+        s =
+      -laneEmdenN3Integrand
+        laneEmdenN3RealSolution s := by
+
+  intro s hs
+
+  rw [
+    laneEmdenN3Canonical_flux_deriv_eq_Ico
+      s hs.1 hs.2
+  ]
+
+  unfold laneEmdenN3CanonicalFluxDerivative
+  unfold laneEmdenN3Integrand
+
+  ring
+
+/-!
+------------------------------------------------------------
+Section 15.7.29.7:
+Canonical Flux Integral Identity via New Bridge
+------------------------------------------------------------
+-/
+
+/--
+  Recover the canonical flux
+  integral identity using the
+  new endpoint-compatible bridge.
+
+  This provides a direct application
+  of the generalized interface.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_integral_from_interiorBridge :
+
+    ∀ xi ∈ Set.Ico 0 laneEmdenN3Radius,
+      laneEmdenN3Flux
+        laneEmdenN3RealSolution xi =
+        -(∫ s in (0 : ℝ)..xi,
+          laneEmdenN3Integrand
+            laneEmdenN3RealSolution s) := by
+
+  exact
+    laneEmdenN3_interiorBridge_flux_integral_all
+      laneEmdenN3RealSolution
+      laneEmdenN3Radius
+      laneEmdenN3Canonical_interiorBridgeRegular
+      laneEmdenN3Canonical_interiorBridge_flux_deriv
+
+/-!
+------------------------------------------------------------
+Section 15.7.29.8:
+Dependency Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_general_flux_zero
+
+#check laneEmdenN3_interiorBridge_extension_data
+
+#check laneEmdenN3_interiorBridge_FTC
+
+#check laneEmdenN3_interiorBridge_flux_integral
+
+#check laneEmdenN3_interiorBridge_flux_integral_all
+
+#check laneEmdenN3Canonical_interiorBridge_flux_deriv
+
+#check laneEmdenN3Canonical_flux_integral_from_interiorBridge
+
+/-!
+============================================================
+Section 15.7.29: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3_general_flux_zero
+
+  laneEmdenN3_interiorBridge_extension_data
+
+  laneEmdenN3_interiorBridge_FTC
+
+  laneEmdenN3_interiorBridge_flux_integral
+
+  laneEmdenN3_interiorBridge_flux_integral_all
+
+  laneEmdenN3Canonical_interiorBridge_flux_deriv
+
+  laneEmdenN3Canonical_flux_integral_from_interiorBridge
+
+MATHEMATICAL SCOPE:
+
+  The new interior bridge predicate
+  supplies sufficient regularity
+  for the interior FTC.
+
+  The center flux condition is
+  automatic for the radial flux.
+
+  The flux differential identity
+  remains explicit for arbitrary
+  candidate solutions.
+
+  The canonical solution satisfies
+  the flux differential identity.
+
+  The canonical flux integral
+  identity follows through the
+  new bridge.
+
+  All conclusions are restricted
+  to [0,r).
+
+FORMAL_OPEN:
+
+  Derive the flux differential
+  identity from the local ODE
+  predicate for arbitrary candidates.
+
+  Extend the integral identity
+  to the right endpoint using
+  the continuous auxiliary flux.
+
+  Establish the regularized
+  integral equation from the
+  generalized flux identity.
+
+  Connect the new bridge to
+  local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
