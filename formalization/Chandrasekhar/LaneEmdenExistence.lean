@@ -20657,5 +20657,339 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.38:
+Regularized Lane-Emden Integral Equation
+============================================================
+
+Purpose:
+
+Derive the regularized integral equation
+from the derivative identity.
+
+For an admissible local solution:
+
+  deriv theta xi = D_theta xi
+
+and theta(0) = 1.
+
+The fundamental theorem of calculus gives:
+
+  theta(xi) = 1 + integral_0^xi D_theta(t) dt
+
+The proof explicitly records the
+differentiability requirement.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.38.1:
+General FTC Interface
+------------------------------------------------------------
+-/
+
+/--
+  A function whose derivative agrees
+  with the regularized derivative
+  satisfies the corresponding
+  integral identity.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_regularizedIntegral_of_hasDerivAt
+    (theta : ℝ → ℝ)
+    (xi : ℝ)
+    (hderiv :
+      ∀ t ∈ Set.uIcc 0 xi,
+        HasDerivAt theta
+          (laneEmdenN3RegularizedDerivative theta t)
+          t)
+    (hint :
+      IntervalIntegrable
+        (laneEmdenN3RegularizedDerivative theta)
+        MeasureTheory.volume
+        0 xi) :
+
+    (∫ t in (0 : ℝ)..xi,
+      laneEmdenN3RegularizedDerivative theta t)
+      = theta xi - theta 0 := by
+
+  exact
+    intervalIntegral.integral_eq_sub_of_hasDerivAt
+      hderiv hint
+
+/-!
+------------------------------------------------------------
+Section 15.7.38.2:
+Integral Equation with General Center Value
+------------------------------------------------------------
+-/
+
+/--
+  The integral identity can be
+  rearranged to recover theta(xi).
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_regularizedIntegral_eq
+    (theta : ℝ → ℝ)
+    (xi : ℝ)
+    (hderiv :
+      ∀ t ∈ Set.uIcc 0 xi,
+        HasDerivAt theta
+          (laneEmdenN3RegularizedDerivative theta t)
+          t)
+    (hint :
+      IntervalIntegrable
+        (laneEmdenN3RegularizedDerivative theta)
+        MeasureTheory.volume
+        0 xi) :
+
+    theta xi =
+      theta 0 +
+        ∫ t in (0 : ℝ)..xi,
+          laneEmdenN3RegularizedDerivative theta t := by
+
+  have hFTC :=
+    laneEmdenN3_regularizedIntegral_of_hasDerivAt
+      theta xi hderiv hint
+
+  linarith
+
+/-!
+------------------------------------------------------------
+Section 15.7.38.3:
+Normalized Integral Equation
+------------------------------------------------------------
+-/
+
+/--
+  If theta(0)=1, the integral
+  equation has the normalized
+  Lane-Emden form.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_regularizedIntegral_normalized
+    (theta : ℝ → ℝ)
+    (xi : ℝ)
+    (hcenter : theta 0 = 1)
+    (hderiv :
+      ∀ t ∈ Set.uIcc 0 xi,
+        HasDerivAt theta
+          (laneEmdenN3RegularizedDerivative theta t)
+          t)
+    (hint :
+      IntervalIntegrable
+        (laneEmdenN3RegularizedDerivative theta)
+        MeasureTheory.volume
+        0 xi) :
+
+    theta xi =
+      1 +
+        ∫ t in (0 : ℝ)..xi,
+          laneEmdenN3RegularizedDerivative theta t := by
+
+  rw [
+    laneEmdenN3_regularizedIntegral_eq
+      theta xi hderiv hint,
+    hcenter
+  ]
+
+/-!
+------------------------------------------------------------
+Section 15.7.38.4:
+Derivative Agreement on Initial Intervals
+------------------------------------------------------------
+-/
+
+/--
+  Section 15.7.33 provides derivative
+  agreement on [0,r).
+
+  Restricting to [0,xi] preserves
+  this agreement whenever xi<r.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_deriv_eq_regularized_Icc
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hreg :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hcont : Continuous theta)
+    (xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    ∀ t ∈ Set.Icc 0 xi,
+      deriv theta t =
+        laneEmdenN3RegularizedDerivative theta t := by
+
+  intro t ht
+
+  exact
+    laneEmdenN3LocalODE_deriv_eq_regularized_Ico
+      theta hlocal hreg hcont
+      t
+      ⟨ht.1, lt_of_le_of_lt ht.2 hxir⟩
+
+/-!
+------------------------------------------------------------
+Section 15.7.38.5:
+General Local ODE Integral Equation
+------------------------------------------------------------
+-/
+
+/--
+  An admissible local ODE solution
+  satisfies the normalized integral
+  equation on every initial interval
+  [0,xi] contained in [0,r).
+
+  Differentiability on [0,xi] is
+  stated explicitly.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_regularized_integral_eq
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hreg :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hcont : Continuous theta)
+    (hbound :
+      ∀ s ∈ Set.Icc 0 laneEmdenN3Radius,
+        0 ≤ theta s ∧ theta s ≤ 2)
+    (xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi < laneEmdenN3Radius)
+    (hdiff :
+      ∀ t ∈ Set.Icc 0 xi,
+        DifferentiableAt ℝ theta t)
+    (hcenter : theta 0 = 1) :
+
+    theta xi =
+      1 +
+        ∫ t in (0 : ℝ)..xi,
+          laneEmdenN3RegularizedDerivative theta t := by
+
+  have hr : 0 < laneEmdenN3Radius :=
+    laneEmdenN3Radius_pos
+
+  have hint :
+      IntervalIntegrable
+        (laneEmdenN3RegularizedDerivative theta)
+        MeasureTheory.volume
+        0 xi := by
+
+    exact
+      laneEmdenN3RegularizedDerivative_intervalIntegrable_initial
+        theta hcont laneEmdenN3Radius xi
+        hr hbound hxi (le_of_lt hxir)
+
+  have hderivEq :=
+    laneEmdenN3LocalODE_deriv_eq_regularized_Icc
+      theta hlocal hreg hcont
+      xi hxi hxir
+
+  have hHasDeriv :
+      ∀ t ∈ Set.uIcc 0 xi,
+        HasDerivAt theta
+          (laneEmdenN3RegularizedDerivative theta t)
+          t := by
+
+    intro t ht
+
+    have htIcc : t ∈ Set.Icc 0 xi := by
+      simpa [Set.uIcc_of_le hxi] using ht
+
+    have hdt :=
+      (hdiff t htIcc).hasDerivAt
+
+    rw [hderivEq t htIcc] at hdt
+
+    exact hdt
+
+  exact
+    laneEmdenN3_regularizedIntegral_normalized
+      theta xi hcenter hHasDeriv hint
+
+/-!
+------------------------------------------------------------
+Section 15.7.38.6:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_regularizedIntegral_of_hasDerivAt
+
+#check laneEmdenN3_regularizedIntegral_eq
+
+#check laneEmdenN3_regularizedIntegral_normalized
+
+#check laneEmdenN3LocalODE_deriv_eq_regularized_Icc
+
+#check laneEmdenN3LocalODE_regularized_integral_eq
+
+/-!
+============================================================
+Section 15.7.38: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3_regularizedIntegral_of_hasDerivAt
+
+  laneEmdenN3_regularizedIntegral_eq
+
+  laneEmdenN3_regularizedIntegral_normalized
+
+  laneEmdenN3LocalODE_deriv_eq_regularized_Icc
+
+  laneEmdenN3LocalODE_regularized_integral_eq
+
+MATHEMATICAL SCOPE:
+
+  Derivative agreement and interval
+  integrability imply the regularized
+  integral equation.
+
+  The local ODE result applies to
+  initial intervals [0,xi] with xi<r.
+
+  Differentiability is explicitly
+  assumed on the initial interval.
+
+  The normalized center value is
+  explicitly assumed.
+
+FORMAL_OPEN:
+
+  Derive the required differentiability
+  directly from the local ODE predicate.
+
+  Eliminate redundant assumptions.
+
+  Extend the integral equation to r.
+
+  Connect to fixed-point uniqueness.
+
+  Broader local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
