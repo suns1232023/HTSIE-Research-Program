@@ -22700,5 +22700,461 @@ FORMAL_OPEN:
 No sorry or additional axioms.
 -/
 
+/-!
+============================================================
+Section 15.7.44:
+Quadratic Control of the Auxiliary A-B Primitive
+at the Singular Center
+============================================================
+
+Purpose:
+
+Establish quantitative quadratic control
+of the auxiliary primitive near zero.
+
+For 0 <= theta <= 2 on [0,r]:
+
+  0 <= A_theta(xi) <= 4 * xi^2
+
+and Section 15.7.35 gives:
+
+  0 <= B_theta(xi) <= (8/3) * xi^3
+
+Consequently, for positive xi:
+
+  |P_theta(xi)| <= (20/3) * xi^2
+
+and:
+
+  |P_theta(xi)/xi| <= (20/3) * xi
+
+These are right-sided estimates.
+
+No two-sided HasDerivAt claim is made
+in this section.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.44.1:
+Pointwise Bounds for Integrand A
+------------------------------------------------------------
+-/
+
+/--
+  The first auxiliary integrand
+  is bounded by 8*s on nonnegative
+  radii.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_integrandA_bounds
+    (theta : ℝ → ℝ)
+    (s : ℝ)
+    (hs : 0 ≤ s)
+    (htheta0 : 0 ≤ theta s)
+    (htheta2 : theta s ≤ 2) :
+
+    0 ≤ laneEmdenN3IntegrandA theta s
+    ∧
+    laneEmdenN3IntegrandA theta s ≤ 8 * s := by
+
+  obtain ⟨hc0, hc8⟩ :=
+    laneEmdenN3_cube_le_eight
+      (theta s) htheta0 htheta2
+
+  unfold laneEmdenN3IntegrandA
+
+  constructor
+
+  · exact mul_nonneg hs hc0
+
+  · exact
+      mul_le_mul_of_nonneg_left hc8 hs
+
+/-!
+------------------------------------------------------------
+Section 15.7.44.2:
+Integrability of the Comparison Function
+------------------------------------------------------------
+-/
+
+/--
+  The comparison function 8*s
+  is interval integrable.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_eight_id_integrable
+    (xi : ℝ) :
+
+    IntervalIntegrable
+      (fun s : ℝ => 8 * s)
+      MeasureTheory.volume
+      0 xi := by
+
+  exact
+    (continuous_const.mul continuous_id).intervalIntegrable
+      0 xi
+
+/-!
+------------------------------------------------------------
+Section 15.7.44.3:
+Upper Bound for Integral A
+------------------------------------------------------------
+-/
+
+/--
+  The auxiliary integral A is
+  bounded above by the integral
+  of 8*s on [0,xi].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_A_le_eight_id_integral
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi ≤ r)
+    (hbound :
+      ∀ s ∈ Set.Icc 0 r,
+        0 ≤ theta s ∧ theta s ≤ 2) :
+
+    laneEmdenN3IntegralA theta xi
+      ≤
+    (∫ s in (0 : ℝ)..xi, 8 * s) := by
+
+  unfold laneEmdenN3IntegralA
+
+  apply intervalIntegral.integral_mono_on
+    hxi
+    ((continuous_id.mul (hcont.pow 3)).intervalIntegrable
+      0 xi)
+    (laneEmdenN3_eight_id_integrable xi)
+
+  intro s hs
+
+  have hsr : s ≤ r :=
+    le_trans hs.2 hxir
+
+  have hb := hbound s ⟨hs.1, hsr⟩
+
+  exact
+    (laneEmdenN3_integrandA_bounds
+      theta s hs.1 hb.1 hb.2).2
+
+/-!
+------------------------------------------------------------
+Section 15.7.44.4:
+Nonnegativity of Integral A
+------------------------------------------------------------
+-/
+
+/--
+  The auxiliary integral A is
+  nonnegative on the verified interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_A_nonneg_of_bounds
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi ≤ r)
+    (hbound :
+      ∀ s ∈ Set.Icc 0 r,
+        0 ≤ theta s ∧ theta s ≤ 2) :
+
+    0 ≤ laneEmdenN3IntegralA theta xi := by
+
+  unfold laneEmdenN3IntegralA
+
+  have hmono :=
+    intervalIntegral.integral_mono_on
+      hxi
+      (intervalIntegrable_const)
+      ((continuous_id.mul (hcont.pow 3)).intervalIntegrable
+        0 xi)
+      (by
+        intro s hs
+
+        have hb :=
+          hbound s
+            ⟨hs.1, le_trans hs.2 hxir⟩
+
+        exact
+          (laneEmdenN3_integrandA_bounds
+            theta s hs.1 hb.1 hb.2).1)
+
+  simpa using hmono
+
+/-!
+------------------------------------------------------------
+Section 15.7.44.5:
+Evaluation of the Comparison Integral
+------------------------------------------------------------
+-/
+
+/--
+  The integral of 8*s from zero
+  to xi equals 4*xi^2.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_eight_id_integral
+    (xi : ℝ) :
+
+    (∫ s in (0 : ℝ)..xi, 8 * s)
+      = 4 * xi ^ 2 := by
+
+  norm_num
+
+/-!
+------------------------------------------------------------
+Section 15.7.44.6:
+Quadratic Bound for Integral A
+------------------------------------------------------------
+-/
+
+/--
+  The auxiliary integral A satisfies
+  the quadratic estimate:
+
+    0 <= A_theta(xi) <= 4*xi^2.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_A_quadratic_bound
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi ≤ r)
+    (hbound :
+      ∀ s ∈ Set.Icc 0 r,
+        0 ≤ theta s ∧ theta s ≤ 2) :
+
+    0 ≤ laneEmdenN3IntegralA theta xi
+    ∧
+    laneEmdenN3IntegralA theta xi
+      ≤ 4 * xi ^ 2 := by
+
+  constructor
+
+  · exact
+      laneEmdenN3_A_nonneg_of_bounds
+        theta hcont r xi hxi hxir hbound
+
+  · calc
+      laneEmdenN3IntegralA theta xi
+          ≤
+        (∫ s in (0 : ℝ)..xi, 8 * s) :=
+          laneEmdenN3_A_le_eight_id_integral
+            theta hcont r xi hxi hxir hbound
+
+      _ = 4 * xi ^ 2 :=
+        laneEmdenN3_eight_id_integral xi
+
+/-!
+------------------------------------------------------------
+Section 15.7.44.7:
+Quadratic Bound for the Auxiliary Primitive
+------------------------------------------------------------
+-/
+
+/--
+  The auxiliary primitive satisfies
+  a quadratic bound at positive radii.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitive_abs_le_quadratic
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi ≤ r)
+    (hbound :
+      ∀ s ∈ Set.Icc 0 r,
+        0 ≤ theta s ∧ theta s ≤ 2) :
+
+    |laneEmdenN3ABPrimitive theta xi|
+      ≤ (20 / 3 : ℝ) * xi ^ 2 := by
+
+  obtain ⟨hA0, hAupper⟩ :=
+    laneEmdenN3_A_quadratic_bound
+      theta hcont r xi
+      (le_of_lt hxi) hxir hbound
+
+  obtain ⟨hB0, hBupper⟩ :=
+    laneEmdenN3_B_cubic_bound
+      theta hcont r xi
+      (le_of_lt hxi) hxir hbound
+
+  have hBdiv0 :
+      0 ≤ laneEmdenN3IntegralB theta xi / xi :=
+    div_nonneg hB0 (le_of_lt hxi)
+
+  have hBdivUpper :
+      laneEmdenN3IntegralB theta xi / xi
+        ≤ (8 / 3 : ℝ) * xi ^ 2 := by
+
+    apply (div_le_iff₀ hxi).2
+
+    calc
+      laneEmdenN3IntegralB theta xi
+          ≤ (8 / 3 : ℝ) * xi ^ 3 := hBupper
+
+      _ = ((8 / 3 : ℝ) * xi ^ 2) * xi := by
+        ring
+
+  rw [laneEmdenN3ABPrimitive_pos theta xi hxi]
+
+  have hupper :
+      -laneEmdenN3IntegralA theta xi +
+          laneEmdenN3IntegralB theta xi / xi
+        ≤ (20 / 3 : ℝ) * xi ^ 2 := by
+
+    nlinarith
+
+  have hlower :
+      -((20 / 3 : ℝ) * xi ^ 2)
+        ≤
+      -laneEmdenN3IntegralA theta xi +
+          laneEmdenN3IntegralB theta xi / xi := by
+
+    nlinarith
+
+  exact abs_le.mpr ⟨hlower, hupper⟩
+
+/-!
+------------------------------------------------------------
+Section 15.7.44.8:
+Linear Bound for the Difference Quotient
+------------------------------------------------------------
+-/
+
+/--
+  The difference quotient P(xi)/xi
+  is linearly bounded for xi>0.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitive_div_abs_le_linear
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi ≤ r)
+    (hbound :
+      ∀ s ∈ Set.Icc 0 r,
+        0 ≤ theta s ∧ theta s ≤ 2) :
+
+    |laneEmdenN3ABPrimitive theta xi / xi|
+      ≤ (20 / 3 : ℝ) * xi := by
+
+  have hP :=
+    laneEmdenN3ABPrimitive_abs_le_quadratic
+      theta hcont r xi hxi hxir hbound
+
+  have hquot :
+      |laneEmdenN3ABPrimitive theta xi| / xi
+        ≤ (20 / 3 : ℝ) * xi := by
+
+    apply (div_le_iff₀ hxi).2
+
+    calc
+      |laneEmdenN3ABPrimitive theta xi|
+          ≤ (20 / 3 : ℝ) * xi ^ 2 := hP
+
+      _ = ((20 / 3 : ℝ) * xi) * xi := by
+        ring
+
+  simpa [abs_div, abs_of_pos hxi] using hquot
+
+/-!
+------------------------------------------------------------
+Section 15.7.44.9:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_integrandA_bounds
+
+#check laneEmdenN3_eight_id_integrable
+
+#check laneEmdenN3_A_le_eight_id_integral
+
+#check laneEmdenN3_A_nonneg_of_bounds
+
+#check laneEmdenN3_eight_id_integral
+
+#check laneEmdenN3_A_quadratic_bound
+
+#check laneEmdenN3ABPrimitive_abs_le_quadratic
+
+#check laneEmdenN3ABPrimitive_div_abs_le_linear
+
+/-!
+============================================================
+Section 15.7.44: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3_integrandA_bounds
+
+  laneEmdenN3_eight_id_integrable
+
+  laneEmdenN3_A_le_eight_id_integral
+
+  laneEmdenN3_A_nonneg_of_bounds
+
+  laneEmdenN3_eight_id_integral
+
+  laneEmdenN3_A_quadratic_bound
+
+  laneEmdenN3ABPrimitive_abs_le_quadratic
+
+  laneEmdenN3ABPrimitive_div_abs_le_linear
+
+MATHEMATICAL SCOPE:
+
+  The auxiliary integral A has
+  quadratic control on [0,r].
+
+  The auxiliary integral B has
+  cubic control from Section 15.7.35.
+
+  Together they imply quadratic
+  control of the auxiliary primitive.
+
+  The positive difference quotient
+  is linearly bounded near zero.
+
+FORMAL_OPEN:
+
+  Prove the right derivative of P at zero.
+
+  Establish corresponding negative-radius
+  bounds for a two-sided derivative.
+
+  Prove HasDerivAt P_theta 0 0.
+
+  Remove hprimitive from Section 15.7.42.
+
+  Connect to fixed-point uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
+
    
 end Chandrasekhar.LaneEmdenExistence
