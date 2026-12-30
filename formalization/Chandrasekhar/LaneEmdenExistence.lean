@@ -33077,5 +33077,502 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.65:
+Central Derivative Bounds from
+Quadratic Flux Control
+============================================================
+
+Purpose:
+
+Establish a non-circular interface
+between quadratic control of the
+original radial flux and local
+boundedness of deriv theta.
+
+Main results:
+
+1. Define local quadratic flux control.
+2. Recover a bound for deriv theta
+   away from the origin.
+3. Extend the bound to the origin.
+4. Recover central flux differentiability.
+5. Recover the integrated flux identity.
+6. Recover conditional local uniqueness.
+
+IMPORTANT:
+
+Quadratic flux control remains an
+explicit assumption.
+
+It is not derived from the original
+ODE predicate in this section.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.65.1:
+Local Quadratic Flux Control
+------------------------------------------------------------
+-/
+
+/--
+  The original flux is bounded
+  quadratically near the origin.
+
+  The condition is imposed on
+  a punctured two-sided interval.
+
+  [FORMAL_DEF]
+-/
+def LaneEmdenN3OriginalFluxQuadraticBoundAtZero
+    (theta : ℝ → ℝ) : Prop :=
+
+  ∃ delta M : ℝ,
+    0 < delta ∧
+    0 ≤ M ∧
+    ∀ x : ℝ,
+      x ≠ 0 →
+      |x| < delta →
+        |laneEmdenN3OriginalFlux theta x|
+          ≤ M * x ^ 2
+
+/-!
+------------------------------------------------------------
+Section 15.7.65.2:
+Recover Derivative Bound Away from Zero
+------------------------------------------------------------
+-/
+
+/--
+  A quadratic bound on the
+  original flux implies a
+  pointwise derivative bound
+  at every nonzero radius.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_deriv_abs_le_of_fluxQuadratic
+    (theta : ℝ → ℝ)
+    (x M : ℝ)
+    (hx : x ≠ 0)
+    (hM : 0 ≤ M)
+    (hflux :
+      |laneEmdenN3OriginalFlux theta x|
+        ≤ M * x ^ 2) :
+
+    |deriv theta x| ≤ M := by
+
+  have hx2 : 0 < x ^ 2 := by
+    positivity
+
+  have hflux' :
+      x ^ 2 * |deriv theta x|
+        ≤ M * x ^ 2 := by
+
+    simpa [
+      laneEmdenN3OriginalFlux,
+      abs_mul,
+      abs_of_nonneg (sq_nonneg x)
+    ] using hflux
+
+  exact
+    (mul_le_mul_left hx2).mp hflux'
+
+/-!
+------------------------------------------------------------
+Section 15.7.65.3:
+Local Derivative Bound Including Zero
+------------------------------------------------------------
+-/
+
+/--
+  Local quadratic flux control
+  implies local boundedness of
+  deriv theta, including the
+  value at the origin.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_fluxQuadratic_implies_derivLocallyBounded
+    (theta : ℝ → ℝ)
+    (hflux :
+      LaneEmdenN3OriginalFluxQuadraticBoundAtZero theta) :
+
+    LaneEmdenN3DerivLocallyBoundedAtZero theta := by
+
+  obtain ⟨delta, M, hdelta, hM, hbound⟩ :=
+    hflux
+
+  let B : ℝ :=
+    max M |deriv theta 0|
+
+  have hB : 0 ≤ B := by
+    dsimp [B]
+    exact le_trans hM (le_max_left _ _)
+
+  refine ⟨delta, B, hdelta, hB, ?_⟩
+
+  intro x hx
+
+  by_cases hxzero : x = 0
+
+  · subst x
+
+    dsimp [B]
+
+    exact le_max_right _ _
+
+  · have hderiv :
+        |deriv theta x| ≤ M :=
+      laneEmdenN3_deriv_abs_le_of_fluxQuadratic
+        theta x M hxzero hM
+        (hbound x hxzero hx)
+
+    exact le_trans hderiv (le_max_left _ _)
+
+/-!
+------------------------------------------------------------
+Section 15.7.65.4:
+Central Flux Derivative
+------------------------------------------------------------
+-/
+
+/--
+  Quadratic flux control implies
+  that the original flux has
+  derivative zero at the center.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3OriginalFlux_hasDerivAt_zero_of_quadraticBound
+    (theta : ℝ → ℝ)
+    (hflux :
+      LaneEmdenN3OriginalFluxQuadraticBoundAtZero theta) :
+
+    LaneEmdenN3OriginalFluxHasDerivAtZero theta := by
+
+  have hbounded :=
+    laneEmdenN3_fluxQuadratic_implies_derivLocallyBounded
+      theta hflux
+
+  exact
+    laneEmdenN3OriginalFlux_hasDerivAt_zero_of_locallyBounded
+      theta hbounded
+
+/-!
+------------------------------------------------------------
+Section 15.7.65.5:
+Closed-Interval Flux Derivative
+------------------------------------------------------------
+-/
+
+/--
+  Positive second-derivative
+  certificates, the expanded ODE,
+  and quadratic flux control
+  imply the closed-interval
+  flux derivative condition.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3OriginalFlux_hasDerivAt_Icc_of_quadraticBound
+    (theta : ℝ → ℝ)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hquadratic :
+      LaneEmdenN3OriginalFluxQuadraticBoundAtZero theta) :
+
+    LaneEmdenN3OriginalFluxHasDerivAt theta := by
+
+  have hzero :=
+    laneEmdenN3OriginalFlux_hasDerivAt_zero_of_quadraticBound
+      theta hquadratic
+
+  exact
+    laneEmdenN3OriginalFlux_hasDerivAt_Icc
+      theta hsecond heq hzero
+
+/-!
+------------------------------------------------------------
+Section 15.7.65.6:
+Integrated Flux Identity
+------------------------------------------------------------
+-/
+
+/--
+  The integrated flux identity
+  follows under quadratic
+  flux control and the established
+  positive-radius ODE regularity.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_fluxIdentity_of_quadraticBound
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hquadratic :
+      LaneEmdenN3OriginalFluxQuadraticBoundAtZero theta) :
+
+    LaneEmdenN3PositiveFluxIdentity theta := by
+
+  have hbounded :=
+    laneEmdenN3_fluxQuadratic_implies_derivLocallyBounded
+      theta hquadratic
+
+  exact
+    laneEmdenN3LocalODE_fluxIdentity_of_locallyBounded
+      theta hlocal hsecond heq hbounded
+
+/-!
+------------------------------------------------------------
+Section 15.7.65.7:
+Positive Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  The integrated flux identity
+  obtained from quadratic control
+  implies positive differentiability.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_positiveDifferentiable_of_quadraticBound
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hquadratic :
+      LaneEmdenN3OriginalFluxQuadraticBoundAtZero theta) :
+
+    LaneEmdenN3PositiveDifferentiable theta := by
+
+  have hflux :=
+    laneEmdenN3LocalODE_fluxIdentity_of_quadraticBound
+      theta hlocal hsecond heq hquadratic
+
+  exact
+    laneEmdenN3LocalODE_positiveDifferentiable_of_fluxIdentity
+      theta hlocal hflux
+
+/-!
+------------------------------------------------------------
+Section 15.7.65.8:
+Conditional Local Uniqueness
+------------------------------------------------------------
+-/
+
+/--
+  A local ODE candidate satisfying
+  the interior bridge, positive
+  second-order regularity, expanded
+  ODE, and quadratic flux control
+  agrees with the canonical solution.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_eq_canonical_of_quadraticBound
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hbridge :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hquadratic :
+      LaneEmdenN3OriginalFluxQuadraticBoundAtZero theta) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi =
+        laneEmdenN3RealSolution xi := by
+
+  have hflux :=
+    laneEmdenN3LocalODE_fluxIdentity_of_quadraticBound
+      theta hlocal hsecond heq hquadratic
+
+  exact
+    laneEmdenN3LocalODE_eq_canonical_of_fluxIdentity
+      theta hlocal hbridge hflux
+
+/-!
+------------------------------------------------------------
+Section 15.7.65.9:
+Uniqueness of Two Candidates
+------------------------------------------------------------
+-/
+
+/--
+  Two candidates satisfying the
+  same quadratic flux and ODE
+  regularity conditions agree
+  throughout the verified interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_unique_of_quadraticBound
+    (theta phi : ℝ → ℝ)
+    (hlocalTheta :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hlocalPhi :
+      IsLaneEmdenN3LocalODESolution phi)
+    (hbridgeTheta :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hbridgePhi :
+      LaneEmdenN3InteriorBridgeRegularOn
+        phi laneEmdenN3Radius)
+    (hsecondTheta :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (hsecondPhi :
+      LaneEmdenN3PositiveSecondHasDerivAt phi)
+    (heqTheta :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (heqPhi :
+      LaneEmdenN3ExpandedEquationOnPositive phi)
+    (hquadraticTheta :
+      LaneEmdenN3OriginalFluxQuadraticBoundAtZero theta)
+    (hquadraticPhi :
+      LaneEmdenN3OriginalFluxQuadraticBoundAtZero phi) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi = phi xi := by
+
+  intro xi hxi
+
+  have htheta :=
+    laneEmdenN3LocalODE_eq_canonical_of_quadraticBound
+      theta hlocalTheta hbridgeTheta
+      hsecondTheta heqTheta hquadraticTheta
+      xi hxi
+
+  have hphi :=
+    laneEmdenN3LocalODE_eq_canonical_of_quadraticBound
+      phi hlocalPhi hbridgePhi
+      hsecondPhi heqPhi hquadraticPhi
+      xi hxi
+
+  exact htheta.trans hphi.symm
+
+/-!
+------------------------------------------------------------
+Section 15.7.65.10:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check LaneEmdenN3OriginalFluxQuadraticBoundAtZero
+
+#check laneEmdenN3_deriv_abs_le_of_fluxQuadratic
+
+#check laneEmdenN3_fluxQuadratic_implies_derivLocallyBounded
+
+#check laneEmdenN3OriginalFlux_hasDerivAt_zero_of_quadraticBound
+
+#check laneEmdenN3OriginalFlux_hasDerivAt_Icc_of_quadraticBound
+
+#check laneEmdenN3LocalODE_fluxIdentity_of_quadraticBound
+
+#check laneEmdenN3LocalODE_positiveDifferentiable_of_quadraticBound
+
+#check laneEmdenN3LocalODE_eq_canonical_of_quadraticBound
+
+#check laneEmdenN3LocalODE_unique_of_quadraticBound
+
+/-!
+============================================================
+Section 15.7.65: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  LaneEmdenN3OriginalFluxQuadraticBoundAtZero
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3_deriv_abs_le_of_fluxQuadratic
+
+  laneEmdenN3_fluxQuadratic_implies_derivLocallyBounded
+
+  laneEmdenN3OriginalFlux_hasDerivAt_zero_of_quadraticBound
+
+  laneEmdenN3OriginalFlux_hasDerivAt_Icc_of_quadraticBound
+
+  laneEmdenN3LocalODE_fluxIdentity_of_quadraticBound
+
+  laneEmdenN3LocalODE_positiveDifferentiable_of_quadraticBound
+
+  laneEmdenN3LocalODE_eq_canonical_of_quadraticBound
+
+  laneEmdenN3LocalODE_unique_of_quadraticBound
+
+MATHEMATICAL SCOPE:
+
+  Quadratic control of the original
+  flux implies local boundedness
+  of deriv theta.
+
+  Central flux differentiability
+  follows without assuming
+  continuity of deriv theta.
+
+  The integrated flux identity
+  follows under the established
+  positive-radius regularity.
+
+  Conditional local uniqueness
+  follows on [0,r].
+
+IMPORTANT LIMITATION:
+
+  Quadratic flux control remains
+  an explicit assumption.
+
+  It has not been derived from
+  the original local ODE predicate.
+
+  The result is a sufficient-condition
+  theorem, not unrestricted uniqueness.
+
+FORMAL_OPEN:
+
+  Derive quadratic flux control
+  independently from the ODE.
+
+  Avoid circular use of the
+  integrated flux identity.
+
+  Remove remaining positive
+  second-derivative assumptions.
+
+  Remove interior bridge regularity.
+
+  Unrestricted local ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
