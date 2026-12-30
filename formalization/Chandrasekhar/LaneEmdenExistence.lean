@@ -24983,5 +24983,419 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.49:
+Two-Sided Differentiability of the
+Auxiliary A-B Primitive at Zero
+============================================================
+
+Purpose:
+
+Convert the two-sided center
+difference-quotient limit into
+a genuine HasDerivAt theorem.
+
+The key result is:
+
+  HasDerivAt P_theta 0 0
+
+under the symmetric quadratic bound.
+
+The result is then specialized to
+the positive and negative interval
+bounds established previously.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.49.1:
+Center Difference Quotient as a Slope
+------------------------------------------------------------
+-/
+
+/--
+  Away from zero, the auxiliary
+  center quotient agrees with the
+  ordinary slope from the origin.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitive_slope_zero_eq_quotient
+    (theta : ℝ → ℝ)
+    (xi : ℝ)
+    (hxi : xi ≠ 0) :
+
+    slope (laneEmdenN3ABPrimitive theta) 0 xi =
+      laneEmdenN3ABPrimitiveCenterQuotient theta xi := by
+
+  simp [
+    slope,
+    laneEmdenN3ABPrimitiveCenterQuotient,
+    laneEmdenN3ABPrimitive_zero,
+    hxi,
+    div_eq_mul_inv,
+    mul_comm
+  ]
+
+/-!
+------------------------------------------------------------
+Section 15.7.49.2:
+Eventual Equality in the Punctured Neighborhood
+------------------------------------------------------------
+-/
+
+/--
+  The slope and the center quotient
+  agree eventually as xi approaches
+  zero through nonzero points.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitive_slope_eventuallyEq
+    (theta : ℝ → ℝ) :
+
+    (slope (laneEmdenN3ABPrimitive theta) 0)
+      =ᶠ[nhdsWithin (0 : ℝ) ({0}ᶜ)]
+      (laneEmdenN3ABPrimitiveCenterQuotient theta) := by
+
+  filter_upwards [self_mem_nhdsWithin] with xi hxi
+
+  exact
+    laneEmdenN3ABPrimitive_slope_zero_eq_quotient
+      theta xi hxi
+
+/-!
+------------------------------------------------------------
+Section 15.7.49.3:
+Slope Limit from the Quadratic Bound
+------------------------------------------------------------
+-/
+
+/--
+  The symmetric quadratic bound
+  implies that the slope of the
+  auxiliary primitive at zero
+  tends to zero.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitive_slope_tendsto_zero
+    (theta : ℝ → ℝ)
+    (r C : ℝ)
+    (hbound :
+      LaneEmdenN3ABPrimitiveQuadraticBoundOn
+        theta r C) :
+
+    Filter.Tendsto
+      (slope (laneEmdenN3ABPrimitive theta) 0)
+      (nhdsWithin (0 : ℝ) ({0}ᶜ))
+      (nhds (0 : ℝ)) := by
+
+  have hquot :=
+    laneEmdenN3ABPrimitiveCenterQuotient_tendsto_zero
+      theta r C hbound
+
+  have hquotWithin :
+      Filter.Tendsto
+        (laneEmdenN3ABPrimitiveCenterQuotient theta)
+        (nhdsWithin (0 : ℝ) ({0}ᶜ))
+        (nhds (0 : ℝ)) := by
+
+    exact hquot.mono_left nhdsWithin_le_nhds
+
+  have heq :=
+    laneEmdenN3ABPrimitive_slope_eventuallyEq theta
+
+  exact hquotWithin.congr' heq.symm
+
+/-!
+------------------------------------------------------------
+Section 15.7.49.4:
+Two-Sided Derivative at Zero
+------------------------------------------------------------
+-/
+
+/--
+  The symmetric quadratic bound
+  implies that the auxiliary
+  primitive has derivative zero
+  at the singular center.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitive_hasDerivAt_zero_of_quadratic
+    (theta : ℝ → ℝ)
+    (r C : ℝ)
+    (hbound :
+      LaneEmdenN3ABPrimitiveQuadraticBoundOn
+        theta r C) :
+
+    HasDerivAt
+      (laneEmdenN3ABPrimitive theta)
+      0
+      0 := by
+
+  apply
+    hasDerivAt_iff_tendsto_slope.mpr
+
+  exact
+    laneEmdenN3ABPrimitive_slope_tendsto_zero
+      theta r C hbound
+
+/-!
+------------------------------------------------------------
+Section 15.7.49.5:
+Derivative at Zero from Interval Bounds
+------------------------------------------------------------
+-/
+
+/--
+  Positive and negative interval
+  bounds imply the center derivative
+  identity for the auxiliary primitive.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitive_hasDerivAt_zero_of_bounds
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r : ℝ)
+    (hr : 0 < r)
+    (hpositive :
+      ∀ s ∈ Set.Icc 0 r,
+        0 ≤ theta s ∧ theta s ≤ 2)
+    (hnegative :
+      LaneEmdenN3NegativeBoundsOn theta r) :
+
+    HasDerivAt
+      (laneEmdenN3ABPrimitive theta)
+      0
+      0 := by
+
+  have hquad :=
+    laneEmdenN3ABPrimitive_quadraticBound_twoSided
+      theta hcont r hr hpositive hnegative
+
+  exact
+    laneEmdenN3ABPrimitive_hasDerivAt_zero_of_quadratic
+      theta r (20 / 3) hquad
+
+/-!
+------------------------------------------------------------
+Section 15.7.49.6:
+Center Derivative Equals Regularized Derivative
+------------------------------------------------------------
+-/
+
+/--
+  At the center, the derivative
+  of the auxiliary primitive
+  equals the regularized derivative.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitive_hasDerivAt_regularized_zero
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r : ℝ)
+    (hr : 0 < r)
+    (hpositive :
+      ∀ s ∈ Set.Icc 0 r,
+        0 ≤ theta s ∧ theta s ≤ 2)
+    (hnegative :
+      LaneEmdenN3NegativeBoundsOn theta r) :
+
+    HasDerivAt
+      (laneEmdenN3ABPrimitive theta)
+      (laneEmdenN3RegularizedDerivative theta 0)
+      0 := by
+
+  rw [laneEmdenN3RegularizedDerivative_zero]
+
+  exact
+    laneEmdenN3ABPrimitive_hasDerivAt_zero_of_bounds
+      theta hcont r hr hpositive hnegative
+
+/-!
+------------------------------------------------------------
+Section 15.7.49.7:
+Derivative Agreement on [0,r)
+------------------------------------------------------------
+-/
+
+/--
+  Combining the center derivative
+  with positive-radius derivatives
+  gives the derivative identity
+  throughout [0,r).
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitive_hasDerivAt_Ico
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r : ℝ)
+    (hr : 0 < r)
+    (hpositive :
+      ∀ s ∈ Set.Icc 0 r,
+        0 ≤ theta s ∧ theta s ≤ 2)
+    (hnegative :
+      LaneEmdenN3NegativeBoundsOn theta r) :
+
+    ∀ xi ∈ Set.Ico 0 r,
+      HasDerivAt
+        (laneEmdenN3ABPrimitive theta)
+        (laneEmdenN3RegularizedDerivative theta xi)
+        xi := by
+
+  intro xi hxi
+
+  by_cases hzero : xi = 0
+
+  · subst xi
+
+    exact
+      laneEmdenN3ABPrimitive_hasDerivAt_regularized_zero
+        theta hcont r hr hpositive hnegative
+
+  · have hpos : 0 < xi :=
+      lt_of_le_of_ne hxi.1 (Ne.symm hzero)
+
+    exact
+      laneEmdenN3ABPrimitive_hasDerivAt_positive
+        theta hcont xi hpos
+
+/-!
+------------------------------------------------------------
+Section 15.7.49.8:
+Derivative Agreement on Initial Closed Intervals
+------------------------------------------------------------
+-/
+
+/--
+  Every initial closed interval
+  [0,xi] with xi<r inherits
+  the derivative identity.
+
+  This is the interface needed
+  by Section 15.7.42.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitive_hasDerivAt_initial
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r xi : ℝ)
+    (hr : 0 < r)
+    (hxi : 0 ≤ xi)
+    (hxir : xi < r)
+    (hpositive :
+      ∀ s ∈ Set.Icc 0 r,
+        0 ≤ theta s ∧ theta s ≤ 2)
+    (hnegative :
+      LaneEmdenN3NegativeBoundsOn theta r) :
+
+    ∀ t ∈ Set.uIcc 0 xi,
+      HasDerivAt
+        (laneEmdenN3ABPrimitive theta)
+        (laneEmdenN3RegularizedDerivative theta t)
+        t := by
+
+  intro t ht
+
+  have htIcc : t ∈ Set.Icc 0 xi := by
+    simpa [Set.uIcc_of_le hxi] using ht
+
+  exact
+    laneEmdenN3ABPrimitive_hasDerivAt_Ico
+      theta hcont r hr hpositive hnegative
+      t
+      ⟨htIcc.1, lt_of_le_of_lt htIcc.2 hxir⟩
+
+/-!
+------------------------------------------------------------
+Section 15.7.49.9:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3ABPrimitive_slope_zero_eq_quotient
+
+#check laneEmdenN3ABPrimitive_slope_eventuallyEq
+
+#check laneEmdenN3ABPrimitive_slope_tendsto_zero
+
+#check laneEmdenN3ABPrimitive_hasDerivAt_zero_of_quadratic
+
+#check laneEmdenN3ABPrimitive_hasDerivAt_zero_of_bounds
+
+#check laneEmdenN3ABPrimitive_hasDerivAt_regularized_zero
+
+#check laneEmdenN3ABPrimitive_hasDerivAt_Ico
+
+#check laneEmdenN3ABPrimitive_hasDerivAt_initial
+
+/-!
+============================================================
+Section 15.7.49: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3ABPrimitive_slope_zero_eq_quotient
+
+  laneEmdenN3ABPrimitive_slope_eventuallyEq
+
+  laneEmdenN3ABPrimitive_slope_tendsto_zero
+
+  laneEmdenN3ABPrimitive_hasDerivAt_zero_of_quadratic
+
+  laneEmdenN3ABPrimitive_hasDerivAt_zero_of_bounds
+
+  laneEmdenN3ABPrimitive_hasDerivAt_regularized_zero
+
+  laneEmdenN3ABPrimitive_hasDerivAt_Ico
+
+  laneEmdenN3ABPrimitive_hasDerivAt_initial
+
+MATHEMATICAL SCOPE:
+
+  A symmetric quadratic bound implies
+  genuine two-sided differentiability
+  of the auxiliary primitive at zero.
+
+  The center derivative equals zero.
+
+  The center and positive-radius
+  derivative identities combine
+  on [0,r).
+
+  The resulting initial-interval
+  theorem provides the derivative
+  interface required by FTC.
+
+FORMAL_OPEN:
+
+  Remove the explicit negative-radius
+  bound using continuity near zero.
+
+  Eliminate hprimitive from the
+  conditional fixed-point bridge.
+
+  Extend the fixed-point identity
+  to the closed right endpoint.
+
+  Connect to local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
