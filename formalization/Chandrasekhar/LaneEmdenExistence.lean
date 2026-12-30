@@ -28674,5 +28674,499 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.57:
+Recovering Positive Differentiability
+from Nonzero Flux Slopes
+============================================================
+
+Purpose:
+
+Use the nonzero derivative principle
+to recover positive differentiability
+from the flux derivative-value equation.
+
+Main steps:
+
+1. Nonzero deriv implies differentiability.
+2. Negative flux slopes imply nonzero deriv.
+3. Recover positive differentiability.
+4. Construct genuine flux certificates.
+5. Recover closed fixed-point identity.
+6. Establish conditional uniqueness
+   without an independent hreg argument.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.57.1:
+Nonzero Derivative Implies Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  A nonzero value of deriv guarantees
+  genuine differentiability.
+
+  This uses the fact that deriv is
+  zero at nondifferentiable points.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_differentiableAt_of_deriv_ne_zero
+    (theta : ℝ → ℝ)
+    (xi : ℝ)
+    (hderiv : deriv theta xi ≠ 0) :
+
+    DifferentiableAt ℝ theta xi := by
+
+  by_contra hnot
+
+  have hzero :
+      deriv theta xi = 0 :=
+    deriv_zero_of_not_differentiableAt hnot
+
+  exact hderiv hzero
+
+/-!
+------------------------------------------------------------
+Section 15.7.57.2:
+Negative Derivative Implies Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  A strictly negative derivative
+  value implies differentiability.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_differentiableAt_of_deriv_neg
+    (theta : ℝ → ℝ)
+    (xi : ℝ)
+    (hderiv : deriv theta xi < 0) :
+
+    DifferentiableAt ℝ theta xi := by
+
+  apply
+    laneEmdenN3_differentiableAt_of_deriv_ne_zero
+      theta xi
+
+  exact ne_of_lt hderiv
+
+/-!
+------------------------------------------------------------
+Section 15.7.57.3:
+Negative Flux Slope Predicate
+------------------------------------------------------------
+-/
+
+/--
+  The flux-derived slope is
+  strictly negative throughout
+  the positive radial interval.
+
+  [FORMAL_DEF]
+-/
+def LaneEmdenN3PositiveFluxSlopeNegative
+    (theta : ℝ → ℝ) : Prop :=
+
+  ∀ xi ∈ Set.Ioo 0 laneEmdenN3Radius,
+    laneEmdenN3FluxDerivedSlope theta xi < 0
+
+/-!
+------------------------------------------------------------
+Section 15.7.57.4:
+Flux Equation and Negative Slope
+Give Positive Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  If the derivative-value equation
+  holds and the flux-derived slope
+  is negative, positive
+  differentiability follows.
+
+  No separate positive
+  differentiability assumption
+  is required.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3FluxDerivEq_negative_implies_reg
+    (theta : ℝ → ℝ)
+    (hvalue :
+      LaneEmdenN3PositiveFluxDerivEq theta)
+    (hnegative :
+      LaneEmdenN3PositiveFluxSlopeNegative theta) :
+
+    LaneEmdenN3PositiveDifferentiable theta := by
+
+  intro xi hxi
+
+  have hderiv :
+      deriv theta xi =
+        laneEmdenN3FluxDerivedSlope theta xi :=
+    hvalue xi hxi
+
+  have hslope :
+      laneEmdenN3FluxDerivedSlope theta xi < 0 :=
+    hnegative xi hxi
+
+  apply
+    laneEmdenN3_differentiableAt_of_deriv_neg
+      theta xi
+
+  rw [hderiv]
+
+  exact hslope
+
+/-!
+------------------------------------------------------------
+Section 15.7.57.5:
+Recover Genuine Flux Derivative Certificates
+------------------------------------------------------------
+-/
+
+/--
+  The flux derivative-value equation
+  and strict negativity together
+  establish genuine HasDerivAt
+  certificates.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3FluxDerivEq_negative_implies_hasDerivAt
+    (theta : ℝ → ℝ)
+    (hvalue :
+      LaneEmdenN3PositiveFluxDerivEq theta)
+    (hnegative :
+      LaneEmdenN3PositiveFluxSlopeNegative theta) :
+
+    LaneEmdenN3PositiveFluxHasDerivAt theta := by
+
+  have hreg :=
+    laneEmdenN3FluxDerivEq_negative_implies_reg
+      theta hvalue hnegative
+
+  exact
+    laneEmdenN3FluxDerivEq_to_hasDerivAt
+      theta hvalue hreg
+
+/-!
+------------------------------------------------------------
+Section 15.7.57.6:
+Flux-Slope Regular Candidate
+------------------------------------------------------------
+-/
+
+/--
+  A local ODE candidate equipped
+  with the flux derivative-value
+  equation and negative flux slope.
+
+  This predicate does not explicitly
+  require positive differentiability.
+
+  [FORMAL_DEF]
+-/
+def IsLaneEmdenN3FluxSlopeRegularCandidate
+    (theta : ℝ → ℝ) : Prop :=
+
+  IsLaneEmdenN3LocalODESolution theta ∧
+
+  LaneEmdenN3InteriorBridgeRegularOn
+    theta laneEmdenN3Radius ∧
+
+  LaneEmdenN3PositiveFluxDerivEq theta ∧
+
+  LaneEmdenN3PositiveFluxSlopeNegative theta
+
+/-!
+------------------------------------------------------------
+Section 15.7.57.7:
+Flux-Slope Candidates Are Flux-Regular
+------------------------------------------------------------
+-/
+
+/--
+  The flux-slope conditions establish
+  the genuine derivative certificates
+  required by Section 15.7.56.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3FluxSlopeCandidate_isFluxRegular
+    (theta : ℝ → ℝ)
+    (h :
+      IsLaneEmdenN3FluxSlopeRegularCandidate theta) :
+
+    IsLaneEmdenN3FluxRegularLocalODECandidate theta := by
+
+  refine ⟨h.1, h.2.1, ?_⟩
+
+  exact
+    laneEmdenN3FluxDerivEq_negative_implies_hasDerivAt
+      theta h.2.2.1 h.2.2.2
+
+/-!
+------------------------------------------------------------
+Section 15.7.57.8:
+Closed Fixed-Point Identity
+------------------------------------------------------------
+-/
+
+/--
+  Flux-slope regular candidates
+  satisfy the fixed-point equation
+  on the closed radial interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3FluxSlopeCandidate_fixedPoint_Icc
+    (theta : ℝ → ℝ)
+    (h :
+      IsLaneEmdenN3FluxSlopeRegularCandidate theta) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi =
+        laneEmdenN3Operator theta xi := by
+
+  have hflux :=
+    laneEmdenN3FluxSlopeCandidate_isFluxRegular
+      theta h
+
+  exact
+    laneEmdenN3FluxRegularCandidate_fixedPoint_Icc
+      theta hflux
+
+/-!
+------------------------------------------------------------
+Section 15.7.57.9:
+Equality with the Canonical Solution
+------------------------------------------------------------
+-/
+
+/--
+  Every flux-slope regular candidate
+  agrees with the canonical solution
+  throughout [0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3FluxSlopeCandidate_eq_canonical
+    (theta : ℝ → ℝ)
+    (h :
+      IsLaneEmdenN3FluxSlopeRegularCandidate theta) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi =
+        laneEmdenN3RealSolution xi := by
+
+  have hflux :=
+    laneEmdenN3FluxSlopeCandidate_isFluxRegular
+      theta h
+
+  exact
+    laneEmdenN3FluxRegularCandidate_eq_canonical
+      theta hflux
+
+/-!
+------------------------------------------------------------
+Section 15.7.57.10:
+Uniqueness of Two Flux-Slope Candidates
+------------------------------------------------------------
+-/
+
+/--
+  Any two flux-slope regular
+  candidates agree on [0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3FluxSlopeCandidate_unique
+    (theta phi : ℝ → ℝ)
+    (htheta :
+      IsLaneEmdenN3FluxSlopeRegularCandidate theta)
+    (hphi :
+      IsLaneEmdenN3FluxSlopeRegularCandidate phi) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi = phi xi := by
+
+  intro xi hxi
+
+  have htheta_eq :=
+    laneEmdenN3FluxSlopeCandidate_eq_canonical
+      theta htheta xi hxi
+
+  have hphi_eq :=
+    laneEmdenN3FluxSlopeCandidate_eq_canonical
+      phi hphi xi hxi
+
+  exact htheta_eq.trans hphi_eq.symm
+
+/-!
+------------------------------------------------------------
+Section 15.7.57.11:
+Direct Uniqueness Theorem
+------------------------------------------------------------
+-/
+
+/--
+  Conditional local uniqueness
+  without an explicit hreg argument.
+
+  The remaining assumptions include
+  the flux derivative-value equation
+  and strict negativity of the
+  flux-derived slope.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_eq_canonical_of_fluxSlope
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hbridge :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hvalue :
+      LaneEmdenN3PositiveFluxDerivEq theta)
+    (hslope :
+      LaneEmdenN3PositiveFluxSlopeNegative theta) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi =
+        laneEmdenN3RealSolution xi := by
+
+  have hcandidate :
+      IsLaneEmdenN3FluxSlopeRegularCandidate theta :=
+    ⟨hlocal, hbridge, hvalue, hslope⟩
+
+  exact
+    laneEmdenN3FluxSlopeCandidate_eq_canonical
+      theta hcandidate
+
+/-!
+------------------------------------------------------------
+Section 15.7.57.12:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_differentiableAt_of_deriv_ne_zero
+
+#check laneEmdenN3_differentiableAt_of_deriv_neg
+
+#check LaneEmdenN3PositiveFluxSlopeNegative
+
+#check laneEmdenN3FluxDerivEq_negative_implies_reg
+
+#check laneEmdenN3FluxDerivEq_negative_implies_hasDerivAt
+
+#check IsLaneEmdenN3FluxSlopeRegularCandidate
+
+#check laneEmdenN3FluxSlopeCandidate_isFluxRegular
+
+#check laneEmdenN3FluxSlopeCandidate_fixedPoint_Icc
+
+#check laneEmdenN3FluxSlopeCandidate_eq_canonical
+
+#check laneEmdenN3FluxSlopeCandidate_unique
+
+#check laneEmdenN3LocalODE_eq_canonical_of_fluxSlope
+
+/-!
+============================================================
+Section 15.7.57: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  LaneEmdenN3PositiveFluxSlopeNegative
+
+  IsLaneEmdenN3FluxSlopeRegularCandidate
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3_differentiableAt_of_deriv_ne_zero
+
+  laneEmdenN3_differentiableAt_of_deriv_neg
+
+  laneEmdenN3FluxDerivEq_negative_implies_reg
+
+  laneEmdenN3FluxDerivEq_negative_implies_hasDerivAt
+
+  laneEmdenN3FluxSlopeCandidate_isFluxRegular
+
+  laneEmdenN3FluxSlopeCandidate_fixedPoint_Icc
+
+  laneEmdenN3FluxSlopeCandidate_eq_canonical
+
+  laneEmdenN3FluxSlopeCandidate_unique
+
+  laneEmdenN3LocalODE_eq_canonical_of_fluxSlope
+
+MATHEMATICAL SCOPE:
+
+  Nonzero deriv implies differentiability.
+
+  Negative flux slopes combined
+  with the flux derivative-value
+  equation imply positive
+  differentiability.
+
+  Genuine flux derivative
+  certificates follow.
+
+  Flux-slope regular candidates
+  satisfy the closed fixed-point
+  equation.
+
+  Conditional uniqueness follows
+  without an independent hreg
+  argument.
+
+IMPORTANT LIMITATION:
+
+  The flux derivative-value equation
+  and strict slope negativity remain
+  explicit assumptions.
+
+  They have not yet been derived
+  solely from the original local
+  ODE predicate.
+
+FORMAL_OPEN:
+
+  Prove strict positivity of the
+  Lane-Emden source integral.
+
+  Deduce strict negativity of
+  the flux-derived slope.
+
+  Derive the flux derivative-value
+  equation from the established
+  ODE and bridge assumptions.
+
+  Remove remaining bridge
+  regularity assumptions.
+
+  Unrestricted local ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
