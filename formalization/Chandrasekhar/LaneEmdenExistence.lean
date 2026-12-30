@@ -20991,5 +20991,252 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.39:
+Removing Redundant Assumptions from the
+Regularized Integral Equation
+============================================================
+
+Purpose:
+
+Simplify the regularized integral
+equation obtained in Section 15.7.38.
+
+The local ODE predicate already
+contains center normalization and
+solution bounds.
+
+This section extracts those facts
+and removes the corresponding
+explicit assumptions.
+
+Differentiability remains explicit.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.39.1:
+Center Normalization
+------------------------------------------------------------
+-/
+
+/--
+  A local ODE solution satisfies
+  the normalized center condition.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_center_value
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    theta 0 = 1 := by
+
+  exact hlocal.2.1
+
+/-!
+------------------------------------------------------------
+Section 15.7.39.2:
+Local Solution Bounds
+------------------------------------------------------------
+-/
+
+/--
+  A local ODE solution satisfies
+  the required bounds on [0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_bounds_Icc
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    ∀ s ∈ Set.Icc 0 laneEmdenN3Radius,
+      0 ≤ theta s ∧ theta s ≤ 2 := by
+
+  intro s hs
+
+  have hbounds := hlocal.2.2.2.2 s hs
+
+  constructor
+
+  · have hlow : (2 / 3 : ℝ) ≤ theta s :=
+      hbounds.1
+
+    linarith
+
+  · exact hbounds.2
+
+/-!
+------------------------------------------------------------
+Section 15.7.39.3:
+Simplified Regularized Integral Equation
+------------------------------------------------------------
+-/
+
+/--
+  A local ODE solution satisfying
+  the bridge regularity condition
+  obeys the regularized integral
+  equation.
+
+  Center normalization and bounds
+  are obtained from hlocal.
+
+  Differentiability remains an
+  explicit hypothesis.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_regularized_integral_eq_simplified
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hreg :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hcont : Continuous theta)
+    (xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi < laneEmdenN3Radius)
+    (hdiff :
+      ∀ t ∈ Set.Icc 0 xi,
+        DifferentiableAt ℝ theta t) :
+
+    theta xi =
+      1 +
+        ∫ t in (0 : ℝ)..xi,
+          laneEmdenN3RegularizedDerivative theta t := by
+
+  have hbound :=
+    laneEmdenN3LocalODE_bounds_Icc
+      theta hlocal
+
+  have hcenter :=
+    laneEmdenN3LocalODE_center_value
+      theta hlocal
+
+  exact
+    laneEmdenN3LocalODE_regularized_integral_eq
+      theta hlocal hreg hcont
+      hbound xi hxi hxir
+      hdiff hcenter
+
+/-!
+------------------------------------------------------------
+Section 15.7.39.4:
+Initial-Interval Form
+------------------------------------------------------------
+-/
+
+/--
+  The simplified integral equation
+  holds throughout [0,r), provided
+  differentiability is available
+  on each initial interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_regularized_integral_eq_Ico
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hreg :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hcont : Continuous theta)
+    (hdiff :
+      ∀ xi ∈ Set.Ico 0 laneEmdenN3Radius,
+        DifferentiableAt ℝ theta xi) :
+
+    ∀ xi ∈ Set.Ico 0 laneEmdenN3Radius,
+      theta xi =
+        1 +
+          ∫ t in (0 : ℝ)..xi,
+            laneEmdenN3RegularizedDerivative theta t := by
+
+  intro xi hxi
+
+  apply
+    laneEmdenN3LocalODE_regularized_integral_eq_simplified
+      theta hlocal hreg hcont
+      xi hxi.1 hxi.2
+
+  intro t ht
+
+  exact
+    hdiff t
+      ⟨ht.1, lt_of_le_of_lt ht.2 hxi.2⟩
+
+/-!
+------------------------------------------------------------
+Section 15.7.39.5:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3LocalODE_center_value
+
+#check laneEmdenN3LocalODE_bounds_Icc
+
+#check laneEmdenN3LocalODE_regularized_integral_eq_simplified
+
+#check laneEmdenN3LocalODE_regularized_integral_eq_Ico
+
+/-!
+============================================================
+Section 15.7.39: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3LocalODE_center_value
+
+  laneEmdenN3LocalODE_bounds_Icc
+
+  laneEmdenN3LocalODE_regularized_integral_eq_simplified
+
+  laneEmdenN3LocalODE_regularized_integral_eq_Ico
+
+MATHEMATICAL SCOPE:
+
+  Center normalization follows
+  directly from the local ODE predicate.
+
+  The required solution bounds
+  follow from the local ODE predicate.
+
+  The regularized integral equation
+  no longer needs separate center
+  and bound assumptions.
+
+  Differentiability remains explicit.
+
+FORMAL_OPEN:
+
+  Extract differentiability from
+  the local ODE predicate.
+
+  Eliminate the remaining explicit
+  differentiability assumption.
+
+  Extend the integral equation to r.
+
+  Connect to fixed-point uniqueness.
+
+  Broader local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
