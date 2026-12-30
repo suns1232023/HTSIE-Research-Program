@@ -23156,5 +23156,470 @@ FORMAL_OPEN:
 No sorry or additional axioms.
 -/
 
+/-!
+============================================================
+Section 15.7.45:
+Right Difference-Quotient Limit of the
+Auxiliary A-B Primitive
+============================================================
+
+Purpose:
+
+Use the quadratic estimate
+
+  |P_theta(xi)| <= (20/3) * xi^2
+
+to establish the right-sided limit
+
+  (P_theta(xi) - P_theta(0)) / xi -> 0
+
+as xi approaches zero from the right.
+
+This section proves a right-sided
+difference-quotient limit.
+
+It does not assert a two-sided
+HasDerivAt theorem.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.45.1:
+Difference Quotient Definition
+------------------------------------------------------------
+-/
+
+/--
+  Difference quotient of the auxiliary
+  primitive at the center.
+
+  [FORMAL_DEF]
+-/
+noncomputable def laneEmdenN3ABPrimitiveCenterQuotient
+    (theta : ℝ → ℝ)
+    (xi : ℝ) : ℝ :=
+
+  if xi = 0 then
+    0
+  else
+    (laneEmdenN3ABPrimitive theta xi -
+      laneEmdenN3ABPrimitive theta 0) / xi
+
+/-!
+------------------------------------------------------------
+Section 15.7.45.2:
+Center Value
+------------------------------------------------------------
+-/
+
+/--
+  The center quotient is defined
+  to equal zero at xi=0.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitiveCenterQuotient_zero
+    (theta : ℝ → ℝ) :
+
+    laneEmdenN3ABPrimitiveCenterQuotient theta 0 = 0 := by
+
+  simp [laneEmdenN3ABPrimitiveCenterQuotient]
+
+/-!
+------------------------------------------------------------
+Section 15.7.45.3:
+Positive-Radius Quotient Formula
+------------------------------------------------------------
+-/
+
+/--
+  For positive xi, the center
+  quotient equals P_theta(xi)/xi.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitiveCenterQuotient_pos
+    (theta : ℝ → ℝ)
+    (xi : ℝ)
+    (hxi : 0 < xi) :
+
+    laneEmdenN3ABPrimitiveCenterQuotient theta xi =
+      laneEmdenN3ABPrimitive theta xi / xi := by
+
+  simp [
+    laneEmdenN3ABPrimitiveCenterQuotient,
+    laneEmdenN3ABPrimitive_zero,
+    ne_of_gt hxi
+  ]
+
+/-!
+------------------------------------------------------------
+Section 15.7.45.4:
+Linear Bound for the Center Quotient
+------------------------------------------------------------
+-/
+
+/--
+  The center difference quotient
+  inherits the linear estimate
+  from Section 15.7.44.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitiveCenterQuotient_abs_le
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi ≤ r)
+    (hbound :
+      ∀ s ∈ Set.Icc 0 r,
+        0 ≤ theta s ∧ theta s ≤ 2) :
+
+    |laneEmdenN3ABPrimitiveCenterQuotient theta xi|
+      ≤ (20 / 3 : ℝ) * xi := by
+
+  rw [
+    laneEmdenN3ABPrimitiveCenterQuotient_pos
+      theta xi hxi
+  ]
+
+  exact
+    laneEmdenN3ABPrimitive_div_abs_le_linear
+      theta hcont r xi hxi hxir hbound
+
+/-!
+------------------------------------------------------------
+Section 15.7.45.5:
+Eventual Linear Bound Near Zero
+------------------------------------------------------------
+-/
+
+/--
+  The center quotient satisfies
+  the linear estimate eventually
+  in the right neighborhood of zero.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitiveCenterQuotient_eventually_bound
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r : ℝ)
+    (hr : 0 < r)
+    (hbound :
+      ∀ s ∈ Set.Icc 0 r,
+        0 ≤ theta s ∧ theta s ≤ 2) :
+
+    ∀ᶠ xi in nhdsWithin (0 : ℝ) (Set.Ici 0),
+      |laneEmdenN3ABPrimitiveCenterQuotient theta xi|
+        ≤ (20 / 3 : ℝ) * xi := by
+
+  have hr_mem :
+      Set.Iio r ∈ nhds (0 : ℝ) := by
+
+    exact isOpen_Iio.mem_nhds hr
+
+  filter_upwards
+    [self_mem_nhdsWithin,
+      nhdsWithin_le_nhds hr_mem]
+    with xi hxi0 hxir
+
+  rcases eq_or_lt_of_le hxi0 with hzero | hpos
+
+  · subst xi
+
+    simp [laneEmdenN3ABPrimitiveCenterQuotient_zero]
+
+  · exact
+      laneEmdenN3ABPrimitiveCenterQuotient_abs_le
+        theta hcont r xi
+        hpos (le_of_lt hxir) hbound
+
+/-!
+------------------------------------------------------------
+Section 15.7.45.6:
+Comparison Function Tends to Zero
+------------------------------------------------------------
+-/
+
+/--
+  The linear comparison function
+  tends to zero from the right.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitive_linearComparison_tendsto_zero :
+
+    Filter.Tendsto
+      (fun xi : ℝ => (20 / 3 : ℝ) * xi)
+      (nhdsWithin (0 : ℝ) (Set.Ici 0))
+      (nhds (0 : ℝ)) := by
+
+  have h :
+      Filter.Tendsto
+        (fun xi : ℝ => (20 / 3 : ℝ) * xi)
+        (nhds (0 : ℝ))
+        (nhds ((20 / 3 : ℝ) * 0)) := by
+
+    exact
+      (continuous_const.mul continuous_id).tendsto 0
+
+  simpa using
+    h.mono_left nhdsWithin_le_nhds
+
+/-!
+------------------------------------------------------------
+Section 15.7.45.7:
+Absolute Difference Quotient Tends to Zero
+------------------------------------------------------------
+-/
+
+/--
+  The absolute value of the
+  center difference quotient
+  tends to zero from the right.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitiveCenterQuotient_abs_tendsto_zero
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r : ℝ)
+    (hr : 0 < r)
+    (hbound :
+      ∀ s ∈ Set.Icc 0 r,
+        0 ≤ theta s ∧ theta s ≤ 2) :
+
+    Filter.Tendsto
+      (fun xi : ℝ =>
+        |laneEmdenN3ABPrimitiveCenterQuotient theta xi|)
+      (nhdsWithin (0 : ℝ) (Set.Ici 0))
+      (nhds (0 : ℝ)) := by
+
+  have hnonneg :
+      ∀ᶠ xi in nhdsWithin (0 : ℝ) (Set.Ici 0),
+        0 ≤
+          |laneEmdenN3ABPrimitiveCenterQuotient theta xi| := by
+
+    filter_upwards [] with xi
+    exact abs_nonneg _
+
+  have hupper :=
+    laneEmdenN3ABPrimitiveCenterQuotient_eventually_bound
+      theta hcont r hr hbound
+
+  exact
+    squeeze_zero'
+      hnonneg
+      hupper
+      laneEmdenN3ABPrimitive_linearComparison_tendsto_zero
+
+/-!
+------------------------------------------------------------
+Section 15.7.45.8:
+Right Difference-Quotient Limit
+------------------------------------------------------------
+-/
+
+/--
+  The center difference quotient
+  tends to zero from the right.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitiveCenterQuotient_tendsto_zero_right
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r : ℝ)
+    (hr : 0 < r)
+    (hbound :
+      ∀ s ∈ Set.Icc 0 r,
+        0 ≤ theta s ∧ theta s ≤ 2) :
+
+    Filter.Tendsto
+      (laneEmdenN3ABPrimitiveCenterQuotient theta)
+      (nhdsWithin (0 : ℝ) (Set.Ici 0))
+      (nhds (0 : ℝ)) := by
+
+  apply
+    tendsto_zero_iff_norm_tendsto_zero.mpr
+
+  simpa only [Real.norm_eq_abs] using
+    laneEmdenN3ABPrimitiveCenterQuotient_abs_tendsto_zero
+      theta hcont r hr hbound
+
+/-!
+------------------------------------------------------------
+Section 15.7.45.9:
+Right-Continuity of the Center Quotient
+------------------------------------------------------------
+-/
+
+/--
+  The center difference quotient
+  is continuous from the right
+  at zero.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitiveCenterQuotient_continuousWithinAt_zero
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r : ℝ)
+    (hr : 0 < r)
+    (hbound :
+      ∀ s ∈ Set.Icc 0 r,
+        0 ≤ theta s ∧ theta s ≤ 2) :
+
+    ContinuousWithinAt
+      (laneEmdenN3ABPrimitiveCenterQuotient theta)
+      (Set.Ici 0)
+      0 := by
+
+  rw [ContinuousWithinAt]
+
+  rw [laneEmdenN3ABPrimitiveCenterQuotient_zero]
+
+  exact
+    laneEmdenN3ABPrimitiveCenterQuotient_tendsto_zero_right
+      theta hcont r hr hbound
+
+/-!
+------------------------------------------------------------
+Section 15.7.45.10:
+Canonical Right Difference-Quotient Limit
+------------------------------------------------------------
+-/
+
+/--
+  The canonical solution satisfies
+  the right difference-quotient
+  limit for the auxiliary primitive.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_ABPrimitiveCenterQuotient_tendsto_zero :
+
+    Filter.Tendsto
+      (laneEmdenN3ABPrimitiveCenterQuotient
+        laneEmdenN3RealSolution)
+      (nhdsWithin (0 : ℝ) (Set.Ici 0))
+      (nhds (0 : ℝ)) := by
+
+  have hbound :
+      ∀ s ∈ Set.Icc 0 laneEmdenN3Radius,
+        0 ≤ laneEmdenN3RealSolution s ∧
+          laneEmdenN3RealSolution s ≤ 2 := by
+
+    intro s hs
+
+    exact
+      laneEmdenN3RealSolution_bounds
+        s hs.1 hs.2
+
+  exact
+    laneEmdenN3ABPrimitiveCenterQuotient_tendsto_zero_right
+      laneEmdenN3RealSolution
+      laneEmdenN3RealSolution_continuous
+      laneEmdenN3Radius
+      laneEmdenN3Radius_pos
+      hbound
+
+/-!
+------------------------------------------------------------
+Section 15.7.45.11:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3ABPrimitiveCenterQuotient
+
+#check laneEmdenN3ABPrimitiveCenterQuotient_zero
+
+#check laneEmdenN3ABPrimitiveCenterQuotient_pos
+
+#check laneEmdenN3ABPrimitiveCenterQuotient_abs_le
+
+#check laneEmdenN3ABPrimitiveCenterQuotient_eventually_bound
+
+#check laneEmdenN3ABPrimitive_linearComparison_tendsto_zero
+
+#check laneEmdenN3ABPrimitiveCenterQuotient_abs_tendsto_zero
+
+#check laneEmdenN3ABPrimitiveCenterQuotient_tendsto_zero_right
+
+#check laneEmdenN3ABPrimitiveCenterQuotient_continuousWithinAt_zero
+
+#check laneEmdenN3Canonical_ABPrimitiveCenterQuotient_tendsto_zero
+
+/-!
+============================================================
+Section 15.7.45: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  laneEmdenN3ABPrimitiveCenterQuotient
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3ABPrimitiveCenterQuotient_zero
+
+  laneEmdenN3ABPrimitiveCenterQuotient_pos
+
+  laneEmdenN3ABPrimitiveCenterQuotient_abs_le
+
+  laneEmdenN3ABPrimitiveCenterQuotient_eventually_bound
+
+  laneEmdenN3ABPrimitive_linearComparison_tendsto_zero
+
+  laneEmdenN3ABPrimitiveCenterQuotient_abs_tendsto_zero
+
+  laneEmdenN3ABPrimitiveCenterQuotient_tendsto_zero_right
+
+  laneEmdenN3ABPrimitiveCenterQuotient_continuousWithinAt_zero
+
+  laneEmdenN3Canonical_ABPrimitiveCenterQuotient_tendsto_zero
+
+MATHEMATICAL SCOPE:
+
+  The auxiliary primitive has
+  a right difference-quotient
+  limit equal to zero.
+
+  The result applies to continuous
+  theta satisfying the stated
+  bounds on [0,r].
+
+  The canonical solution satisfies
+  the same right-sided limit.
+
+  No two-sided HasDerivAt theorem
+  is asserted.
+
+FORMAL_OPEN:
+
+  Establish negative-radius
+  quadratic estimates.
+
+  Prove the two-sided difference
+  quotient limit.
+
+  Establish HasDerivAt P_theta 0 0.
+
+  Remove hprimitive from the
+  nested-integral bridge.
+
+  Connect to fixed-point uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
