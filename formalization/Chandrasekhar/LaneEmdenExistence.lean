@@ -25397,5 +25397,256 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.50:
+Removing the Primitive Derivative Assumption
+from the Fixed-Point Bridge
+============================================================
+
+Purpose:
+
+Use the derivative theorem from
+Section 15.7.49 to eliminate the
+explicit hprimitive assumption
+in Section 15.7.42.
+
+The resulting fixed-point equation
+holds on [0,r) under:
+
+1. Local ODE conditions.
+2. Interior bridge regularity.
+3. Positive differentiability.
+4. Explicit negative-radius bounds.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.50.1:
+Primitive Derivative Bridge on [0,r)
+------------------------------------------------------------
+-/
+
+/--
+  The auxiliary primitive derivative
+  condition required by Section 15.7.42
+  follows from the established
+  positive and negative interval bounds.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitive_derivativeBridge_Ioo
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hnegative :
+      LaneEmdenN3NegativeBoundsOn
+        theta laneEmdenN3Radius) :
+
+    ∀ xi ∈ Set.Ioo 0 laneEmdenN3Radius,
+      ∀ t ∈ Set.uIcc 0 xi,
+        HasDerivAt
+          (laneEmdenN3ABPrimitive theta)
+          (laneEmdenN3RegularizedDerivative theta t)
+          t := by
+
+  intro xi hxi
+
+  have hpositive :=
+    laneEmdenN3LocalODE_bounds_Icc
+      theta hlocal
+
+  exact
+    laneEmdenN3ABPrimitive_hasDerivAt_initial
+      theta
+      hlocal.1
+      laneEmdenN3Radius
+      xi
+      laneEmdenN3Radius_pos
+      (le_of_lt hxi.1)
+      hxi.2
+      hpositive
+      hnegative
+
+/-!
+------------------------------------------------------------
+Section 15.7.50.2:
+Fixed-Point Equation without hprimitive
+------------------------------------------------------------
+-/
+
+/--
+  The regularized fixed-point equation
+  holds throughout [0,r).
+
+  The explicit primitive derivative
+  assumption has been eliminated.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_fixedPoint_Ico_of_negativeBounds
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hbridge :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hreg :
+      LaneEmdenN3PositiveDifferentiable theta)
+    (hnegative :
+      LaneEmdenN3NegativeBoundsOn
+        theta laneEmdenN3Radius) :
+
+    ∀ xi ∈ Set.Ico 0 laneEmdenN3Radius,
+      theta xi =
+        laneEmdenN3Operator theta xi := by
+
+  have hprimitive :=
+    laneEmdenN3ABPrimitive_derivativeBridge_Ioo
+      theta hlocal hnegative
+
+  exact
+    laneEmdenN3LocalODE_fixedPoint_Ico_of_primitive
+      theta hlocal hbridge hreg hprimitive
+
+/-!
+------------------------------------------------------------
+Section 15.7.50.3:
+Pointwise Fixed-Point Equation
+------------------------------------------------------------
+-/
+
+/--
+  The fixed-point equation holds
+  at every specified radius in [0,r).
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_fixedPoint_pointwise
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hbridge :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hreg :
+      LaneEmdenN3PositiveDifferentiable theta)
+    (hnegative :
+      LaneEmdenN3NegativeBoundsOn
+        theta laneEmdenN3Radius)
+    (xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    theta xi =
+      laneEmdenN3Operator theta xi := by
+
+  exact
+    laneEmdenN3LocalODE_fixedPoint_Ico_of_negativeBounds
+      theta hlocal hbridge hreg hnegative
+      xi ⟨hxi, hxir⟩
+
+/-!
+------------------------------------------------------------
+Section 15.7.50.4:
+Canonical Fixed-Point Equation
+------------------------------------------------------------
+-/
+
+/--
+  The canonical solution satisfies
+  the original regularized fixed-point
+  equation on [0,r].
+
+  This is already available from
+  the original fixed-point construction.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_fixedPoint_Icc :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      laneEmdenN3RealSolution xi =
+        laneEmdenN3Operator
+          laneEmdenN3RealSolution xi := by
+
+  intro xi hxi
+
+  exact
+    laneEmdenN3RealSolution_integral_eq
+      xi hxi.1 hxi.2
+
+/-!
+------------------------------------------------------------
+Section 15.7.50.5:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3ABPrimitive_derivativeBridge_Ioo
+
+#check laneEmdenN3LocalODE_fixedPoint_Ico_of_negativeBounds
+
+#check laneEmdenN3LocalODE_fixedPoint_pointwise
+
+#check laneEmdenN3Canonical_fixedPoint_Icc
+
+/-!
+============================================================
+Section 15.7.50: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3ABPrimitive_derivativeBridge_Ioo
+
+  laneEmdenN3LocalODE_fixedPoint_Ico_of_negativeBounds
+
+  laneEmdenN3LocalODE_fixedPoint_pointwise
+
+  laneEmdenN3Canonical_fixedPoint_Icc
+
+MATHEMATICAL SCOPE:
+
+  The primitive derivative bridge
+  is obtained from established
+  differentiability results.
+
+  The explicit hprimitive assumption
+  is eliminated.
+
+  The fixed-point equation holds
+  for admissible candidates on [0,r).
+
+  Positive differentiability and
+  negative-radius bounds remain
+  explicit assumptions.
+
+  The canonical solution satisfies
+  the fixed-point equation on [0,r].
+
+FORMAL_OPEN:
+
+  Remove the negative-radius bound
+  using local continuity.
+
+  Extend candidate fixed-point
+  identity to the right endpoint.
+
+  Connect candidate fixed points
+  to the existing uniqueness theorem.
+
+  Broader local ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
+
    
 end Chandrasekhar.LaneEmdenExistence
