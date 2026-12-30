@@ -33574,5 +33574,488 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.66:
+Equivalence of Local Derivative Boundedness
+and Quadratic Flux Control
+============================================================
+
+Purpose:
+
+Establish the equivalence between:
+
+1. Local boundedness of deriv theta.
+2. Quadratic control of the
+   original radial flux.
+
+The forward implication is proved
+directly from the definition
+
+  J_theta(x) = x^2 * deriv theta x.
+
+The reverse implication was
+established in Section 15.7.65.
+
+This section also consolidates
+the resulting central flux
+regularity and uniqueness interfaces.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.66.1:
+Pointwise Quadratic Flux Bound
+------------------------------------------------------------
+-/
+
+/--
+  A pointwise bound on deriv theta
+  implies a quadratic bound on
+  the original flux.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3OriginalFlux_abs_le_of_derivBound
+    (theta : ℝ → ℝ)
+    (x M : ℝ)
+    (hM : 0 ≤ M)
+    (hderiv : |deriv theta x| ≤ M) :
+
+    |laneEmdenN3OriginalFlux theta x|
+      ≤ M * x ^ 2 := by
+
+  unfold laneEmdenN3OriginalFlux
+
+  rw [abs_mul]
+
+  rw [abs_of_nonneg (sq_nonneg x)]
+
+  calc
+    x ^ 2 * |deriv theta x|
+        ≤ x ^ 2 * M :=
+          mul_le_mul_of_nonneg_left
+            hderiv (sq_nonneg x)
+
+    _ = M * x ^ 2 := by
+      ring
+
+/-!
+------------------------------------------------------------
+Section 15.7.66.2:
+Local Boundedness Implies Quadratic Flux Control
+------------------------------------------------------------
+-/
+
+/--
+  Local boundedness of deriv theta
+  implies quadratic control of
+  the original radial flux.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_derivLocallyBounded_implies_fluxQuadratic
+    (theta : ℝ → ℝ)
+    (hbounded :
+      LaneEmdenN3DerivLocallyBoundedAtZero theta) :
+
+    LaneEmdenN3OriginalFluxQuadraticBoundAtZero theta := by
+
+  obtain ⟨delta, M, hdelta, hM, hbound⟩ :=
+    hbounded
+
+  refine ⟨delta, M, hdelta, hM, ?_⟩
+
+  intro x hxne hx
+
+  have hderiv :
+      |deriv theta x| ≤ M :=
+    hbound x hx
+
+  exact
+    laneEmdenN3OriginalFlux_abs_le_of_derivBound
+      theta x M hM hderiv
+
+/-!
+------------------------------------------------------------
+Section 15.7.66.3:
+Equivalence of Central Boundedness Conditions
+------------------------------------------------------------
+-/
+
+/--
+  Local boundedness of deriv theta
+  is equivalent to quadratic
+  control of the original flux.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_derivLocallyBounded_iff_fluxQuadratic
+    (theta : ℝ → ℝ) :
+
+    LaneEmdenN3DerivLocallyBoundedAtZero theta
+      ↔
+    LaneEmdenN3OriginalFluxQuadraticBoundAtZero theta := by
+
+  constructor
+
+  · intro hbounded
+
+    exact
+      laneEmdenN3_derivLocallyBounded_implies_fluxQuadratic
+        theta hbounded
+
+  · intro hquadratic
+
+    exact
+      laneEmdenN3_fluxQuadratic_implies_derivLocallyBounded
+        theta hquadratic
+
+/-!
+------------------------------------------------------------
+Section 15.7.66.4:
+Central Derivative Continuity Implies Quadratic Control
+------------------------------------------------------------
+-/
+
+/--
+  Continuity of deriv theta
+  at the center implies
+  quadratic flux control.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CentralDerivContinuous_implies_fluxQuadratic
+    (theta : ℝ → ℝ)
+    (hcont :
+      LaneEmdenN3CentralDerivContinuous theta) :
+
+    LaneEmdenN3OriginalFluxQuadraticBoundAtZero theta := by
+
+  have hbounded :=
+    laneEmdenN3CentralDerivContinuous_implies_locallyBounded
+      theta hcont
+
+  exact
+    laneEmdenN3_derivLocallyBounded_implies_fluxQuadratic
+      theta hbounded
+
+/-!
+------------------------------------------------------------
+Section 15.7.66.5:
+Central Second-Order Regularity Implies Quadratic Control
+------------------------------------------------------------
+-/
+
+/--
+  Central second-order regularity
+  implies quadratic flux control
+  through derivative continuity.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CentralSecondRegular_implies_fluxQuadratic
+    (theta : ℝ → ℝ)
+    (hsecond :
+      LaneEmdenN3CentralSecondRegular theta) :
+
+    LaneEmdenN3OriginalFluxQuadraticBoundAtZero theta := by
+
+  have hcont :=
+    laneEmdenN3CentralSecondRegular_implies_derivContinuous
+      theta hsecond
+
+  exact
+    laneEmdenN3CentralDerivContinuous_implies_fluxQuadratic
+      theta hcont
+
+/-!
+------------------------------------------------------------
+Section 15.7.66.6:
+Central Flux Derivative from Local Boundedness
+------------------------------------------------------------
+-/
+
+/--
+  Local boundedness provides
+  the central flux derivative
+  certificate.
+
+  This restates the established
+  result through the quadratic
+  flux interface.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3OriginalFlux_hasDerivAt_zero_via_quadratic
+    (theta : ℝ → ℝ)
+    (hbounded :
+      LaneEmdenN3DerivLocallyBoundedAtZero theta) :
+
+    LaneEmdenN3OriginalFluxHasDerivAtZero theta := by
+
+  have hquadratic :=
+    laneEmdenN3_derivLocallyBounded_implies_fluxQuadratic
+      theta hbounded
+
+  exact
+    laneEmdenN3OriginalFlux_hasDerivAt_zero_of_quadraticBound
+      theta hquadratic
+
+/-!
+------------------------------------------------------------
+Section 15.7.66.7:
+Unified Central Regularity Predicate
+------------------------------------------------------------
+-/
+
+/--
+  A unified central regularity
+  condition based on local
+  boundedness of deriv theta.
+
+  [FORMAL_DEF]
+-/
+def LaneEmdenN3CentralFluxRegularity
+    (theta : ℝ → ℝ) : Prop :=
+
+  LaneEmdenN3DerivLocallyBoundedAtZero theta
+
+/-!
+------------------------------------------------------------
+Section 15.7.66.8:
+Unified Regularity and Quadratic Flux Control
+------------------------------------------------------------
+-/
+
+/--
+  The unified central regularity
+  predicate is equivalent to
+  quadratic flux control.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CentralFluxRegularity_iff_quadratic
+    (theta : ℝ → ℝ) :
+
+    LaneEmdenN3CentralFluxRegularity theta
+      ↔
+    LaneEmdenN3OriginalFluxQuadraticBoundAtZero theta := by
+
+  exact
+    laneEmdenN3_derivLocallyBounded_iff_fluxQuadratic
+      theta
+
+/-!
+------------------------------------------------------------
+Section 15.7.66.9:
+Unified Regularity Gives Central Flux Derivative
+------------------------------------------------------------
+-/
+
+/--
+  Unified central regularity
+  implies that the original
+  flux has derivative zero
+  at the center.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CentralFluxRegularity_hasDerivAt_zero
+    (theta : ℝ → ℝ)
+    (hcentral :
+      LaneEmdenN3CentralFluxRegularity theta) :
+
+    LaneEmdenN3OriginalFluxHasDerivAtZero theta := by
+
+  exact
+    laneEmdenN3OriginalFlux_hasDerivAt_zero_of_locallyBounded
+      theta hcentral
+
+/-!
+------------------------------------------------------------
+Section 15.7.66.10:
+Integrated Flux Identity
+------------------------------------------------------------
+-/
+
+/--
+  The integrated flux identity
+  follows from the unified
+  central regularity condition
+  and the established positive
+  second-order ODE assumptions.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_fluxIdentity_of_centralFluxRegularity
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hcentral :
+      LaneEmdenN3CentralFluxRegularity theta) :
+
+    LaneEmdenN3PositiveFluxIdentity theta := by
+
+  exact
+    laneEmdenN3LocalODE_fluxIdentity_of_locallyBounded
+      theta hlocal hsecond heq hcentral
+
+/-!
+------------------------------------------------------------
+Section 15.7.66.11:
+Conditional Local Uniqueness
+------------------------------------------------------------
+-/
+
+/--
+  A local ODE candidate satisfying
+  the interior bridge, positive
+  second-order ODE conditions,
+  and unified central regularity
+  agrees with the canonical solution.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_eq_canonical_of_centralFluxRegularity
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hbridge :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hcentral :
+      LaneEmdenN3CentralFluxRegularity theta) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi =
+        laneEmdenN3RealSolution xi := by
+
+  exact
+    laneEmdenN3LocalODE_eq_canonical_of_locallyBounded
+      theta hlocal hbridge
+      hsecond heq hcentral
+
+/-!
+------------------------------------------------------------
+Section 15.7.66.12:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3OriginalFlux_abs_le_of_derivBound
+
+#check laneEmdenN3_derivLocallyBounded_implies_fluxQuadratic
+
+#check laneEmdenN3_derivLocallyBounded_iff_fluxQuadratic
+
+#check laneEmdenN3CentralDerivContinuous_implies_fluxQuadratic
+
+#check laneEmdenN3CentralSecondRegular_implies_fluxQuadratic
+
+#check laneEmdenN3OriginalFlux_hasDerivAt_zero_via_quadratic
+
+#check LaneEmdenN3CentralFluxRegularity
+
+#check laneEmdenN3CentralFluxRegularity_iff_quadratic
+
+#check laneEmdenN3CentralFluxRegularity_hasDerivAt_zero
+
+#check laneEmdenN3LocalODE_fluxIdentity_of_centralFluxRegularity
+
+#check laneEmdenN3LocalODE_eq_canonical_of_centralFluxRegularity
+
+/-!
+============================================================
+Section 15.7.66: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  LaneEmdenN3CentralFluxRegularity
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3OriginalFlux_abs_le_of_derivBound
+
+  laneEmdenN3_derivLocallyBounded_implies_fluxQuadratic
+
+  laneEmdenN3_derivLocallyBounded_iff_fluxQuadratic
+
+  laneEmdenN3CentralDerivContinuous_implies_fluxQuadratic
+
+  laneEmdenN3CentralSecondRegular_implies_fluxQuadratic
+
+  laneEmdenN3OriginalFlux_hasDerivAt_zero_via_quadratic
+
+  laneEmdenN3CentralFluxRegularity_iff_quadratic
+
+  laneEmdenN3CentralFluxRegularity_hasDerivAt_zero
+
+  laneEmdenN3LocalODE_fluxIdentity_of_centralFluxRegularity
+
+  laneEmdenN3LocalODE_eq_canonical_of_centralFluxRegularity
+
+MATHEMATICAL SCOPE:
+
+  Local derivative boundedness
+  and quadratic flux control
+  are equivalent.
+
+  Central derivative continuity
+  implies quadratic flux control.
+
+  Central second-order regularity
+  also implies quadratic flux control.
+
+  The unified central regularity
+  condition is sufficient for
+  central flux differentiability.
+
+  Conditional local uniqueness
+  follows under the remaining
+  positive-radius assumptions.
+
+IMPORTANT LIMITATION:
+
+  The unified central regularity
+  condition is not derived from
+  the original local ODE predicate.
+
+  The section consolidates existing
+  sufficient conditions rather than
+  proving unrestricted uniqueness.
+
+FORMAL_OPEN:
+
+  Derive central regularity from
+  the original ODE structure.
+
+  Remove positive second-derivative
+  assumptions where justified.
+
+  Remove interior bridge regularity.
+
+  Unrestricted local ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
