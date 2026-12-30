@@ -18792,5 +18792,447 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.33:
+From Flux Identity to Regularized Derivative Equation
+============================================================
+
+Purpose:
+
+Convert the generalized interior
+flux integral identity into an
+ordinary derivative formula.
+
+For 0 < xi < r:
+
+  xi^2 * theta'(xi) = -B(xi)
+
+implies:
+
+  theta'(xi) = -B(xi) / xi^2
+
+The singular center is handled
+separately.
+
+This section prepares the
+regularized integral equation.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.33.1:
+General Algebraic Flux-to-Derivative Conversion
+------------------------------------------------------------
+-/
+
+/--
+  A flux identity at positive radius
+  determines the ordinary derivative
+  of the underlying function.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_general_deriv_eq_of_flux
+    (theta : ℝ → ℝ)
+    (xi B : ℝ)
+    (hxi : 0 < xi)
+    (hflux :
+      laneEmdenN3Flux theta xi = -B) :
+
+    deriv theta xi = -B / xi ^ 2 := by
+
+  unfold laneEmdenN3Flux at hflux
+
+  have hne : xi ^ 2 ≠ 0 := by
+    exact pow_ne_zero 2 (ne_of_gt hxi)
+
+  apply (eq_div_iff hne).mpr
+
+  nlinarith [hflux]
+
+/-!
+------------------------------------------------------------
+Section 15.7.33.2:
+Derivative Formula for General Local ODE Solutions
+------------------------------------------------------------
+-/
+
+/--
+  Every local ODE solution satisfying
+  the new interior bridge regularity
+  has the expected derivative formula
+  at positive interior radii.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_deriv_eq_negB_div
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hreg :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hcont : Continuous theta)
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    deriv theta xi =
+      -laneEmdenN3IntegralB theta xi /
+        xi ^ 2 := by
+
+  have hflux :=
+    laneEmdenN3LocalODE_flux_integral
+      theta hlocal hreg hcont
+      xi ⟨le_of_lt hxi, hxir⟩
+
+  have hfluxB :
+      laneEmdenN3Flux theta xi =
+        -laneEmdenN3IntegralB theta xi := by
+
+    simpa [
+      laneEmdenN3IntegralB,
+      laneEmdenN3IntegrandB,
+      laneEmdenN3Integrand
+    ] using hflux
+
+  exact
+    laneEmdenN3_general_deriv_eq_of_flux
+      theta xi
+      (laneEmdenN3IntegralB theta xi)
+      hxi hfluxB
+
+/-!
+------------------------------------------------------------
+Section 15.7.33.3:
+Regularized Derivative Integrand
+------------------------------------------------------------
+-/
+
+/--
+  Define a total real-valued function
+  representing the derivative formula.
+
+  At the singular center, its value
+  is defined to be zero.
+
+  For nonzero xi, it equals:
+
+    -B(xi) / xi^2
+
+  [FORMAL_DEF]
+-/
+noncomputable def laneEmdenN3RegularizedDerivative
+    (theta : ℝ → ℝ)
+    (xi : ℝ) : ℝ :=
+
+  if xi = 0 then
+    0
+  else
+    -laneEmdenN3IntegralB theta xi /
+      xi ^ 2
+
+/-!
+------------------------------------------------------------
+Section 15.7.33.4:
+Value at the Singular Center
+------------------------------------------------------------
+-/
+
+/--
+  The regularized derivative
+  expression equals zero at xi=0.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RegularizedDerivative_zero
+    (theta : ℝ → ℝ) :
+
+    laneEmdenN3RegularizedDerivative theta 0 = 0 := by
+
+  simp [laneEmdenN3RegularizedDerivative]
+
+/-!
+------------------------------------------------------------
+Section 15.7.33.5:
+Positive-Radius Formula
+------------------------------------------------------------
+-/
+
+/--
+  On positive radii, the
+  regularized derivative expression
+  agrees with the quotient -B/xi^2.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RegularizedDerivative_pos
+    (theta : ℝ → ℝ)
+    (xi : ℝ)
+    (hxi : 0 < xi) :
+
+    laneEmdenN3RegularizedDerivative theta xi =
+      -laneEmdenN3IntegralB theta xi /
+        xi ^ 2 := by
+
+  simp [
+    laneEmdenN3RegularizedDerivative,
+    ne_of_gt hxi
+  ]
+
+/-!
+------------------------------------------------------------
+Section 15.7.33.6:
+General Local Solution Derivative Agreement
+------------------------------------------------------------
+-/
+
+/--
+  The ordinary derivative of a
+  general admissible local solution
+  agrees with the regularized
+  derivative expression throughout
+  the positive interior interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_deriv_eq_regularized_positive
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hreg :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hcont : Continuous theta)
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    deriv theta xi =
+      laneEmdenN3RegularizedDerivative theta xi := by
+
+  rw [
+    laneEmdenN3RegularizedDerivative_pos
+      theta xi hxi
+  ]
+
+  exact
+    laneEmdenN3LocalODE_deriv_eq_negB_div
+      theta hlocal hreg hcont
+      xi hxi hxir
+
+/-!
+------------------------------------------------------------
+Section 15.7.33.7:
+Derivative Agreement at the Center
+------------------------------------------------------------
+-/
+
+/--
+  The local ODE predicate already
+  supplies the central derivative
+  condition theta'(0)=0.
+
+  This agrees with the chosen
+  regularized derivative value.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_deriv_eq_regularized_zero
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    deriv theta 0 =
+      laneEmdenN3RegularizedDerivative theta 0 := by
+
+  rw [laneEmdenN3RegularizedDerivative_zero]
+
+  exact hlocal.2.2.1.deriv
+
+/-!
+------------------------------------------------------------
+Section 15.7.33.8:
+Unified Derivative Agreement on [0,r)
+------------------------------------------------------------
+-/
+
+/--
+  The ordinary derivative of every
+  admissible local ODE solution
+  agrees with the regularized
+  derivative expression on [0,r).
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_deriv_eq_regularized_Ico
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hreg :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hcont : Continuous theta) :
+
+    ∀ xi ∈ Set.Ico 0 laneEmdenN3Radius,
+      deriv theta xi =
+        laneEmdenN3RegularizedDerivative theta xi := by
+
+  intro xi hxi
+
+  by_cases hzero : xi = 0
+
+  · subst xi
+
+    exact
+      laneEmdenN3LocalODE_deriv_eq_regularized_zero
+        theta hlocal
+
+  · have hpos : 0 < xi :=
+      lt_of_le_of_ne hxi.1 (Ne.symm hzero)
+
+    exact
+      laneEmdenN3LocalODE_deriv_eq_regularized_positive
+        theta hlocal hreg hcont
+        xi hpos hxi.2
+
+/-!
+------------------------------------------------------------
+Section 15.7.33.9:
+Canonical Derivative Agreement
+------------------------------------------------------------
+-/
+
+/--
+  The canonical solution satisfies
+  the same regularized derivative
+  formula throughout [0,r).
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_deriv_eq_regularized_Ico :
+
+    ∀ xi ∈ Set.Ico 0 laneEmdenN3Radius,
+      deriv laneEmdenN3RealSolution xi =
+        laneEmdenN3RegularizedDerivative
+          laneEmdenN3RealSolution xi := by
+
+  intro xi hxi
+
+  by_cases hzero : xi = 0
+
+  · subst xi
+
+    rw [laneEmdenN3RegularizedDerivative_zero]
+
+    exact laneEmdenN3RealSolution_deriv_zero
+
+  · have hpos : 0 < xi :=
+      lt_of_le_of_ne hxi.1 (Ne.symm hzero)
+
+    rw [
+      laneEmdenN3RegularizedDerivative_pos
+        laneEmdenN3RealSolution xi hpos
+    ]
+
+    exact
+      laneEmdenN3Canonical_deriv_eq_negB_div
+        xi hpos hxi.2
+
+/-!
+------------------------------------------------------------
+Section 15.7.33.10:
+Evidence and Dependency Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_general_deriv_eq_of_flux
+
+#check laneEmdenN3LocalODE_deriv_eq_negB_div
+
+#check laneEmdenN3RegularizedDerivative
+
+#check laneEmdenN3RegularizedDerivative_zero
+
+#check laneEmdenN3RegularizedDerivative_pos
+
+#check laneEmdenN3LocalODE_deriv_eq_regularized_positive
+
+#check laneEmdenN3LocalODE_deriv_eq_regularized_zero
+
+#check laneEmdenN3LocalODE_deriv_eq_regularized_Ico
+
+#check laneEmdenN3Canonical_deriv_eq_regularized_Ico
+
+/-!
+============================================================
+Section 15.7.33: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3_general_deriv_eq_of_flux
+
+  laneEmdenN3LocalODE_deriv_eq_negB_div
+
+  laneEmdenN3RegularizedDerivative_zero
+
+  laneEmdenN3RegularizedDerivative_pos
+
+  laneEmdenN3LocalODE_deriv_eq_regularized_positive
+
+  laneEmdenN3LocalODE_deriv_eq_regularized_zero
+
+  laneEmdenN3LocalODE_deriv_eq_regularized_Ico
+
+  laneEmdenN3Canonical_deriv_eq_regularized_Ico
+
+FORMAL_DEF:
+
+  laneEmdenN3RegularizedDerivative
+
+MATHEMATICAL SCOPE:
+
+  The flux integral identity implies
+  the ordinary derivative quotient
+  formula at positive radii.
+
+  The regularized derivative is
+  explicitly defined at zero.
+
+  General admissible local solutions
+  satisfy derivative agreement
+  throughout [0,r).
+
+  The canonical solution satisfies
+  the same derivative agreement.
+
+FORMAL_OPEN:
+
+  Prove continuity of the
+  regularized derivative at zero.
+
+  Establish interval integrability
+  of the regularized derivative.
+
+  Apply FTC to theta on [0,xi].
+
+  Derive the regularized integral
+  equation for arbitrary candidates.
+
+  Connect the integral equation
+  to the existing fixed-point
+  uniqueness theorem.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
