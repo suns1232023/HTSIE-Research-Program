@@ -18399,5 +18399,398 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.32:
+Closed-Endpoint Auxiliary Flux Integral Identity
+============================================================
+
+Purpose:
+
+Extend the interior flux integral
+identity to the right endpoint
+through a globally C1 auxiliary flux.
+
+Assumptions:
+
+1. theta satisfies the local ODE.
+2. theta satisfies the new interior
+   bridge regularity predicate.
+3. theta is continuous.
+
+The auxiliary flux Fhat satisfies:
+
+  Fhat(xi) = J(xi)
+
+on [0,r).
+
+The interior identity gives:
+
+  Fhat(xi) = -B(xi)
+
+on [0,r).
+
+By continuity at r:
+
+  Fhat(r) = -B(r)
+
+No equality between J(r) and Fhat(r)
+is asserted.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.32.1:
+Continuity of the General Auxiliary Integral
+------------------------------------------------------------
+-/
+
+/--
+  The auxiliary integral B is
+  continuous at the right endpoint
+  whenever theta is continuous.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_general_B_continuousAt_right
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta) :
+
+    ContinuousAt
+      (laneEmdenN3IntegralB theta)
+      laneEmdenN3Radius := by
+
+  exact
+    (laneEmdenN3IntegralB_hasDerivAt_of_continuous
+      theta hcont laneEmdenN3Radius).continuousAt
+
+/-!
+------------------------------------------------------------
+Section 15.7.32.2:
+Interior Identity for the Auxiliary Extension
+------------------------------------------------------------
+-/
+
+/--
+  Any extension witness supplied
+  by the new bridge agrees with
+  negative B on [0,r).
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_extension_eq_negB_Ico
+    (theta Fhat : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hreg :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hcont : Continuous theta)
+    (heq :
+      ∀ xi ∈ Set.Ico 0 laneEmdenN3Radius,
+        laneEmdenN3Flux theta xi = Fhat xi) :
+
+    ∀ xi ∈ Set.Ico 0 laneEmdenN3Radius,
+      Fhat xi =
+        -laneEmdenN3IntegralB theta xi := by
+
+  intro xi hxi
+
+  have hflux :=
+    laneEmdenN3LocalODE_flux_integral
+      theta hlocal hreg hcont
+      xi hxi
+
+  have hvalue := heq xi hxi
+
+  rw [← hvalue]
+
+  simpa [laneEmdenN3IntegralB,
+    laneEmdenN3IntegrandB,
+    laneEmdenN3Integrand] using hflux
+
+/-!
+------------------------------------------------------------
+Section 15.7.32.3:
+Eventual Equality Approaching the Right Endpoint
+------------------------------------------------------------
+-/
+
+/--
+  The auxiliary extension agrees
+  eventually with negative B as
+  xi approaches r from the left.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_extension_eventuallyEq_left
+    (theta Fhat : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hreg :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hcont : Continuous theta)
+    (heq :
+      ∀ xi ∈ Set.Ico 0 laneEmdenN3Radius,
+        laneEmdenN3Flux theta xi = Fhat xi) :
+
+    Fhat
+      =ᶠ[
+        nhdsWithin laneEmdenN3Radius
+          (Set.Iio laneEmdenN3Radius)
+      ]
+      (fun xi : ℝ =>
+        -laneEmdenN3IntegralB theta xi) := by
+
+  have hpos :
+      Set.Ioi (0 : ℝ) ∈
+        nhds laneEmdenN3Radius := by
+
+    exact
+      isOpen_Ioi.mem_nhds
+        laneEmdenN3Radius_pos
+
+  filter_upwards
+    [self_mem_nhdsWithin,
+      nhdsWithin_le_nhds hpos]
+    with xi hxir hxi
+
+  exact
+    laneEmdenN3LocalODE_extension_eq_negB_Ico
+      theta Fhat hlocal hreg hcont heq
+      xi ⟨le_of_lt hxi, hxir⟩
+
+/-!
+------------------------------------------------------------
+Section 15.7.32.4:
+Closed-Endpoint Auxiliary Flux Identity
+------------------------------------------------------------
+-/
+
+/--
+  The auxiliary C1 flux extension
+  satisfies the integral identity
+  at the closed right endpoint.
+
+  This theorem does not claim that
+  the original flux has the same
+  endpoint value.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_extension_integral_right
+    (theta Fhat : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hreg :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hcont : Continuous theta)
+    (hFdiff : Differentiable ℝ Fhat)
+    (heq :
+      ∀ xi ∈ Set.Ico 0 laneEmdenN3Radius,
+        laneEmdenN3Flux theta xi = Fhat xi) :
+
+    Fhat laneEmdenN3Radius =
+      -laneEmdenN3IntegralB
+        theta laneEmdenN3Radius := by
+
+  have hFleft :
+      Filter.Tendsto
+        Fhat
+        (nhdsWithin laneEmdenN3Radius
+          (Set.Iio laneEmdenN3Radius))
+        (nhds (Fhat laneEmdenN3Radius)) := by
+
+    exact
+      ((hFdiff laneEmdenN3Radius).continuousAt.tendsto).mono_left
+        nhdsWithin_le_nhds
+
+  have hBleft :
+      Filter.Tendsto
+        (fun xi : ℝ =>
+          -laneEmdenN3IntegralB theta xi)
+        (nhdsWithin laneEmdenN3Radius
+          (Set.Iio laneEmdenN3Radius))
+        (nhds
+          (-laneEmdenN3IntegralB
+            theta laneEmdenN3Radius)) := by
+
+    exact
+      ((laneEmdenN3_general_B_continuousAt_right
+        theta hcont).neg.tendsto).mono_left
+          nhdsWithin_le_nhds
+
+  have heventually :=
+    laneEmdenN3LocalODE_extension_eventuallyEq_left
+      theta Fhat hlocal hreg hcont heq
+
+  have hFlimit :
+      Filter.Tendsto
+        Fhat
+        (nhdsWithin laneEmdenN3Radius
+          (Set.Iio laneEmdenN3Radius))
+        (nhds
+          (-laneEmdenN3IntegralB
+            theta laneEmdenN3Radius)) := by
+
+    exact hBleft.congr' heventually.symm
+
+  haveI :
+      NeBot
+        (nhdsWithin laneEmdenN3Radius
+          (Set.Iio laneEmdenN3Radius)) := by
+
+    infer_instance
+
+  exact tendsto_nhds_unique hFleft hFlimit
+
+/-!
+------------------------------------------------------------
+Section 15.7.32.5:
+Existence of a Closed-Endpoint Extension Witness
+------------------------------------------------------------
+-/
+
+/--
+  Every admissible candidate has
+  a globally C1 auxiliary flux
+  satisfying the integral identity
+  at the right endpoint.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_exists_extension_integral_right
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hreg :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hcont : Continuous theta) :
+
+    ∃ Fhat : ℝ → ℝ,
+      Differentiable ℝ Fhat
+      ∧
+      Continuous (deriv Fhat)
+      ∧
+      (∀ xi ∈ Set.Ico 0 laneEmdenN3Radius,
+        laneEmdenN3Flux theta xi = Fhat xi)
+      ∧
+      Fhat laneEmdenN3Radius =
+        -laneEmdenN3IntegralB
+          theta laneEmdenN3Radius := by
+
+  obtain ⟨Fhat, hdiff, hderivCont, heq, hderivEq⟩ :=
+    hreg.extension
+
+  refine ⟨Fhat, hdiff, hderivCont, heq, ?_⟩
+
+  exact
+    laneEmdenN3LocalODE_extension_integral_right
+      theta Fhat
+      hlocal hreg hcont
+      hdiff heq
+
+/-!
+------------------------------------------------------------
+Section 15.7.32.6:
+Canonical Extension Endpoint Identity
+------------------------------------------------------------
+-/
+
+/--
+  The canonical auxiliary flux
+  satisfies the closed-endpoint
+  integral identity.
+
+  This uses the already verified
+  canonical extension definition.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_extension_integral_right :
+
+    laneEmdenN3CanonicalFluxExtension
+      laneEmdenN3Radius =
+    -laneEmdenN3IntegralB
+      laneEmdenN3RealSolution
+      laneEmdenN3Radius := by
+
+  exact
+    laneEmdenN3CanonicalFluxExtension_right
+
+/-!
+------------------------------------------------------------
+Section 15.7.32.7:
+Evidence and Dependency Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_general_B_continuousAt_right
+
+#check laneEmdenN3LocalODE_extension_eq_negB_Ico
+
+#check laneEmdenN3LocalODE_extension_eventuallyEq_left
+
+#check laneEmdenN3LocalODE_extension_integral_right
+
+#check laneEmdenN3LocalODE_exists_extension_integral_right
+
+#check laneEmdenN3Canonical_extension_integral_right
+
+/-!
+============================================================
+Section 15.7.32: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3_general_B_continuousAt_right
+
+  laneEmdenN3LocalODE_extension_eq_negB_Ico
+
+  laneEmdenN3LocalODE_extension_eventuallyEq_left
+
+  laneEmdenN3LocalODE_extension_integral_right
+
+  laneEmdenN3LocalODE_exists_extension_integral_right
+
+  laneEmdenN3Canonical_extension_integral_right
+
+MATHEMATICAL SCOPE:
+
+  The auxiliary flux satisfies
+  the integral identity at r.
+
+  The result applies to arbitrary
+  candidates satisfying the local ODE,
+  continuity, and the new bridge
+  regularity predicate.
+
+  No equality between the original
+  flux J(r) and auxiliary flux Fhat(r)
+  is asserted.
+
+FORMAL_OPEN:
+
+  Derive the regularized integral
+  equation for arbitrary candidates.
+
+  Connect the new bridge to the
+  local uniqueness framework.
+
+  Broader local ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
