@@ -30414,5 +30414,554 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.60:
+Integrated Flux Identity from a Differentiable Flux
+============================================================
+
+Purpose:
+
+Derive the integrated Lane-Emden
+flux identity using the fundamental
+theorem of calculus.
+
+The proof requires a genuine
+HasDerivAt certificate for the
+flux function on the closed interval.
+
+The source integrability requirement
+is supplied by Section 15.7.58.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.60.1:
+Original Lane-Emden Flux
+------------------------------------------------------------
+-/
+
+/--
+  The original radial flux:
+
+    J_theta(xi) = xi^2 * deriv theta xi
+
+  [FORMAL_DEF]
+-/
+noncomputable def laneEmdenN3OriginalFlux
+    (theta : ℝ → ℝ)
+    (xi : ℝ) : ℝ :=
+
+  xi ^ 2 * deriv theta xi
+
+/-!
+------------------------------------------------------------
+Section 15.7.60.2:
+Flux at the Origin
+------------------------------------------------------------
+-/
+
+/--
+  The original flux vanishes
+  at the origin by its definition.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3OriginalFlux_zero
+    (theta : ℝ → ℝ) :
+
+    laneEmdenN3OriginalFlux theta 0 = 0 := by
+
+  simp [laneEmdenN3OriginalFlux]
+
+/-!
+------------------------------------------------------------
+Section 15.7.60.3:
+Flux Derivative Certificate
+------------------------------------------------------------
+-/
+
+/--
+  Genuine derivative certificates
+  for the original flux.
+
+  The derivative equals the negative
+  Lane-Emden source integrand.
+
+  The closed interval is used so
+  that the fundamental theorem
+  of calculus applies directly.
+
+  [FORMAL_DEF]
+-/
+def LaneEmdenN3OriginalFluxHasDerivAt
+    (theta : ℝ → ℝ) : Prop :=
+
+  ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+    HasDerivAt
+      (laneEmdenN3OriginalFlux theta)
+      (-laneEmdenN3Integrand theta xi)
+      xi
+
+/-!
+------------------------------------------------------------
+Section 15.7.60.4:
+Flux Derivative Certificate on Initial Intervals
+------------------------------------------------------------
+-/
+
+/--
+  The global closed-interval
+  flux derivative certificate
+  restricts to every initial
+  interval [0,xi].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3OriginalFlux_hasDerivAt_initial
+    (theta : ℝ → ℝ)
+    (hflux :
+      LaneEmdenN3OriginalFluxHasDerivAt theta)
+    (xi : ℝ)
+    (hxi :
+      xi ∈ Set.Icc 0 laneEmdenN3Radius) :
+
+    ∀ s ∈ Set.Icc 0 xi,
+      HasDerivAt
+        (laneEmdenN3OriginalFlux theta)
+        (-laneEmdenN3Integrand theta s)
+        s := by
+
+  intro s hs
+
+  apply hflux s
+
+  exact
+    ⟨hs.1, le_trans hs.2 hxi.2⟩
+
+/-!
+------------------------------------------------------------
+Section 15.7.60.5:
+Negative Source Integrability
+------------------------------------------------------------
+-/
+
+/--
+  The negative source integrand
+  is interval integrable.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_negativeSource_intervalIntegrable
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (xi : ℝ)
+    (hxi :
+      xi ∈ Set.Icc 0 laneEmdenN3Radius) :
+
+    IntervalIntegrable
+      (fun s : ℝ =>
+        -laneEmdenN3Integrand theta s)
+      MeasureTheory.volume 0 xi := by
+
+  have hint :=
+    laneEmdenN3LocalODE_integrand_intervalIntegrable
+      theta hlocal xi hxi
+
+  exact hint.neg
+
+/-!
+------------------------------------------------------------
+Section 15.7.60.6:
+Fundamental Theorem for the Original Flux
+------------------------------------------------------------
+-/
+
+/--
+  Integrating the flux derivative
+  recovers the change in flux
+  between zero and xi.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3OriginalFlux_integral_eq_sub
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hflux :
+      LaneEmdenN3OriginalFluxHasDerivAt theta)
+    (xi : ℝ)
+    (hxi :
+      xi ∈ Set.Icc 0 laneEmdenN3Radius) :
+
+    (∫ s in (0 : ℝ)..xi,
+      -laneEmdenN3Integrand theta s)
+      =
+    laneEmdenN3OriginalFlux theta xi -
+      laneEmdenN3OriginalFlux theta 0 := by
+
+  have hderiv :=
+    laneEmdenN3OriginalFlux_hasDerivAt_initial
+      theta hflux xi hxi
+
+  have hint :=
+    laneEmdenN3LocalODE_negativeSource_intervalIntegrable
+      theta hlocal xi hxi
+
+  exact
+    intervalIntegral.integral_eq_sub_of_hasDerivAt
+      hderiv hint
+
+/-!
+------------------------------------------------------------
+Section 15.7.60.7:
+Integrated Flux Identity on [0,r]
+------------------------------------------------------------
+-/
+
+/--
+  The original flux equals
+  the negative source integral
+  throughout the closed interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3OriginalFlux_integral_identity_Icc
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hflux :
+      LaneEmdenN3OriginalFluxHasDerivAt theta) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      laneEmdenN3OriginalFlux theta xi =
+        - (∫ s in (0 : ℝ)..xi,
+            laneEmdenN3Integrand theta s) := by
+
+  intro xi hxi
+
+  have hint :=
+    laneEmdenN3OriginalFlux_integral_eq_sub
+      theta hlocal hflux xi hxi
+
+  rw [intervalIntegral.integral_neg] at hint
+
+  rw [laneEmdenN3OriginalFlux_zero] at hint
+
+  simp only [sub_zero] at hint
+
+  exact hint.symm
+
+/-!
+------------------------------------------------------------
+Section 15.7.60.8:
+Positive-Radius Flux Identity
+------------------------------------------------------------
+-/
+
+/--
+  Genuine original-flux derivative
+  certificates imply the integrated
+  positive-radius flux identity
+  introduced in Section 15.7.59.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3OriginalFlux_hasDerivAt_implies_fluxIdentity
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hflux :
+      LaneEmdenN3OriginalFluxHasDerivAt theta) :
+
+    LaneEmdenN3PositiveFluxIdentity theta := by
+
+  intro xi hxi
+
+  have hidentity :=
+    laneEmdenN3OriginalFlux_integral_identity_Icc
+      theta hlocal hflux xi
+      ⟨le_of_lt hxi.1, le_of_lt hxi.2⟩
+
+  exact hidentity
+
+/-!
+------------------------------------------------------------
+Section 15.7.60.9:
+Recover Positive Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  Original-flux derivative
+  certificates imply positive
+  differentiability of theta.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_positiveDifferentiable_of_originalFlux
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hflux :
+      LaneEmdenN3OriginalFluxHasDerivAt theta) :
+
+    LaneEmdenN3PositiveDifferentiable theta := by
+
+  have hidentity :=
+    laneEmdenN3OriginalFlux_hasDerivAt_implies_fluxIdentity
+      theta hlocal hflux
+
+  exact
+    laneEmdenN3LocalODE_positiveDifferentiable_of_fluxIdentity
+      theta hlocal hidentity
+
+/-!
+------------------------------------------------------------
+Section 15.7.60.10:
+Closed Fixed-Point Identity
+------------------------------------------------------------
+-/
+
+/--
+  A local ODE candidate satisfying
+  the interior bridge condition
+  and genuine original-flux
+  derivative certificates
+  satisfies the fixed-point equation
+  on the closed radial interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_fixedPoint_Icc_of_originalFlux
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hbridge :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hflux :
+      LaneEmdenN3OriginalFluxHasDerivAt theta) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi =
+        laneEmdenN3Operator theta xi := by
+
+  have hidentity :=
+    laneEmdenN3OriginalFlux_hasDerivAt_implies_fluxIdentity
+      theta hlocal hflux
+
+  exact
+    laneEmdenN3LocalODE_fixedPoint_Icc_of_fluxIdentity
+      theta hlocal hbridge hidentity
+
+/-!
+------------------------------------------------------------
+Section 15.7.60.11:
+Conditional Local Uniqueness
+------------------------------------------------------------
+-/
+
+/--
+  A local ODE candidate satisfying
+  the interior bridge condition
+  and original-flux derivative
+  certificates agrees with the
+  canonical solution on [0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_eq_canonical_of_originalFlux
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hbridge :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hflux :
+      LaneEmdenN3OriginalFluxHasDerivAt theta) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi =
+        laneEmdenN3RealSolution xi := by
+
+  have hidentity :=
+    laneEmdenN3OriginalFlux_hasDerivAt_implies_fluxIdentity
+      theta hlocal hflux
+
+  exact
+    laneEmdenN3LocalODE_eq_canonical_of_fluxIdentity
+      theta hlocal hbridge hidentity
+
+/-!
+------------------------------------------------------------
+Section 15.7.60.12:
+Uniqueness of Two Candidates
+------------------------------------------------------------
+-/
+
+/--
+  Two candidates satisfying the
+  same local ODE, interior bridge,
+  and original-flux derivative
+  conditions agree on [0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_unique_of_originalFlux
+    (theta phi : ℝ → ℝ)
+    (hlocalTheta :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hlocalPhi :
+      IsLaneEmdenN3LocalODESolution phi)
+    (hbridgeTheta :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hbridgePhi :
+      LaneEmdenN3InteriorBridgeRegularOn
+        phi laneEmdenN3Radius)
+    (hfluxTheta :
+      LaneEmdenN3OriginalFluxHasDerivAt theta)
+    (hfluxPhi :
+      LaneEmdenN3OriginalFluxHasDerivAt phi) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi = phi xi := by
+
+  intro xi hxi
+
+  have htheta :=
+    laneEmdenN3LocalODE_eq_canonical_of_originalFlux
+      theta hlocalTheta hbridgeTheta hfluxTheta
+      xi hxi
+
+  have hphi :=
+    laneEmdenN3LocalODE_eq_canonical_of_originalFlux
+      phi hlocalPhi hbridgePhi hfluxPhi
+      xi hxi
+
+  exact htheta.trans hphi.symm
+
+/-!
+------------------------------------------------------------
+Section 15.7.60.13:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3OriginalFlux
+
+#check laneEmdenN3OriginalFlux_zero
+
+#check LaneEmdenN3OriginalFluxHasDerivAt
+
+#check laneEmdenN3OriginalFlux_hasDerivAt_initial
+
+#check laneEmdenN3LocalODE_negativeSource_intervalIntegrable
+
+#check laneEmdenN3OriginalFlux_integral_eq_sub
+
+#check laneEmdenN3OriginalFlux_integral_identity_Icc
+
+#check laneEmdenN3OriginalFlux_hasDerivAt_implies_fluxIdentity
+
+#check laneEmdenN3LocalODE_positiveDifferentiable_of_originalFlux
+
+#check laneEmdenN3LocalODE_fixedPoint_Icc_of_originalFlux
+
+#check laneEmdenN3LocalODE_eq_canonical_of_originalFlux
+
+#check laneEmdenN3LocalODE_unique_of_originalFlux
+
+/-!
+============================================================
+Section 15.7.60: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  laneEmdenN3OriginalFlux
+
+  LaneEmdenN3OriginalFluxHasDerivAt
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3OriginalFlux_zero
+
+  laneEmdenN3OriginalFlux_hasDerivAt_initial
+
+  laneEmdenN3LocalODE_negativeSource_intervalIntegrable
+
+  laneEmdenN3OriginalFlux_integral_eq_sub
+
+  laneEmdenN3OriginalFlux_integral_identity_Icc
+
+  laneEmdenN3OriginalFlux_hasDerivAt_implies_fluxIdentity
+
+  laneEmdenN3LocalODE_positiveDifferentiable_of_originalFlux
+
+  laneEmdenN3LocalODE_fixedPoint_Icc_of_originalFlux
+
+  laneEmdenN3LocalODE_eq_canonical_of_originalFlux
+
+  laneEmdenN3LocalODE_unique_of_originalFlux
+
+MATHEMATICAL SCOPE:
+
+  The original radial flux is
+  explicitly defined.
+
+  The original flux vanishes
+  at the origin.
+
+  Genuine flux derivative
+  certificates allow application
+  of the fundamental theorem
+  of calculus.
+
+  The integrated flux identity
+  follows from these certificates.
+
+  Positive differentiability and
+  conditional local uniqueness follow.
+
+IMPORTANT LIMITATION:
+
+  Original-flux differentiability
+  remains an explicit assumption.
+
+  It has not yet been derived
+  solely from the original
+  local ODE predicate.
+
+FORMAL_OPEN:
+
+  Derive original-flux
+  differentiability from the
+  appropriate ODE regularity.
+
+  Derive the flux derivative
+  equation from the expanded ODE.
+
+  Establish the weakest sufficient
+  central flux regularity.
+
+  Remove remaining interior
+  bridge assumptions.
+
+  Unrestricted local ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
