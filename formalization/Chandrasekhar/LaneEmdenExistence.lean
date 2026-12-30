@@ -27619,5 +27619,522 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.55:
+Positive Differentiability and the
+Local ODE Regularity Interface
+============================================================
+
+Purpose:
+
+Clarify the role of positive-radius
+differentiability in the local
+Lane-Emden uniqueness argument.
+
+This section:
+
+1. Establishes elementary derivative
+   and differentiability interfaces.
+
+2. Introduces an explicit regular
+   local ODE candidate predicate.
+
+3. Connects this predicate to the
+   previously proved uniqueness bridge.
+
+4. Avoids deriving differentiability
+   merely from an equation involving
+   the Lean deriv operator.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.55.1:
+HasDerivAt Implies DifferentiableAt
+------------------------------------------------------------
+-/
+
+/--
+  A genuine derivative certificate
+  establishes differentiability.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_hasDerivAt_implies_differentiable
+    (theta : ℝ → ℝ)
+    (xi d : ℝ)
+    (hderiv : HasDerivAt theta d xi) :
+
+    DifferentiableAt ℝ theta xi := by
+
+  exact hderiv.differentiableAt
+
+/-!
+------------------------------------------------------------
+Section 15.7.55.2:
+Derivative Value from HasDerivAt
+------------------------------------------------------------
+-/
+
+/--
+  A genuine derivative certificate
+  identifies the value returned by
+  the Lean deriv operator.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_hasDerivAt_deriv_eq
+    (theta : ℝ → ℝ)
+    (xi d : ℝ)
+    (hderiv : HasDerivAt theta d xi) :
+
+    deriv theta xi = d := by
+
+  exact hderiv.deriv
+
+/-!
+------------------------------------------------------------
+Section 15.7.55.3:
+Positive-Radius Derivative Certificates
+------------------------------------------------------------
+-/
+
+/--
+  Explicit derivative certificates
+  on the positive radial interval.
+
+  This predicate is stronger than
+  merely stating an equation using
+  deriv theta.
+
+  [FORMAL_DEF]
+-/
+def LaneEmdenN3PositiveHasDerivAt
+    (theta : ℝ → ℝ) : Prop :=
+
+  ∀ xi ∈ Set.Ioo 0 laneEmdenN3Radius,
+    HasDerivAt theta (deriv theta xi) xi
+
+/-!
+------------------------------------------------------------
+Section 15.7.55.4:
+Derivative Certificates Imply Regularity
+------------------------------------------------------------
+-/
+
+/--
+  Explicit positive-radius derivative
+  certificates imply the existing
+  positive differentiability predicate.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3PositiveHasDerivAt_implies_reg
+    (theta : ℝ → ℝ)
+    (hderiv :
+      LaneEmdenN3PositiveHasDerivAt theta) :
+
+    LaneEmdenN3PositiveDifferentiable theta := by
+
+  intro xi hxi
+
+  exact
+    (hderiv xi hxi).differentiableAt
+
+/-!
+------------------------------------------------------------
+Section 15.7.55.5:
+Positive Regularity Gives Derivative Certificates
+------------------------------------------------------------
+-/
+
+/--
+  Positive differentiability provides
+  a HasDerivAt certificate using
+  the actual derivative.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3PositiveReg_implies_hasDerivAt
+    (theta : ℝ → ℝ)
+    (hreg :
+      LaneEmdenN3PositiveDifferentiable theta) :
+
+    LaneEmdenN3PositiveHasDerivAt theta := by
+
+  intro xi hxi
+
+  exact
+    (hreg xi hxi).hasDerivAt
+
+/-!
+------------------------------------------------------------
+Section 15.7.55.6:
+Equivalence of Positive Regularity Interfaces
+------------------------------------------------------------
+-/
+
+/--
+  The existing differentiability
+  predicate is equivalent to having
+  explicit derivative certificates.
+
+  This is an equivalence of regularity
+  formulations, not a derivation of
+  regularity from the ODE equation.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3PositiveReg_iff_hasDerivAt
+    (theta : ℝ → ℝ) :
+
+    LaneEmdenN3PositiveDifferentiable theta ↔
+      LaneEmdenN3PositiveHasDerivAt theta := by
+
+  constructor
+
+  · exact
+      laneEmdenN3PositiveReg_implies_hasDerivAt
+        theta
+
+  · exact
+      laneEmdenN3PositiveHasDerivAt_implies_reg
+        theta
+
+/-!
+------------------------------------------------------------
+Section 15.7.55.7:
+Regular Local ODE Candidate
+------------------------------------------------------------
+-/
+
+/--
+  A regular local ODE candidate
+  consists of:
+
+  1. The existing local ODE condition.
+  2. The interior bridge condition.
+  3. Explicit positive-radius
+     derivative certificates.
+
+  No negative-radius bound is required.
+
+  [FORMAL_DEF]
+-/
+def IsLaneEmdenN3RegularLocalODECandidate
+    (theta : ℝ → ℝ) : Prop :=
+
+  IsLaneEmdenN3LocalODESolution theta ∧
+
+  LaneEmdenN3InteriorBridgeRegularOn
+    theta laneEmdenN3Radius ∧
+
+  LaneEmdenN3PositiveHasDerivAt theta
+
+/-!
+------------------------------------------------------------
+Section 15.7.55.8:
+Extract Local ODE Conditions
+------------------------------------------------------------
+-/
+
+/--
+  Every regular candidate satisfies
+  the original local ODE predicate.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RegularCandidate_localODE
+    (theta : ℝ → ℝ)
+    (h :
+      IsLaneEmdenN3RegularLocalODECandidate theta) :
+
+    IsLaneEmdenN3LocalODESolution theta := by
+
+  exact h.1
+
+/-!
+------------------------------------------------------------
+Section 15.7.55.9:
+Extract Interior Bridge Regularity
+------------------------------------------------------------
+-/
+
+/--
+  Every regular candidate satisfies
+  the interior bridge condition.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RegularCandidate_bridge
+    (theta : ℝ → ℝ)
+    (h :
+      IsLaneEmdenN3RegularLocalODECandidate theta) :
+
+    LaneEmdenN3InteriorBridgeRegularOn
+      theta laneEmdenN3Radius := by
+
+  exact h.2.1
+
+/-!
+------------------------------------------------------------
+Section 15.7.55.10:
+Extract Positive Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  A regular candidate satisfies
+  the positive differentiability
+  condition required by the
+  established fixed-point bridge.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RegularCandidate_positiveDifferentiable
+    (theta : ℝ → ℝ)
+    (h :
+      IsLaneEmdenN3RegularLocalODECandidate theta) :
+
+    LaneEmdenN3PositiveDifferentiable theta := by
+
+  exact
+    laneEmdenN3PositiveHasDerivAt_implies_reg
+      theta h.2.2
+
+/-!
+------------------------------------------------------------
+Section 15.7.55.11:
+Regular Candidate Fixed-Point Identity
+------------------------------------------------------------
+-/
+
+/--
+  A regular local ODE candidate
+  satisfies the regularized
+  fixed-point equation on [0,r].
+
+  This theorem uses the
+  Section 15.7.54 bridge.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RegularCandidate_fixedPoint_Icc
+    (theta : ℝ → ℝ)
+    (h :
+      IsLaneEmdenN3RegularLocalODECandidate theta) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi =
+        laneEmdenN3Operator theta xi := by
+
+  have hlocal :=
+    laneEmdenN3RegularCandidate_localODE theta h
+
+  have hbridge :=
+    laneEmdenN3RegularCandidate_bridge theta h
+
+  have hreg :=
+    laneEmdenN3RegularCandidate_positiveDifferentiable
+      theta h
+
+  exact
+    laneEmdenN3LocalODE_fixedPoint_Icc_noNegativeBounds
+      theta hlocal hbridge hreg
+
+/-!
+------------------------------------------------------------
+Section 15.7.55.12:
+Regular Candidate Equals Canonical Solution
+------------------------------------------------------------
+-/
+
+/--
+  Every regular local ODE candidate
+  agrees with the canonical solution
+  throughout the verified interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RegularCandidate_eq_canonical
+    (theta : ℝ → ℝ)
+    (h :
+      IsLaneEmdenN3RegularLocalODECandidate theta) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi =
+        laneEmdenN3RealSolution xi := by
+
+  have hlocal :=
+    laneEmdenN3RegularCandidate_localODE theta h
+
+  have hfixed :=
+    laneEmdenN3RegularCandidate_fixedPoint_Icc
+      theta h
+
+  exact
+    laneEmdenN3LocalODE_eq_canonical_of_fixedPoint
+      theta hlocal hfixed
+
+/-!
+------------------------------------------------------------
+Section 15.7.55.13:
+Uniqueness of Regular Local ODE Candidates
+------------------------------------------------------------
+-/
+
+/--
+  Any two regular local ODE
+  candidates agree on [0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RegularCandidate_unique
+    (theta phi : ℝ → ℝ)
+    (htheta :
+      IsLaneEmdenN3RegularLocalODECandidate theta)
+    (hphi :
+      IsLaneEmdenN3RegularLocalODECandidate phi) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi = phi xi := by
+
+  intro xi hxi
+
+  have htheta_eq :=
+    laneEmdenN3RegularCandidate_eq_canonical
+      theta htheta xi hxi
+
+  have hphi_eq :=
+    laneEmdenN3RegularCandidate_eq_canonical
+      phi hphi xi hxi
+
+  exact htheta_eq.trans hphi_eq.symm
+
+/-!
+------------------------------------------------------------
+Section 15.7.55.14:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_hasDerivAt_implies_differentiable
+
+#check laneEmdenN3_hasDerivAt_deriv_eq
+
+#check LaneEmdenN3PositiveHasDerivAt
+
+#check laneEmdenN3PositiveHasDerivAt_implies_reg
+
+#check laneEmdenN3PositiveReg_implies_hasDerivAt
+
+#check laneEmdenN3PositiveReg_iff_hasDerivAt
+
+#check IsLaneEmdenN3RegularLocalODECandidate
+
+#check laneEmdenN3RegularCandidate_localODE
+
+#check laneEmdenN3RegularCandidate_bridge
+
+#check laneEmdenN3RegularCandidate_positiveDifferentiable
+
+#check laneEmdenN3RegularCandidate_fixedPoint_Icc
+
+#check laneEmdenN3RegularCandidate_eq_canonical
+
+#check laneEmdenN3RegularCandidate_unique
+
+/-!
+============================================================
+Section 15.7.55: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  LaneEmdenN3PositiveHasDerivAt
+
+  IsLaneEmdenN3RegularLocalODECandidate
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3_hasDerivAt_implies_differentiable
+
+  laneEmdenN3_hasDerivAt_deriv_eq
+
+  laneEmdenN3PositiveHasDerivAt_implies_reg
+
+  laneEmdenN3PositiveReg_implies_hasDerivAt
+
+  laneEmdenN3PositiveReg_iff_hasDerivAt
+
+  laneEmdenN3RegularCandidate_localODE
+
+  laneEmdenN3RegularCandidate_bridge
+
+  laneEmdenN3RegularCandidate_positiveDifferentiable
+
+  laneEmdenN3RegularCandidate_fixedPoint_Icc
+
+  laneEmdenN3RegularCandidate_eq_canonical
+
+  laneEmdenN3RegularCandidate_unique
+
+MATHEMATICAL SCOPE:
+
+  Positive differentiability is
+  expressed through explicit
+  derivative certificates.
+
+  The derivative certificate
+  formulation is equivalent to
+  the existing positive
+  differentiability predicate.
+
+  Regular local ODE candidates
+  satisfy the closed fixed-point
+  equation.
+
+  Banach uniqueness identifies
+  every regular candidate with
+  the canonical solution.
+
+IMPORTANT LIMITATION:
+
+  Positive differentiability has
+  not been derived from the
+  original local ODE predicate.
+
+  It remains an explicit
+  regularity requirement in the
+  strengthened candidate predicate.
+
+FORMAL_OPEN:
+
+  Determine whether the original
+  local ODE assumptions imply
+  positive differentiability.
+
+  Analyze the second derivative
+  regularity required by the ODE.
+
+  Remove interior bridge
+  regularity assumptions where
+  mathematically justified.
+
+  Establish unrestricted local
+  ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
