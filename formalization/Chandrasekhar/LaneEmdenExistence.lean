@@ -21530,5 +21530,303 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.41:
+Positive-Radius Differentiability and
+Local ODE Assumption Audit
+============================================================
+
+Purpose:
+
+Clarify the differentiability requirements
+of the local Lane-Emden ODE framework.
+
+The existing local ODE predicate contains
+an equation involving deriv, but does not
+explicitly assert differentiability at
+positive radii.
+
+Therefore, positive-radius
+differentiability must be supplied
+or established separately.
+
+This section:
+
+1. Defines an explicit regularity predicate.
+2. Extracts positive differentiability.
+3. Connects it to the integral equation.
+4. Verifies canonical differentiability.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.41.1:
+Positive Differentiability Predicate
+------------------------------------------------------------
+-/
+
+/--
+  Explicit differentiability on the
+  positive interior interval.
+
+  [FORMAL_DEF]
+-/
+def LaneEmdenN3PositiveDifferentiable
+    (theta : ℝ → ℝ) : Prop :=
+
+  ∀ xi ∈ Set.Ioo 0 laneEmdenN3Radius,
+    DifferentiableAt ℝ theta xi
+
+/-!
+------------------------------------------------------------
+Section 15.7.41.2:
+Extract Positive Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  The explicit regularity predicate
+  supplies positive-radius
+  differentiability.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem LaneEmdenN3PositiveDifferentiable.differentiableAt
+    {theta : ℝ → ℝ}
+    (hreg : LaneEmdenN3PositiveDifferentiable theta)
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    DifferentiableAt ℝ theta xi := by
+
+  exact hreg xi ⟨hxi, hxir⟩
+
+/-!
+------------------------------------------------------------
+Section 15.7.41.3:
+Positive Differentiability on the Interval
+------------------------------------------------------------
+-/
+
+/--
+  The explicit regularity predicate
+  provides the positive-interior
+  differentiability interface required
+  by Section 15.7.40.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_positiveDifferentiable_Ioo
+    (theta : ℝ → ℝ)
+    (hreg : LaneEmdenN3PositiveDifferentiable theta) :
+
+    ∀ xi ∈ Set.Ioo 0 laneEmdenN3Radius,
+      DifferentiableAt ℝ theta xi := by
+
+  exact hreg
+
+/-!
+------------------------------------------------------------
+Section 15.7.41.4:
+Regularized Integral Equation
+------------------------------------------------------------
+-/
+
+/--
+  A local ODE solution satisfying
+  the bridge regularity and explicit
+  positive differentiability conditions
+  obeys the normalized integral equation.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_regularized_integral_eq_of_regular
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hbridge :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hreg :
+      LaneEmdenN3PositiveDifferentiable theta) :
+
+    ∀ xi ∈ Set.Ico 0 laneEmdenN3Radius,
+      theta xi =
+        1 +
+          ∫ t in (0 : ℝ)..xi,
+            laneEmdenN3RegularizedDerivative theta t := by
+
+  exact
+    laneEmdenN3LocalODE_regularized_integral_eq_of_pos_diff
+      theta
+      hlocal
+      hbridge
+      hlocal.1
+      hreg
+
+/-!
+------------------------------------------------------------
+Section 15.7.41.5:
+Canonical Positive Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  The canonical local solution is
+  differentiable at every positive
+  interior radius.
+
+  This follows from its previously
+  established HasDerivAt theorem.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_positiveDifferentiable :
+
+    LaneEmdenN3PositiveDifferentiable
+      laneEmdenN3RealSolution := by
+
+  intro xi hxi
+
+  exact
+    (laneEmdenN3RealSolution_hasDerivAt_positive
+      xi hxi.1 hxi.2).differentiableAt
+
+/-!
+------------------------------------------------------------
+Section 15.7.41.6:
+Canonical Initial-Interval Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  The canonical solution is
+  differentiable throughout [0,r).
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_differentiableAt_Ico :
+
+    ∀ xi ∈ Set.Ico 0 laneEmdenN3Radius,
+      DifferentiableAt ℝ
+        laneEmdenN3RealSolution xi := by
+
+  exact
+    laneEmdenN3LocalODE_differentiableAt_Ico
+      laneEmdenN3RealSolution
+      laneEmdenN3RealSolution_isLocalODE
+      laneEmdenN3Canonical_positiveDifferentiable
+
+/-!
+------------------------------------------------------------
+Section 15.7.41.7:
+General Initial-Interval Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  A local ODE solution with explicit
+  positive differentiability is
+  differentiable on [0,r).
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_differentiableAt_Ico_of_regular
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hreg :
+      LaneEmdenN3PositiveDifferentiable theta) :
+
+    ∀ xi ∈ Set.Ico 0 laneEmdenN3Radius,
+      DifferentiableAt ℝ theta xi := by
+
+  exact
+    laneEmdenN3LocalODE_differentiableAt_Ico
+      theta hlocal hreg
+
+/-!
+------------------------------------------------------------
+Section 15.7.41.8:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check LaneEmdenN3PositiveDifferentiable
+
+#check LaneEmdenN3PositiveDifferentiable.differentiableAt
+
+#check laneEmdenN3_positiveDifferentiable_Ioo
+
+#check laneEmdenN3LocalODE_regularized_integral_eq_of_regular
+
+#check laneEmdenN3Canonical_positiveDifferentiable
+
+#check laneEmdenN3Canonical_differentiableAt_Ico
+
+#check laneEmdenN3LocalODE_differentiableAt_Ico_of_regular
+
+/-!
+============================================================
+Section 15.7.41: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  LaneEmdenN3PositiveDifferentiable
+
+FORMAL_PENDING_CI:
+
+  LaneEmdenN3PositiveDifferentiable.differentiableAt
+
+  laneEmdenN3_positiveDifferentiable_Ioo
+
+  laneEmdenN3LocalODE_regularized_integral_eq_of_regular
+
+  laneEmdenN3Canonical_positiveDifferentiable
+
+  laneEmdenN3Canonical_differentiableAt_Ico
+
+  laneEmdenN3LocalODE_differentiableAt_Ico_of_regular
+
+MATHEMATICAL SCOPE:
+
+  Positive differentiability is made
+  an explicit regularity condition.
+
+  The canonical solution satisfies
+  this condition.
+
+  General local ODE solutions satisfy
+  the integral equation when both
+  bridge regularity and positive
+  differentiability are available.
+
+  The original local ODE predicate
+  is not strengthened silently.
+
+FORMAL_OPEN:
+
+  Determine whether the existing
+  bridge regularity implies
+  positive differentiability.
+
+  Connect the nested integral
+  equation to the original
+  regularized fixed-point operator.
+
+  Establish broader local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
