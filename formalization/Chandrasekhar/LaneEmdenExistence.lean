@@ -29852,5 +29852,567 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.59:
+Flux Identity and Derivative-Value Equation Bridge
+============================================================
+
+Purpose:
+
+Connect the positive-radius flux
+identity to the flux derivative-value
+equation.
+
+Main steps:
+
+1. Define the positive flux identity.
+2. Prove the flux identity implies
+   the derivative-value equation.
+3. Prove the converse.
+4. Establish equivalence.
+5. Recover positive differentiability.
+6. Recover genuine flux certificates.
+7. Establish conditional uniqueness
+   under the flux identity.
+
+This section does not yet derive
+the flux identity from the original
+ODE predicate alone.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.59.1:
+Positive-Radius Flux Identity
+------------------------------------------------------------
+-/
+
+/--
+  The integrated n=3 Lane-Emden
+  flux identity on the positive
+  radial interval.
+
+  xi^2 * deriv theta xi =
+    - integral_0^xi s^2 theta(s)^3 ds
+
+  [FORMAL_DEF]
+-/
+def LaneEmdenN3PositiveFluxIdentity
+    (theta : ℝ → ℝ) : Prop :=
+
+  ∀ xi ∈ Set.Ioo 0 laneEmdenN3Radius,
+    xi ^ 2 * deriv theta xi =
+      - (∫ s in (0 : ℝ)..xi,
+          laneEmdenN3Integrand theta s)
+
+/-!
+------------------------------------------------------------
+Section 15.7.59.2:
+Flux Identity Implies Derivative-Value Equation
+------------------------------------------------------------
+-/
+
+/--
+  The integrated flux identity
+  implies the flux derivative-value
+  equation at every positive radius.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3FluxIdentity_implies_derivEq
+    (theta : ℝ → ℝ)
+    (hflux :
+      LaneEmdenN3PositiveFluxIdentity theta) :
+
+    LaneEmdenN3PositiveFluxDerivEq theta := by
+
+  intro xi hxi
+
+  have hxi_ne : xi ≠ 0 :=
+    ne_of_gt hxi.1
+
+  have hxi_sq : xi ^ 2 ≠ 0 := by
+    positivity
+
+  have hidentity :=
+    hflux xi hxi
+
+  unfold laneEmdenN3FluxDerivedSlope
+
+  apply (eq_div_iff hxi_sq).2
+
+  calc
+    deriv theta xi * xi ^ 2
+        = xi ^ 2 * deriv theta xi := by
+            ring
+
+    _ =
+      - (∫ s in (0 : ℝ)..xi,
+          laneEmdenN3Integrand theta s) :=
+            hidentity
+
+/-!
+------------------------------------------------------------
+Section 15.7.59.3:
+Derivative-Value Equation Implies Flux Identity
+------------------------------------------------------------
+-/
+
+/--
+  The flux derivative-value
+  equation implies the integrated
+  flux identity.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3DerivEq_implies_fluxIdentity
+    (theta : ℝ → ℝ)
+    (hvalue :
+      LaneEmdenN3PositiveFluxDerivEq theta) :
+
+    LaneEmdenN3PositiveFluxIdentity theta := by
+
+  intro xi hxi
+
+  have hxi_ne : xi ≠ 0 :=
+    ne_of_gt hxi.1
+
+  have hxi_sq : xi ^ 2 ≠ 0 := by
+    positivity
+
+  have hderiv :=
+    hvalue xi hxi
+
+  unfold laneEmdenN3FluxDerivedSlope at hderiv
+
+  apply (div_eq_iff hxi_sq).1 at hderiv
+
+  calc
+    xi ^ 2 * deriv theta xi
+        = deriv theta xi * xi ^ 2 := by
+            ring
+
+    _ =
+      - (∫ s in (0 : ℝ)..xi,
+          laneEmdenN3Integrand theta s) :=
+            hderiv
+
+/-!
+------------------------------------------------------------
+Section 15.7.59.4:
+Equivalence of Flux Formulations
+------------------------------------------------------------
+-/
+
+/--
+  The positive-radius integrated
+  flux identity is equivalent to
+  the flux derivative-value equation.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3FluxIdentity_iff_derivEq
+    (theta : ℝ → ℝ) :
+
+    LaneEmdenN3PositiveFluxIdentity theta ↔
+      LaneEmdenN3PositiveFluxDerivEq theta := by
+
+  constructor
+
+  · exact
+      laneEmdenN3FluxIdentity_implies_derivEq
+        theta
+
+  · exact
+      laneEmdenN3DerivEq_implies_fluxIdentity
+        theta
+
+/-!
+------------------------------------------------------------
+Section 15.7.59.5:
+Flux Identity Implies Positive Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  For a local ODE candidate,
+  the integrated flux identity
+  implies positive differentiability.
+
+  This uses the strict negativity
+  established in Section 15.7.58.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_positiveDifferentiable_of_fluxIdentity
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hflux :
+      LaneEmdenN3PositiveFluxIdentity theta) :
+
+    LaneEmdenN3PositiveDifferentiable theta := by
+
+  have hvalue :=
+    laneEmdenN3FluxIdentity_implies_derivEq
+      theta hflux
+
+  exact
+    laneEmdenN3LocalODE_positiveDifferentiable_of_fluxDerivEq
+      theta hlocal hvalue
+
+/-!
+------------------------------------------------------------
+Section 15.7.59.6:
+Flux Identity Gives Genuine Derivative Certificates
+------------------------------------------------------------
+-/
+
+/--
+  The integrated flux identity
+  provides genuine positive-radius
+  HasDerivAt certificates for
+  local ODE candidates.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_fluxHasDerivAt_of_fluxIdentity
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hflux :
+      LaneEmdenN3PositiveFluxIdentity theta) :
+
+    LaneEmdenN3PositiveFluxHasDerivAt theta := by
+
+  have hvalue :=
+    laneEmdenN3FluxIdentity_implies_derivEq
+      theta hflux
+
+  exact
+    laneEmdenN3LocalODE_fluxHasDerivAt_of_fluxDerivEq
+      theta hlocal hvalue
+
+/-!
+------------------------------------------------------------
+Section 15.7.59.7:
+Closed Fixed-Point Identity from Flux Identity
+------------------------------------------------------------
+-/
+
+/--
+  A local ODE candidate satisfying
+  the interior bridge condition
+  and integrated flux identity
+  satisfies the regularized
+  fixed-point equation on [0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_fixedPoint_Icc_of_fluxIdentity
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hbridge :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hflux :
+      LaneEmdenN3PositiveFluxIdentity theta) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi =
+        laneEmdenN3Operator theta xi := by
+
+  have hvalue :=
+    laneEmdenN3FluxIdentity_implies_derivEq
+      theta hflux
+
+  exact
+    laneEmdenN3LocalODE_fixedPoint_Icc_of_fluxDerivEq
+      theta hlocal hbridge hvalue
+
+/-!
+------------------------------------------------------------
+Section 15.7.59.8:
+Candidate Equality with Canonical Solution
+------------------------------------------------------------
+-/
+
+/--
+  A local ODE candidate satisfying
+  the interior bridge condition
+  and integrated flux identity
+  equals the canonical solution.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_eq_canonical_of_fluxIdentity
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hbridge :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hflux :
+      LaneEmdenN3PositiveFluxIdentity theta) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi =
+        laneEmdenN3RealSolution xi := by
+
+  have hvalue :=
+    laneEmdenN3FluxIdentity_implies_derivEq
+      theta hflux
+
+  exact
+    laneEmdenN3LocalODE_eq_canonical_of_fluxDerivEq
+      theta hlocal hbridge hvalue
+
+/-!
+------------------------------------------------------------
+Section 15.7.59.9:
+Uniqueness of Two Flux-Identity Candidates
+------------------------------------------------------------
+-/
+
+/--
+  Two admissible candidates
+  satisfying the integrated flux
+  identity agree throughout [0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_unique_of_fluxIdentity
+    (theta phi : ℝ → ℝ)
+    (hlocalTheta :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hlocalPhi :
+      IsLaneEmdenN3LocalODESolution phi)
+    (hbridgeTheta :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hbridgePhi :
+      LaneEmdenN3InteriorBridgeRegularOn
+        phi laneEmdenN3Radius)
+    (hfluxTheta :
+      LaneEmdenN3PositiveFluxIdentity theta)
+    (hfluxPhi :
+      LaneEmdenN3PositiveFluxIdentity phi) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi = phi xi := by
+
+  intro xi hxi
+
+  have htheta :=
+    laneEmdenN3LocalODE_eq_canonical_of_fluxIdentity
+      theta hlocalTheta
+      hbridgeTheta hfluxTheta
+      xi hxi
+
+  have hphi :=
+    laneEmdenN3LocalODE_eq_canonical_of_fluxIdentity
+      phi hlocalPhi
+      hbridgePhi hfluxPhi
+      xi hxi
+
+  exact htheta.trans hphi.symm
+
+/-!
+------------------------------------------------------------
+Section 15.7.59.10:
+Flux Identity Gives Strictly Negative Derivative
+------------------------------------------------------------
+-/
+
+/--
+  A local ODE candidate satisfying
+  the integrated flux identity
+  has strictly negative derivative
+  throughout the positive interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_deriv_negative_of_fluxIdentity
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hflux :
+      LaneEmdenN3PositiveFluxIdentity theta) :
+
+    ∀ xi ∈ Set.Ioo 0 laneEmdenN3Radius,
+      deriv theta xi < 0 := by
+
+  intro xi hxi
+
+  have hvalue :=
+    laneEmdenN3FluxIdentity_implies_derivEq
+      theta hflux
+
+  have hnegative :=
+    laneEmdenN3LocalODE_fluxSlope_negative
+      theta hlocal
+
+  rw [hvalue xi hxi]
+
+  exact hnegative xi hxi
+
+/-!
+------------------------------------------------------------
+Section 15.7.59.11:
+Quantitative Derivative Upper Bound
+------------------------------------------------------------
+-/
+
+/--
+  The integrated flux identity
+  provides the quantitative
+  derivative estimate
+
+    deriv theta xi <= -(8/81) * xi.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_deriv_upper_bound_of_fluxIdentity
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hflux :
+      LaneEmdenN3PositiveFluxIdentity theta) :
+
+    ∀ xi ∈ Set.Ioo 0 laneEmdenN3Radius,
+      deriv theta xi ≤ -(8 / 81 : ℝ) * xi := by
+
+  intro xi hxi
+
+  have hvalue :=
+    laneEmdenN3FluxIdentity_implies_derivEq
+      theta hflux
+
+  rw [hvalue xi hxi]
+
+  exact
+    laneEmdenN3LocalODE_fluxSlope_upper_bound
+      theta hlocal xi hxi
+
+/-!
+------------------------------------------------------------
+Section 15.7.59.12:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check LaneEmdenN3PositiveFluxIdentity
+
+#check laneEmdenN3FluxIdentity_implies_derivEq
+
+#check laneEmdenN3DerivEq_implies_fluxIdentity
+
+#check laneEmdenN3FluxIdentity_iff_derivEq
+
+#check laneEmdenN3LocalODE_positiveDifferentiable_of_fluxIdentity
+
+#check laneEmdenN3LocalODE_fluxHasDerivAt_of_fluxIdentity
+
+#check laneEmdenN3LocalODE_fixedPoint_Icc_of_fluxIdentity
+
+#check laneEmdenN3LocalODE_eq_canonical_of_fluxIdentity
+
+#check laneEmdenN3LocalODE_unique_of_fluxIdentity
+
+#check laneEmdenN3LocalODE_deriv_negative_of_fluxIdentity
+
+#check laneEmdenN3LocalODE_deriv_upper_bound_of_fluxIdentity
+
+/-!
+============================================================
+Section 15.7.59: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  LaneEmdenN3PositiveFluxIdentity
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3FluxIdentity_implies_derivEq
+
+  laneEmdenN3DerivEq_implies_fluxIdentity
+
+  laneEmdenN3FluxIdentity_iff_derivEq
+
+  laneEmdenN3LocalODE_positiveDifferentiable_of_fluxIdentity
+
+  laneEmdenN3LocalODE_fluxHasDerivAt_of_fluxIdentity
+
+  laneEmdenN3LocalODE_fixedPoint_Icc_of_fluxIdentity
+
+  laneEmdenN3LocalODE_eq_canonical_of_fluxIdentity
+
+  laneEmdenN3LocalODE_unique_of_fluxIdentity
+
+  laneEmdenN3LocalODE_deriv_negative_of_fluxIdentity
+
+  laneEmdenN3LocalODE_deriv_upper_bound_of_fluxIdentity
+
+MATHEMATICAL SCOPE:
+
+  The integrated flux identity
+  and flux derivative-value equation
+  are equivalent on (0,r).
+
+  The integrated flux identity,
+  together with local ODE bounds,
+  implies positive differentiability.
+
+  Genuine flux derivative
+  certificates follow.
+
+  Conditional local uniqueness
+  follows under the integrated
+  flux identity and interior
+  bridge regularity.
+
+  The derivative is strictly
+  negative on the positive interval.
+
+  A quantitative derivative
+  upper bound is established.
+
+IMPORTANT LIMITATION:
+
+  The integrated flux identity
+  remains an explicit assumption.
+
+  It has not yet been derived
+  from the original local ODE
+  predicate alone.
+
+FORMAL_OPEN:
+
+  Derive the integrated flux
+  identity from the ODE using
+  justified flux regularity.
+
+  Establish the required
+  central flux limit.
+
+  Remove remaining interior
+  bridge assumptions.
+
+  Unrestricted local ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
