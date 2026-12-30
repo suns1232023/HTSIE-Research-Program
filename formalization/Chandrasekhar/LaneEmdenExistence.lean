@@ -19947,5 +19947,355 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.36:
+Right-Continuity of the Regularized Derivative at Zero
+============================================================
+
+Purpose:
+
+Prove right-continuity of the regularized
+derivative at the singular center.
+
+The previous section established:
+
+  |D_theta(xi)| <= (8/3) * xi
+
+for positive xi in [0,r].
+
+The squeeze theorem then gives:
+
+  D_theta(xi) -> 0
+
+as xi approaches zero from the right.
+
+Since D_theta(0) = 0, this proves
+right-continuity at the center.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.36.1:
+Right-Neighborhood Linear Control
+------------------------------------------------------------
+-/
+
+/--
+  The linear estimate holds eventually
+  in the right neighborhood of zero.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_regularizedDerivative_eventually_bound
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r : ℝ)
+    (hr : 0 < r)
+    (hbound :
+      ∀ s ∈ Set.Icc 0 r,
+        0 ≤ theta s ∧ theta s ≤ 2) :
+
+    ∀ᶠ xi in nhdsWithin (0 : ℝ) (Set.Ici 0),
+      |laneEmdenN3RegularizedDerivative theta xi|
+        ≤ (8 / 3 : ℝ) * xi := by
+
+  have hr_mem :
+      Set.Iio r ∈ nhds (0 : ℝ) := by
+    exact isOpen_Iio.mem_nhds hr
+
+  filter_upwards
+    [self_mem_nhdsWithin,
+      nhdsWithin_le_nhds hr_mem]
+    with xi hxi0 hxir
+
+  rcases eq_or_lt_of_le hxi0 with hzero | hpos
+
+  · subst xi
+    simp [laneEmdenN3RegularizedDerivative_zero]
+
+  · exact
+      laneEmdenN3_regularizedDerivative_linear_bound
+        theta hcont r xi
+        hbound hpos (le_of_lt hxir)
+
+/-!
+------------------------------------------------------------
+Section 15.7.36.2:
+Nonnegativity of the Absolute Value
+------------------------------------------------------------
+-/
+
+/--
+  The absolute value of the regularized
+  derivative is nonnegative.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_regularizedDerivative_abs_nonneg
+    (theta : ℝ → ℝ)
+    (xi : ℝ) :
+
+    0 ≤
+      |laneEmdenN3RegularizedDerivative theta xi| := by
+
+  exact abs_nonneg _
+
+/-!
+------------------------------------------------------------
+Section 15.7.36.3:
+Linear Comparison Function Tends to Zero
+------------------------------------------------------------
+-/
+
+/--
+  The linear comparison function
+  tends to zero from the right.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_linearComparison_tendsto_zero :
+
+    Filter.Tendsto
+      (fun xi : ℝ => (8 / 3 : ℝ) * xi)
+      (nhdsWithin (0 : ℝ) (Set.Ici 0))
+      (nhds (0 : ℝ)) := by
+
+  have h :
+      Filter.Tendsto
+        (fun xi : ℝ => (8 / 3 : ℝ) * xi)
+        (nhds (0 : ℝ))
+        (nhds ((8 / 3 : ℝ) * 0)) := by
+
+    exact
+      (continuous_const.mul continuous_id).tendsto 0
+
+  simpa using
+    h.mono_left nhdsWithin_le_nhds
+
+/-!
+------------------------------------------------------------
+Section 15.7.36.4:
+Absolute Value Tends to Zero
+------------------------------------------------------------
+-/
+
+/--
+  The absolute value of the
+  regularized derivative tends
+  to zero from the right.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_regularizedDerivative_abs_tendsto_zero
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r : ℝ)
+    (hr : 0 < r)
+    (hbound :
+      ∀ s ∈ Set.Icc 0 r,
+        0 ≤ theta s ∧ theta s ≤ 2) :
+
+    Filter.Tendsto
+      (fun xi : ℝ =>
+        |laneEmdenN3RegularizedDerivative theta xi|)
+      (nhdsWithin (0 : ℝ) (Set.Ici 0))
+      (nhds (0 : ℝ)) := by
+
+  have hnonneg :
+      ∀ᶠ xi in nhdsWithin (0 : ℝ) (Set.Ici 0),
+        0 ≤
+          |laneEmdenN3RegularizedDerivative theta xi| := by
+
+    filter_upwards [] with xi
+    exact abs_nonneg _
+
+  have hupper :=
+    laneEmdenN3_regularizedDerivative_eventually_bound
+      theta hcont r hr hbound
+
+  exact
+    squeeze_zero'
+      hnonneg
+      hupper
+      laneEmdenN3_linearComparison_tendsto_zero
+
+/-!
+------------------------------------------------------------
+Section 15.7.36.5:
+Regularized Derivative Tends to Zero
+------------------------------------------------------------
+-/
+
+/--
+  The regularized derivative itself
+  tends to zero from the right.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_regularizedDerivative_tendsto_zero_right
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r : ℝ)
+    (hr : 0 < r)
+    (hbound :
+      ∀ s ∈ Set.Icc 0 r,
+        0 ≤ theta s ∧ theta s ≤ 2) :
+
+    Filter.Tendsto
+      (laneEmdenN3RegularizedDerivative theta)
+      (nhdsWithin (0 : ℝ) (Set.Ici 0))
+      (nhds (0 : ℝ)) := by
+
+  apply
+    tendsto_zero_iff_norm_tendsto_zero.mpr
+
+  simpa only [Real.norm_eq_abs] using
+    laneEmdenN3_regularizedDerivative_abs_tendsto_zero
+      theta hcont r hr hbound
+
+/-!
+------------------------------------------------------------
+Section 15.7.36.6:
+Right-Continuity at the Singular Center
+------------------------------------------------------------
+-/
+
+/--
+  The regularized derivative is
+  continuous from the right at zero.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_regularizedDerivative_continuousWithinAt_zero
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r : ℝ)
+    (hr : 0 < r)
+    (hbound :
+      ∀ s ∈ Set.Icc 0 r,
+        0 ≤ theta s ∧ theta s ≤ 2) :
+
+    ContinuousWithinAt
+      (laneEmdenN3RegularizedDerivative theta)
+      (Set.Ici 0)
+      0 := by
+
+  rw [ContinuousWithinAt]
+
+  rw [laneEmdenN3RegularizedDerivative_zero]
+
+  exact
+    laneEmdenN3_regularizedDerivative_tendsto_zero_right
+      theta hcont r hr hbound
+
+/-!
+------------------------------------------------------------
+Section 15.7.36.7:
+Continuity at Zero Relative to [0,r]
+------------------------------------------------------------
+-/
+
+/--
+  Right-continuity implies continuity
+  at zero relative to the closed
+  interval [0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_regularizedDerivative_continuousWithinAt_Icc_zero
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r : ℝ)
+    (hr : 0 < r)
+    (hbound :
+      ∀ s ∈ Set.Icc 0 r,
+        0 ≤ theta s ∧ theta s ≤ 2) :
+
+    ContinuousWithinAt
+      (laneEmdenN3RegularizedDerivative theta)
+      (Set.Icc 0 r)
+      0 := by
+
+  apply
+    (laneEmdenN3_regularizedDerivative_continuousWithinAt_zero
+      theta hcont r hr hbound).mono
+
+  intro xi hxi
+  exact hxi.1
+
+/-!
+------------------------------------------------------------
+Section 15.7.36.8:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_regularizedDerivative_eventually_bound
+
+#check laneEmdenN3_regularizedDerivative_abs_nonneg
+
+#check laneEmdenN3_linearComparison_tendsto_zero
+
+#check laneEmdenN3_regularizedDerivative_abs_tendsto_zero
+
+#check laneEmdenN3_regularizedDerivative_tendsto_zero_right
+
+#check laneEmdenN3_regularizedDerivative_continuousWithinAt_zero
+
+#check laneEmdenN3_regularizedDerivative_continuousWithinAt_Icc_zero
+
+/-!
+============================================================
+Section 15.7.36: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3_regularizedDerivative_eventually_bound
+
+  laneEmdenN3_regularizedDerivative_abs_nonneg
+
+  laneEmdenN3_linearComparison_tendsto_zero
+
+  laneEmdenN3_regularizedDerivative_abs_tendsto_zero
+
+  laneEmdenN3_regularizedDerivative_tendsto_zero_right
+
+  laneEmdenN3_regularizedDerivative_continuousWithinAt_zero
+
+  laneEmdenN3_regularizedDerivative_continuousWithinAt_Icc_zero
+
+MATHEMATICAL SCOPE:
+
+  The cubic integral estimate from
+  Section 15.7.35 gives linear control
+  of the regularized derivative.
+
+  The regularized derivative tends
+  to zero from the right.
+
+  Its prescribed center value is zero.
+
+  Therefore, it is right-continuous
+  at the singular center.
+
+FORMAL_OPEN:
+
+  Continuity at positive radii.
+
+  ContinuousOn on the closed interval.
+
+  Interval integrability.
+
+  Regularized integral equation.
+
+  Connection to local uniqueness.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
