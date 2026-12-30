@@ -19579,5 +19579,373 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.35:
+Cubic Integral Bound from Local Solution Bounds
+============================================================
+
+Purpose:
+
+Establish the quantitative estimate
+
+  0 <= B_theta(xi) <= (8/3) * xi^3
+
+for 0 <= xi <= r, assuming
+
+  0 <= theta(s) <= 2
+
+throughout [0,r].
+
+Consequently:
+
+  |D_theta(xi)| <= (8/3) * xi
+
+for positive xi in the interval.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.35.1:
+Cubic Bound on the Solution
+------------------------------------------------------------
+-/
+
+theorem laneEmdenN3_cube_le_eight
+    (x : ℝ)
+    (hx0 : 0 ≤ x)
+    (hx2 : x ≤ 2) :
+
+    0 ≤ x ^ 3 ∧ x ^ 3 ≤ 8 := by
+
+  constructor
+  · positivity
+  · nlinarith [sq_nonneg (x - 2)]
+
+/-!
+------------------------------------------------------------
+Section 15.7.35.2:
+Pointwise Integrand Bounds
+------------------------------------------------------------
+-/
+
+theorem laneEmdenN3_integrand_bounds
+    (theta : ℝ → ℝ)
+    (s : ℝ)
+    (htheta0 : 0 ≤ theta s)
+    (htheta2 : theta s ≤ 2) :
+
+    0 ≤ laneEmdenN3IntegrandB theta s
+    ∧
+    laneEmdenN3IntegrandB theta s ≤ 8 * s ^ 2 := by
+
+  obtain ⟨hc0, hc8⟩ :=
+    laneEmdenN3_cube_le_eight
+      (theta s) htheta0 htheta2
+
+  have hs2 : 0 ≤ s ^ 2 := sq_nonneg s
+
+  unfold laneEmdenN3IntegrandB
+
+  constructor
+  · exact mul_nonneg hs2 hc0
+  · nlinarith [mul_nonneg hs2 (sub_nonneg.mpr hc8)]
+
+/-!
+------------------------------------------------------------
+Section 15.7.35.3:
+Integrability of the Comparison Function
+------------------------------------------------------------
+-/
+
+theorem laneEmdenN3_eight_sq_integrable
+    (xi : ℝ) :
+
+    IntervalIntegrable
+      (fun s : ℝ => 8 * s ^ 2)
+      MeasureTheory.volume
+      0 xi := by
+
+  exact
+    (continuous_const.mul
+      (continuous_id.pow 2)).intervalIntegrable
+        0 xi
+
+/-!
+------------------------------------------------------------
+Section 15.7.35.4:
+Integrability of the Auxiliary Integrand
+------------------------------------------------------------
+-/
+
+theorem laneEmdenN3_integrandB_integrable
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (xi : ℝ) :
+
+    IntervalIntegrable
+      (laneEmdenN3IntegrandB theta)
+      MeasureTheory.volume
+      0 xi := by
+
+  have hc :
+      Continuous (laneEmdenN3IntegrandB theta) := by
+
+    unfold laneEmdenN3IntegrandB
+
+    exact
+      (continuous_id.pow 2).mul
+        (hcont.pow 3)
+
+  exact hc.intervalIntegrable 0 xi
+
+/-!
+------------------------------------------------------------
+Section 15.7.35.5:
+Integral Upper Bound
+------------------------------------------------------------
+-/
+
+theorem laneEmdenN3_B_le_eight_sq_integral
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi ≤ r)
+    (hbound :
+      ∀ s ∈ Set.Icc 0 r,
+        0 ≤ theta s ∧ theta s ≤ 2) :
+
+    laneEmdenN3IntegralB theta xi
+      ≤
+    (∫ s in (0 : ℝ)..xi, 8 * s ^ 2) := by
+
+  unfold laneEmdenN3IntegralB
+
+  apply intervalIntegral.integral_mono_on
+    hxi
+    (laneEmdenN3_integrandB_integrable
+      theta hcont xi)
+    (laneEmdenN3_eight_sq_integrable xi)
+
+  intro s hs
+
+  have hsr : s ≤ r :=
+    le_trans hs.2 hxir
+
+  obtain ⟨hs0, hs8⟩ :=
+    laneEmdenN3_integrand_bounds
+      theta s
+      (hbound s ⟨hs.1, hsr⟩).1
+      (hbound s ⟨hs.1, hsr⟩).2
+
+  exact hs8
+
+/-!
+------------------------------------------------------------
+Section 15.7.35.6:
+Nonnegativity of the Auxiliary Integral
+------------------------------------------------------------
+-/
+
+theorem laneEmdenN3_B_nonneg_of_bounds
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi ≤ r)
+    (hbound :
+      ∀ s ∈ Set.Icc 0 r,
+        0 ≤ theta s ∧ theta s ≤ 2) :
+
+    0 ≤ laneEmdenN3IntegralB theta xi := by
+
+  unfold laneEmdenN3IntegralB
+
+  have hmono :=
+    intervalIntegral.integral_mono_on
+      hxi
+      (intervalIntegrable_const)
+      (laneEmdenN3_integrandB_integrable
+        theta hcont xi)
+      (by
+        intro s hs
+
+        exact
+          (laneEmdenN3_integrand_bounds
+            theta s
+            (hbound s
+              ⟨hs.1, le_trans hs.2 hxir⟩).1
+            (hbound s
+              ⟨hs.1, le_trans hs.2 hxir⟩).2).1)
+
+  simpa using hmono
+
+/-!
+------------------------------------------------------------
+Section 15.7.35.7:
+Evaluation of the Comparison Integral
+------------------------------------------------------------
+-/
+
+theorem laneEmdenN3_eight_sq_integral
+    (xi : ℝ) :
+
+    (∫ s in (0 : ℝ)..xi, 8 * s ^ 2)
+      = (8 / 3 : ℝ) * xi ^ 3 := by
+
+  rw [intervalIntegral.integral_const_mul]
+  rw [intervalIntegral.integral_pow]
+
+  ring
+
+/-!
+------------------------------------------------------------
+Section 15.7.35.8:
+Quantitative Cubic Integral Bound
+------------------------------------------------------------
+-/
+
+theorem laneEmdenN3_B_cubic_bound
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi ≤ r)
+    (hbound :
+      ∀ s ∈ Set.Icc 0 r,
+        0 ≤ theta s ∧ theta s ≤ 2) :
+
+    0 ≤ laneEmdenN3IntegralB theta xi
+    ∧
+    laneEmdenN3IntegralB theta xi
+      ≤ (8 / 3 : ℝ) * xi ^ 3 := by
+
+  constructor
+
+  · exact
+      laneEmdenN3_B_nonneg_of_bounds
+        theta hcont r xi hxi hxir hbound
+
+  · calc
+      laneEmdenN3IntegralB theta xi
+          ≤
+        (∫ s in (0 : ℝ)..xi,
+          8 * s ^ 2) :=
+            laneEmdenN3_B_le_eight_sq_integral
+              theta hcont r xi hxi hxir hbound
+
+      _ = (8 / 3 : ℝ) * xi ^ 3 :=
+        laneEmdenN3_eight_sq_integral xi
+
+/-!
+------------------------------------------------------------
+Section 15.7.35.9:
+Cubic Bound Predicate
+------------------------------------------------------------
+-/
+
+theorem laneEmdenN3_integralCubicBound_of_bounds
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r : ℝ)
+    (hbound :
+      ∀ s ∈ Set.Icc 0 r,
+        0 ≤ theta s ∧ theta s ≤ 2) :
+
+    LaneEmdenN3IntegralCubicBoundOn
+      theta r (8 / 3) := by
+
+  unfold LaneEmdenN3IntegralCubicBoundOn
+
+  constructor
+  · norm_num
+
+  · intro xi hxi
+
+    obtain ⟨h0, hupper⟩ :=
+      laneEmdenN3_B_cubic_bound
+        theta hcont r xi
+        hxi.1 hxi.2 hbound
+
+    simpa [abs_of_nonneg h0] using hupper
+
+/-!
+------------------------------------------------------------
+Section 15.7.35.10:
+Linear Control of the Regularized Derivative
+------------------------------------------------------------
+-/
+
+theorem laneEmdenN3_regularizedDerivative_linear_bound
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r xi : ℝ)
+    (hbound :
+      ∀ s ∈ Set.Icc 0 r,
+        0 ≤ theta s ∧ theta s ≤ 2)
+    (hxi : 0 < xi)
+    (hxir : xi ≤ r) :
+
+    |laneEmdenN3RegularizedDerivative theta xi|
+      ≤ (8 / 3 : ℝ) * xi := by
+
+  have hB :=
+    laneEmdenN3_integralCubicBound_of_bounds
+      theta hcont r hbound
+
+  exact hB.derivative_bound xi hxi hxir
+
+/-!
+============================================================
+Section 15.7.35: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3_cube_le_eight
+
+  laneEmdenN3_integrand_bounds
+
+  laneEmdenN3_eight_sq_integrable
+
+  laneEmdenN3_integrandB_integrable
+
+  laneEmdenN3_B_le_eight_sq_integral
+
+  laneEmdenN3_B_nonneg_of_bounds
+
+  laneEmdenN3_eight_sq_integral
+
+  laneEmdenN3_B_cubic_bound
+
+  laneEmdenN3_integralCubicBound_of_bounds
+
+  laneEmdenN3_regularizedDerivative_linear_bound
+
+MATHEMATICAL CONCLUSION:
+
+  0 <= B_theta(xi) <= (8/3) * xi^3
+
+  |D_theta(xi)| <= (8/3) * xi
+
+for positive xi in the verified interval.
+
+FORMAL_OPEN:
+
+  Prove right-continuity of D_theta at zero.
+
+  Establish interval integrability
+  of D_theta.
+
+  Derive the regularized integral equation.
+
+  Connect to local uniqueness.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
