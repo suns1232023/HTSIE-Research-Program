@@ -22315,5 +22315,390 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.43:
+Positive-Radius Derivative of the
+Auxiliary A-B Primitive
+============================================================
+
+Purpose:
+
+Prove that the auxiliary primitive
+
+  P_theta(xi) = -A_theta(xi) + B_theta(xi)/xi
+
+has derivative
+
+  D_theta(xi) = -B_theta(xi)/xi^2
+
+at every positive radius.
+
+The result depends only on continuity
+of theta and positivity of the radius.
+
+No claim is made at xi=0.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.43.1:
+Derivative of Auxiliary Integral A
+------------------------------------------------------------
+-/
+
+/--
+  The derivative of A_theta is
+  xi * theta(xi)^3.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3IntegralA_hasDerivAt_general
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (xi : ℝ) :
+
+    HasDerivAt
+      (laneEmdenN3IntegralA theta)
+      (xi * theta xi ^ 3)
+      xi := by
+
+  have hc :
+      Continuous
+        (laneEmdenN3IntegrandA theta) := by
+
+    unfold laneEmdenN3IntegrandA
+    exact continuous_id.mul (hcont.pow 3)
+
+  simpa [laneEmdenN3IntegralA,
+    laneEmdenN3IntegrandA] using
+      (intervalIntegral.integral_hasDerivAt_right
+        (hc.intervalIntegrable 0 xi)
+        (hc.stronglyMeasurableAtFilter _ _)
+        hc.continuousAt)
+
+/-!
+------------------------------------------------------------
+Section 15.7.43.2:
+Derivative of Auxiliary Integral B
+------------------------------------------------------------
+-/
+
+/--
+  The derivative of B_theta is
+  xi^2 * theta(xi)^3.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3IntegralB_hasDerivAt_general
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (xi : ℝ) :
+
+    HasDerivAt
+      (laneEmdenN3IntegralB theta)
+      (xi ^ 2 * theta xi ^ 3)
+      xi := by
+
+  exact
+    laneEmdenN3IntegralB_hasDerivAt_of_continuous
+      theta hcont xi
+
+/-!
+------------------------------------------------------------
+Section 15.7.43.3:
+Derivative of B(xi)/xi
+------------------------------------------------------------
+-/
+
+/--
+  The quotient B_theta(xi)/xi
+  has the expected derivative
+  at every nonzero radius.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3IntegralB_div_hasDerivAt
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (xi : ℝ)
+    (hxi : xi ≠ 0) :
+
+    HasDerivAt
+      (fun t : ℝ =>
+        laneEmdenN3IntegralB theta t / t)
+      ((xi ^ 2 * theta xi ^ 3 * xi -
+          laneEmdenN3IntegralB theta xi) / xi ^ 2)
+      xi := by
+
+  have hB :=
+    laneEmdenN3IntegralB_hasDerivAt_general
+      theta hcont xi
+
+  have hid :
+      HasDerivAt (fun t : ℝ => t) 1 xi :=
+    hasDerivAt_id xi
+
+  convert hB.div hid hxi using 1 <;> ring
+
+/-!
+------------------------------------------------------------
+Section 15.7.43.4:
+Derivative of the A-B Expression
+------------------------------------------------------------
+-/
+
+/--
+  The derivative of -A+B/xi
+  simplifies to -B/xi^2.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABExpression_hasDerivAt
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (xi : ℝ)
+    (hxi : xi ≠ 0) :
+
+    HasDerivAt
+      (fun t : ℝ =>
+        -laneEmdenN3IntegralA theta t +
+          laneEmdenN3IntegralB theta t / t)
+      (-laneEmdenN3IntegralB theta xi / xi ^ 2)
+      xi := by
+
+  have hA :=
+    laneEmdenN3IntegralA_hasDerivAt_general
+      theta hcont xi
+
+  have hBdiv :=
+    laneEmdenN3IntegralB_div_hasDerivAt
+      theta hcont xi hxi
+
+  have hsum := hA.neg.add hBdiv
+
+  convert hsum using 1
+
+  · field_simp
+    ring
+
+/-!
+------------------------------------------------------------
+Section 15.7.43.5:
+Eventual Equality with the Auxiliary Primitive
+------------------------------------------------------------
+-/
+
+/--
+  Away from zero, the auxiliary
+  primitive agrees locally with
+  the A-B expression.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitive_eventuallyEq
+    (theta : ℝ → ℝ)
+    (xi : ℝ)
+    (hxi : xi ≠ 0) :
+
+    laneEmdenN3ABPrimitive theta
+      =ᶠ[nhds xi]
+      (fun t : ℝ =>
+        -laneEmdenN3IntegralA theta t +
+          laneEmdenN3IntegralB theta t / t) := by
+
+  have hmem :
+      {t : ℝ | t ≠ 0} ∈ nhds xi := by
+
+    exact isOpen_ne.mem_nhds hxi
+
+  filter_upwards [hmem] with t ht
+
+  simp [laneEmdenN3ABPrimitive, ht]
+
+/-!
+------------------------------------------------------------
+Section 15.7.43.6:
+Primitive Derivative at Nonzero Radius
+------------------------------------------------------------
+-/
+
+/--
+  The auxiliary primitive has
+  derivative -B(xi)/xi^2
+  at every nonzero radius.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitive_hasDerivAt_ne_zero
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (xi : ℝ)
+    (hxi : xi ≠ 0) :
+
+    HasDerivAt
+      (laneEmdenN3ABPrimitive theta)
+      (-laneEmdenN3IntegralB theta xi / xi ^ 2)
+      xi := by
+
+  have hderiv :=
+    laneEmdenN3ABExpression_hasDerivAt
+      theta hcont xi hxi
+
+  have heq :=
+    laneEmdenN3ABPrimitive_eventuallyEq
+      theta xi hxi
+
+  exact hderiv.congr_of_eventuallyEq heq.symm
+
+/-!
+------------------------------------------------------------
+Section 15.7.43.7:
+Primitive Derivative Equals Regularized Derivative
+------------------------------------------------------------
+-/
+
+/--
+  The auxiliary primitive has
+  derivative D_theta at every
+  positive radius.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitive_hasDerivAt_positive
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (xi : ℝ)
+    (hxi : 0 < xi) :
+
+    HasDerivAt
+      (laneEmdenN3ABPrimitive theta)
+      (laneEmdenN3RegularizedDerivative theta xi)
+      xi := by
+
+  rw [
+    laneEmdenN3RegularizedDerivative_pos
+      theta xi hxi
+  ]
+
+  exact
+    laneEmdenN3ABPrimitive_hasDerivAt_ne_zero
+      theta hcont xi (ne_of_gt hxi)
+
+/-!
+------------------------------------------------------------
+Section 15.7.43.8:
+Positive-Interval Derivative Identity
+------------------------------------------------------------
+-/
+
+/--
+  The derivative identity holds
+  throughout the positive interior
+  interval (0,r).
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitive_hasDerivAt_Ioo
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta) :
+
+    ∀ xi ∈ Set.Ioo 0 laneEmdenN3Radius,
+      HasDerivAt
+        (laneEmdenN3ABPrimitive theta)
+        (laneEmdenN3RegularizedDerivative theta xi)
+        xi := by
+
+  intro xi hxi
+
+  exact
+    laneEmdenN3ABPrimitive_hasDerivAt_positive
+      theta hcont xi hxi.1
+
+/-!
+------------------------------------------------------------
+Section 15.7.43.9:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3IntegralA_hasDerivAt_general
+
+#check laneEmdenN3IntegralB_hasDerivAt_general
+
+#check laneEmdenN3IntegralB_div_hasDerivAt
+
+#check laneEmdenN3ABExpression_hasDerivAt
+
+#check laneEmdenN3ABPrimitive_eventuallyEq
+
+#check laneEmdenN3ABPrimitive_hasDerivAt_ne_zero
+
+#check laneEmdenN3ABPrimitive_hasDerivAt_positive
+
+#check laneEmdenN3ABPrimitive_hasDerivAt_Ioo
+
+/-!
+============================================================
+Section 15.7.43: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3IntegralA_hasDerivAt_general
+
+  laneEmdenN3IntegralB_hasDerivAt_general
+
+  laneEmdenN3IntegralB_div_hasDerivAt
+
+  laneEmdenN3ABExpression_hasDerivAt
+
+  laneEmdenN3ABPrimitive_eventuallyEq
+
+  laneEmdenN3ABPrimitive_hasDerivAt_ne_zero
+
+  laneEmdenN3ABPrimitive_hasDerivAt_positive
+
+  laneEmdenN3ABPrimitive_hasDerivAt_Ioo
+
+MATHEMATICAL SCOPE:
+
+  The auxiliary integrals A and B
+  have explicit derivatives.
+
+  The quotient B(xi)/xi is
+  differentiable for xi != 0.
+
+  The auxiliary primitive P has
+  derivative D_theta for xi > 0.
+
+  No derivative claim is made
+  at the singular center.
+
+FORMAL_OPEN:
+
+  Prove HasDerivAt P_theta 0 0.
+
+  Combine center and positive-radius
+  derivative identities.
+
+  Remove hprimitive from Section 15.7.42.
+
+  Establish unconditional nested
+  integral/operator equivalence
+  under the stated regularity conditions.
+
+  Connect to local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
+
    
 end Chandrasekhar.LaneEmdenExistence
