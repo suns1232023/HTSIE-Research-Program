@@ -23621,5 +23621,474 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.46:
+Negative-Radius Control and
+Two-Sided Difference-Quotient Limit
+============================================================
+
+Purpose:
+
+Prepare the two-sided derivative
+of the auxiliary A-B primitive.
+
+The positive-radius quadratic
+estimate has already been proved.
+
+This section introduces an explicit
+two-sided quadratic bound and proves
+that it implies convergence of the
+center difference quotient to zero.
+
+The negative-radius integral bound
+remains an independent obligation.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.46.1:
+Two-Sided Quadratic Bound Predicate
+------------------------------------------------------------
+-/
+
+/--
+  Quadratic control of the auxiliary
+  primitive on a symmetric interval.
+
+  [FORMAL_DEF]
+-/
+def LaneEmdenN3ABPrimitiveQuadraticBoundOn
+    (theta : ℝ → ℝ)
+    (r C : ℝ) : Prop :=
+
+  0 < r ∧
+  0 ≤ C ∧
+  ∀ xi : ℝ,
+    |xi| ≤ r →
+      |laneEmdenN3ABPrimitive theta xi|
+        ≤ C * xi ^ 2
+
+/-!
+------------------------------------------------------------
+Section 15.7.46.2:
+Two-Sided Difference-Quotient Bound
+------------------------------------------------------------
+-/
+
+/--
+  Quadratic control of P implies
+  linear control of its center
+  difference quotient.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitiveCenterQuotient_abs_le_of_quadratic
+    (theta : ℝ → ℝ)
+    (xi C : ℝ)
+    (hxi : xi ≠ 0)
+    (hbound :
+      |laneEmdenN3ABPrimitive theta xi|
+        ≤ C * xi ^ 2) :
+
+    |laneEmdenN3ABPrimitiveCenterQuotient theta xi|
+      ≤ C * |xi| := by
+
+  have habs : 0 < |xi| :=
+    abs_pos.mpr hxi
+
+  have hquot :
+      |laneEmdenN3ABPrimitive theta xi| / |xi|
+        ≤ C * |xi| := by
+
+    apply (div_le_iff₀ habs).2
+
+    calc
+      |laneEmdenN3ABPrimitive theta xi|
+          ≤ C * xi ^ 2 := hbound
+
+      _ = (C * |xi|) * |xi| := by
+        rw [sq_abs]
+        ring
+
+  have hformula :
+      laneEmdenN3ABPrimitiveCenterQuotient theta xi =
+        laneEmdenN3ABPrimitive theta xi / xi := by
+
+    simp [
+      laneEmdenN3ABPrimitiveCenterQuotient,
+      laneEmdenN3ABPrimitive_zero,
+      hxi
+    ]
+
+  rw [hformula]
+
+  simpa [abs_div] using hquot
+
+/-!
+------------------------------------------------------------
+Section 15.7.46.3:
+Eventual Two-Sided Linear Bound
+------------------------------------------------------------
+-/
+
+/--
+  A two-sided quadratic bound
+  gives an eventual linear bound
+  near the singular center.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitiveCenterQuotient_eventually_bound_twoSided
+    (theta : ℝ → ℝ)
+    (r C : ℝ)
+    (hbound :
+      LaneEmdenN3ABPrimitiveQuadraticBoundOn
+        theta r C) :
+
+    ∀ᶠ xi in nhds (0 : ℝ),
+      |laneEmdenN3ABPrimitiveCenterQuotient theta xi|
+        ≤ C * |xi| := by
+
+  rcases hbound with ⟨hr, hC, hP⟩
+
+  have hball :
+      Metric.ball (0 : ℝ) r ∈ nhds (0 : ℝ) :=
+    Metric.ball_mem_nhds hr
+
+  filter_upwards [hball] with xi hxi
+
+  have hxi_abs : |xi| ≤ r := by
+    have hd : dist xi (0 : ℝ) < r := by
+      simpa [Metric.mem_ball] using hxi
+    simpa [Real.dist_eq] using le_of_lt hd
+
+  by_cases hzero : xi = 0
+
+  · subst xi
+    simp [laneEmdenN3ABPrimitiveCenterQuotient_zero]
+
+  · exact
+      laneEmdenN3ABPrimitiveCenterQuotient_abs_le_of_quadratic
+        theta xi C hzero (hP xi hxi_abs)
+
+/-!
+------------------------------------------------------------
+Section 15.7.46.4:
+Comparison Function Tends to Zero
+------------------------------------------------------------
+-/
+
+/--
+  The two-sided comparison
+  function C*|xi| tends to zero.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitive_twoSidedComparison_tendsto_zero
+    (C : ℝ) :
+
+    Filter.Tendsto
+      (fun xi : ℝ => C * |xi|)
+      (nhds (0 : ℝ))
+      (nhds (0 : ℝ)) := by
+
+  have hc :
+      Continuous
+        (fun xi : ℝ => C * |xi|) :=
+    continuous_const.mul continuous_abs
+
+  simpa using hc.tendsto 0
+
+/-!
+------------------------------------------------------------
+Section 15.7.46.5:
+Absolute Quotient Tends to Zero
+------------------------------------------------------------
+-/
+
+/--
+  Under two-sided quadratic control,
+  the absolute center quotient
+  tends to zero.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitiveCenterQuotient_abs_tendsto_zero
+    (theta : ℝ → ℝ)
+    (r C : ℝ)
+    (hbound :
+      LaneEmdenN3ABPrimitiveQuadraticBoundOn
+        theta r C) :
+
+    Filter.Tendsto
+      (fun xi : ℝ =>
+        |laneEmdenN3ABPrimitiveCenterQuotient theta xi|)
+      (nhds (0 : ℝ))
+      (nhds (0 : ℝ)) := by
+
+  have hnonneg :
+      ∀ᶠ xi in nhds (0 : ℝ),
+        0 ≤
+          |laneEmdenN3ABPrimitiveCenterQuotient theta xi| := by
+
+    filter_upwards [] with xi
+    exact abs_nonneg _
+
+  have hupper :=
+    laneEmdenN3ABPrimitiveCenterQuotient_eventually_bound_twoSided
+      theta r C hbound
+
+  exact
+    squeeze_zero'
+      hnonneg
+      hupper
+      (laneEmdenN3ABPrimitive_twoSidedComparison_tendsto_zero C)
+
+/-!
+------------------------------------------------------------
+Section 15.7.46.6:
+Two-Sided Center Difference-Quotient Limit
+------------------------------------------------------------
+-/
+
+/--
+  The center difference quotient
+  tends to zero in the ordinary
+  two-sided neighborhood filter.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitiveCenterQuotient_tendsto_zero
+    (theta : ℝ → ℝ)
+    (r C : ℝ)
+    (hbound :
+      LaneEmdenN3ABPrimitiveQuadraticBoundOn
+        theta r C) :
+
+    Filter.Tendsto
+      (laneEmdenN3ABPrimitiveCenterQuotient theta)
+      (nhds (0 : ℝ))
+      (nhds (0 : ℝ)) := by
+
+  apply tendsto_zero_iff_norm_tendsto_zero.mpr
+
+  simpa only [Real.norm_eq_abs] using
+    laneEmdenN3ABPrimitiveCenterQuotient_abs_tendsto_zero
+      theta r C hbound
+
+/-!
+------------------------------------------------------------
+Section 15.7.46.7:
+Continuity of the Center Quotient
+------------------------------------------------------------
+-/
+
+/--
+  The totalized center quotient
+  is continuous at zero under
+  two-sided quadratic control.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitiveCenterQuotient_continuousAt_zero
+    (theta : ℝ → ℝ)
+    (r C : ℝ)
+    (hbound :
+      LaneEmdenN3ABPrimitiveQuadraticBoundOn
+        theta r C) :
+
+    ContinuousAt
+      (laneEmdenN3ABPrimitiveCenterQuotient theta)
+      0 := by
+
+  rw [ContinuousAt]
+
+  rw [laneEmdenN3ABPrimitiveCenterQuotient_zero]
+
+  exact
+    laneEmdenN3ABPrimitiveCenterQuotient_tendsto_zero
+      theta r C hbound
+
+/-!
+------------------------------------------------------------
+Section 15.7.46.8:
+Positive Quadratic Bound Interface
+------------------------------------------------------------
+-/
+
+/--
+  The already established positive
+  estimate provides the positive
+  half of the symmetric bound.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitive_positive_quadratic_bound
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi ≤ r)
+    (hbound :
+      ∀ s ∈ Set.Icc 0 r,
+        0 ≤ theta s ∧ theta s ≤ 2) :
+
+    |laneEmdenN3ABPrimitive theta xi|
+      ≤ (20 / 3 : ℝ) * xi ^ 2 := by
+
+  exact
+    laneEmdenN3ABPrimitive_abs_le_quadratic
+      theta hcont r xi hxi hxir hbound
+
+/-!
+------------------------------------------------------------
+Section 15.7.46.9:
+Assembling the Symmetric Bound
+------------------------------------------------------------
+-/
+
+/--
+  The positive quadratic estimate
+  and an explicit negative-radius
+  estimate combine into a symmetric
+  quadratic bound.
+
+  The negative-radius estimate
+  is not derived in this theorem.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitive_quadraticBound_of_negative
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r : ℝ)
+    (hr : 0 < r)
+    (hbound :
+      ∀ s ∈ Set.Icc 0 r,
+        0 ≤ theta s ∧ theta s ≤ 2)
+    (hnegative :
+      ∀ xi : ℝ,
+        -r ≤ xi →
+        xi < 0 →
+        |laneEmdenN3ABPrimitive theta xi|
+          ≤ (20 / 3 : ℝ) * xi ^ 2) :
+
+    LaneEmdenN3ABPrimitiveQuadraticBoundOn
+      theta r (20 / 3) := by
+
+  refine ⟨hr, by norm_num, ?_⟩
+
+  intro xi hxi
+
+  rcases lt_trichotomy xi 0 with hneg | hzero | hpos
+
+  · have hxir : -r ≤ xi := by
+      have habs := (abs_le.mp hxi).1
+      linarith
+
+    exact hnegative xi hxir hneg
+
+  · subst xi
+    simp [laneEmdenN3ABPrimitive_zero]
+
+  · have hxir : xi ≤ r := by
+      have habs := (abs_le.mp hxi).2
+      linarith
+
+    exact
+      laneEmdenN3ABPrimitive_positive_quadratic_bound
+        theta hcont r xi hpos hxir hbound
+
+/-!
+------------------------------------------------------------
+Section 15.7.46.10:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check LaneEmdenN3ABPrimitiveQuadraticBoundOn
+
+#check laneEmdenN3ABPrimitiveCenterQuotient_abs_le_of_quadratic
+
+#check laneEmdenN3ABPrimitiveCenterQuotient_eventually_bound_twoSided
+
+#check laneEmdenN3ABPrimitive_twoSidedComparison_tendsto_zero
+
+#check laneEmdenN3ABPrimitiveCenterQuotient_abs_tendsto_zero
+
+#check laneEmdenN3ABPrimitiveCenterQuotient_tendsto_zero
+
+#check laneEmdenN3ABPrimitiveCenterQuotient_continuousAt_zero
+
+#check laneEmdenN3ABPrimitive_positive_quadratic_bound
+
+#check laneEmdenN3ABPrimitive_quadraticBound_of_negative
+
+/-!
+============================================================
+Section 15.7.46: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  LaneEmdenN3ABPrimitiveQuadraticBoundOn
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3ABPrimitiveCenterQuotient_abs_le_of_quadratic
+
+  laneEmdenN3ABPrimitiveCenterQuotient_eventually_bound_twoSided
+
+  laneEmdenN3ABPrimitive_twoSidedComparison_tendsto_zero
+
+  laneEmdenN3ABPrimitiveCenterQuotient_abs_tendsto_zero
+
+  laneEmdenN3ABPrimitiveCenterQuotient_tendsto_zero
+
+  laneEmdenN3ABPrimitiveCenterQuotient_continuousAt_zero
+
+  laneEmdenN3ABPrimitive_positive_quadratic_bound
+
+  laneEmdenN3ABPrimitive_quadraticBound_of_negative
+
+MATHEMATICAL SCOPE:
+
+  A symmetric quadratic estimate
+  implies a two-sided center
+  difference-quotient limit.
+
+  The positive quadratic estimate
+  is inherited from Section 15.7.44.
+
+  The negative quadratic estimate
+  remains an explicit assumption.
+
+  No unconditional two-sided
+  differentiability is asserted.
+
+FORMAL_OPEN:
+
+  Derive negative-radius bounds
+  directly from continuity of theta.
+
+  Establish the symmetric quadratic
+  estimate without hnegative.
+
+  Prove HasDerivAt P_theta 0 0.
+
+  Remove hprimitive.
+
+  Connect to fixed-point uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
