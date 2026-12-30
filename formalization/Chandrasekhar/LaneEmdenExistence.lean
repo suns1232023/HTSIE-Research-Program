@@ -29168,5 +29168,689 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.58:
+Strict Positivity of the Lane-Emden
+Source Integral
+============================================================
+
+Purpose:
+
+Derive strict positivity of the
+Lane-Emden source integral from
+the established local ODE bounds.
+
+Consequences:
+
+1. Lower bound for theta^3.
+2. Lower bound for the source integrand.
+3. Quantitative integral lower bound.
+4. Strict positivity of the integral.
+5. Strict negativity of the
+   flux-derived slope.
+6. Remove the independent negative
+   flux-slope assumption from the
+   conditional uniqueness theorem.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.58.1:
+Cubic Lower Bound
+------------------------------------------------------------
+-/
+
+/--
+  The established lower bound
+  theta >= 2/3 implies
+  theta^3 >= 8/27.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_cube_lower_bound
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (s : ℝ)
+    (hs :
+      s ∈ Set.Icc 0 laneEmdenN3Radius) :
+
+    (8 / 27 : ℝ) ≤ (theta s) ^ 3 := by
+
+  obtain ⟨hlower, _⟩ :=
+    laneEmdenN3LocalODE_bounds_Icc
+      theta hlocal s hs
+
+  have hpow :=
+    pow_le_pow_left₀
+      (by norm_num : (0 : ℝ) ≤ 2 / 3)
+      hlower 3
+
+  norm_num at hpow ⊢
+
+  exact hpow
+
+/-!
+------------------------------------------------------------
+Section 15.7.58.2:
+Source Integrand Lower Bound
+------------------------------------------------------------
+-/
+
+/--
+  The Lane-Emden source integrand
+  is bounded below by
+  (8/27) * s^2.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_integrand_lower_bound
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (s : ℝ)
+    (hs :
+      s ∈ Set.Icc 0 laneEmdenN3Radius) :
+
+    (8 / 27 : ℝ) * s ^ 2 ≤
+      laneEmdenN3Integrand theta s := by
+
+  have hcube :=
+    laneEmdenN3LocalODE_cube_lower_bound
+      theta hlocal s hs
+
+  unfold laneEmdenN3Integrand
+
+  have hmul :=
+    mul_le_mul_of_nonneg_left
+      hcube (sq_nonneg s)
+
+  nlinarith
+
+/-!
+------------------------------------------------------------
+Section 15.7.58.3:
+Source Integrand Interval Integrability
+------------------------------------------------------------
+-/
+
+/--
+  The source integrand is
+  interval integrable on [0,xi]
+  for every admissible xi.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_integrand_intervalIntegrable
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (xi : ℝ)
+    (hxi :
+      xi ∈ Set.Icc 0 laneEmdenN3Radius) :
+
+    IntervalIntegrable
+      (laneEmdenN3Integrand theta)
+      MeasureTheory.volume 0 xi := by
+
+  apply ContinuousOn.intervalIntegrable
+
+  unfold laneEmdenN3Integrand
+
+  have htheta :
+      ContinuousOn theta (Set.Icc 0 xi) :=
+    hlocal.1.continuousOn
+
+  exact
+    (continuous_id.continuousOn.pow 2).mul
+      (htheta.pow 3)
+
+/-!
+------------------------------------------------------------
+Section 15.7.58.4:
+Polynomial Lower-Bound Integrability
+------------------------------------------------------------
+-/
+
+/--
+  The polynomial comparison
+  integrand is interval integrable.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_polynomialLower_intervalIntegrable
+    (xi : ℝ) :
+
+    IntervalIntegrable
+      (fun s : ℝ => (8 / 27 : ℝ) * s ^ 2)
+      MeasureTheory.volume 0 xi := by
+
+  exact
+    (continuous_const.mul
+      (continuous_id.pow 2)).intervalIntegrable
+        0 xi
+
+/-!
+------------------------------------------------------------
+Section 15.7.58.5:
+Exact Polynomial Comparison Integral
+------------------------------------------------------------
+-/
+
+/--
+  The comparison polynomial has
+  integral (8/81) * xi^3.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_polynomialLower_integral
+    (xi : ℝ) :
+
+    (∫ s in (0 : ℝ)..xi,
+      (8 / 27 : ℝ) * s ^ 2)
+      =
+    (8 / 81 : ℝ) * xi ^ 3 := by
+
+  rw [intervalIntegral.integral_const_mul]
+
+  have hsq :
+      (∫ s in (0 : ℝ)..xi, s ^ 2)
+        = xi ^ 3 / 3 := by
+    norm_num
+
+  rw [hsq]
+
+  ring
+
+/-!
+------------------------------------------------------------
+Section 15.7.58.6:
+Quantitative Source Integral Lower Bound
+------------------------------------------------------------
+-/
+
+/--
+  The Lane-Emden source integral
+  satisfies the quantitative bound
+
+    integral >= (8/81) * xi^3.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_sourceIntegral_lower_bound
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (xi : ℝ)
+    (hxi :
+      xi ∈ Set.Icc 0 laneEmdenN3Radius) :
+
+    (8 / 81 : ℝ) * xi ^ 3 ≤
+      ∫ s in (0 : ℝ)..xi,
+        laneEmdenN3Integrand theta s := by
+
+  have hpoly :=
+    laneEmdenN3_polynomialLower_intervalIntegrable
+      xi
+
+  have hsource :=
+    laneEmdenN3LocalODE_integrand_intervalIntegrable
+      theta hlocal xi hxi
+
+  have hpoint :
+      ∀ s ∈ Set.Icc 0 xi,
+        (8 / 27 : ℝ) * s ^ 2 ≤
+          laneEmdenN3Integrand theta s := by
+
+    intro s hs
+
+    apply
+      laneEmdenN3LocalODE_integrand_lower_bound
+        theta hlocal s
+
+    exact
+      ⟨hs.1, le_trans hs.2 hxi.2⟩
+
+  have hcomparison :=
+    intervalIntegral.integral_mono_on
+      hxi.1 hpoly hsource hpoint
+
+  rw [laneEmdenN3_polynomialLower_integral]
+    at hcomparison
+
+  exact hcomparison
+
+/-!
+------------------------------------------------------------
+Section 15.7.58.7:
+Strict Positivity of the Source Integral
+------------------------------------------------------------
+-/
+
+/--
+  The source integral is strictly
+  positive at every positive
+  admissible radius.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_sourceIntegral_pos
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (xi : ℝ)
+    (hxi :
+      xi ∈ Set.Ioo 0 laneEmdenN3Radius) :
+
+    0 <
+      ∫ s in (0 : ℝ)..xi,
+        laneEmdenN3Integrand theta s := by
+
+  have hbound :=
+    laneEmdenN3LocalODE_sourceIntegral_lower_bound
+      theta hlocal xi
+      ⟨le_of_lt hxi.1, le_of_lt hxi.2⟩
+
+  have hpositive :
+      0 < (8 / 81 : ℝ) * xi ^ 3 := by
+    positivity
+
+  exact lt_of_lt_of_le hpositive hbound
+
+/-!
+------------------------------------------------------------
+Section 15.7.58.8:
+Quantitative Flux Slope Upper Bound
+------------------------------------------------------------
+-/
+
+/--
+  The flux-derived slope satisfies
+
+    D_theta(xi) <= -(8/81) * xi.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_fluxSlope_upper_bound
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (xi : ℝ)
+    (hxi :
+      xi ∈ Set.Ioo 0 laneEmdenN3Radius) :
+
+    laneEmdenN3FluxDerivedSlope theta xi
+      ≤ -(8 / 81 : ℝ) * xi := by
+
+  have hsource :=
+    laneEmdenN3LocalODE_sourceIntegral_lower_bound
+      theta hlocal xi
+      ⟨le_of_lt hxi.1, le_of_lt hxi.2⟩
+
+  have hxi_sq : 0 < xi ^ 2 := by
+    positivity
+
+  unfold laneEmdenN3FluxDerivedSlope
+
+  apply (div_le_iff₀ hxi_sq).2
+
+  calc
+    -(∫ s in (0 : ℝ)..xi,
+        laneEmdenN3Integrand theta s)
+        ≤ -((8 / 81 : ℝ) * xi ^ 3) := by
+          exact neg_le_neg hsource
+
+    _ = (-(8 / 81 : ℝ) * xi) * xi ^ 2 := by
+      ring
+
+/-!
+------------------------------------------------------------
+Section 15.7.58.9:
+Strict Negativity of the Flux Slope
+------------------------------------------------------------
+-/
+
+/--
+  The flux-derived slope is
+  strictly negative on (0,r).
+
+  No additional flux negativity
+  assumption is required.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_fluxSlope_negative
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    LaneEmdenN3PositiveFluxSlopeNegative theta := by
+
+  intro xi hxi
+
+  have hupper :=
+    laneEmdenN3LocalODE_fluxSlope_upper_bound
+      theta hlocal xi hxi
+
+  have hnegative :
+      -(8 / 81 : ℝ) * xi < 0 := by
+    have hcoef : (0 : ℝ) < 8 / 81 := by
+      norm_num
+    nlinarith [mul_pos hcoef hxi.1]
+
+  exact lt_of_le_of_lt hupper hnegative
+
+/-!
+------------------------------------------------------------
+Section 15.7.58.10:
+Positive Differentiability from the Flux Equation
+------------------------------------------------------------
+-/
+
+/--
+  The local ODE bounds automatically
+  provide negative flux slopes.
+
+  Consequently, the flux derivative
+  equation alone is sufficient
+  to recover positive differentiability.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_positiveDifferentiable_of_fluxDerivEq
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hvalue :
+      LaneEmdenN3PositiveFluxDerivEq theta) :
+
+    LaneEmdenN3PositiveDifferentiable theta := by
+
+  have hnegative :=
+    laneEmdenN3LocalODE_fluxSlope_negative
+      theta hlocal
+
+  exact
+    laneEmdenN3FluxDerivEq_negative_implies_reg
+      theta hvalue hnegative
+
+/-!
+------------------------------------------------------------
+Section 15.7.58.11:
+Genuine Flux Derivative Certificates
+------------------------------------------------------------
+-/
+
+/--
+  Local ODE bounds and the flux
+  derivative-value equation imply
+  genuine HasDerivAt certificates.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_fluxHasDerivAt_of_fluxDerivEq
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hvalue :
+      LaneEmdenN3PositiveFluxDerivEq theta) :
+
+    LaneEmdenN3PositiveFluxHasDerivAt theta := by
+
+  have hreg :=
+    laneEmdenN3LocalODE_positiveDifferentiable_of_fluxDerivEq
+      theta hlocal hvalue
+
+  exact
+    laneEmdenN3FluxDerivEq_to_hasDerivAt
+      theta hvalue hreg
+
+/-!
+------------------------------------------------------------
+Section 15.7.58.12:
+Closed Fixed-Point Identity
+------------------------------------------------------------
+-/
+
+/--
+  A local ODE candidate satisfying
+  the interior bridge condition
+  and flux derivative-value equation
+  obeys the fixed-point equation
+  throughout [0,r].
+
+  No independent positive
+  differentiability or negative
+  flux-slope assumption is required.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_fixedPoint_Icc_of_fluxDerivEq
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hbridge :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hvalue :
+      LaneEmdenN3PositiveFluxDerivEq theta) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi =
+        laneEmdenN3Operator theta xi := by
+
+  have hreg :=
+    laneEmdenN3LocalODE_positiveDifferentiable_of_fluxDerivEq
+      theta hlocal hvalue
+
+  exact
+    laneEmdenN3LocalODE_fixedPoint_Icc_noNegativeBounds
+      theta hlocal hbridge hreg
+
+/-!
+------------------------------------------------------------
+Section 15.7.58.13:
+Conditional Local Uniqueness
+------------------------------------------------------------
+-/
+
+/--
+  A local ODE candidate satisfying
+  the interior bridge condition
+  and flux derivative-value equation
+  agrees with the canonical solution.
+
+  The independent negative flux-slope
+  and positive differentiability
+  assumptions have been eliminated.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_eq_canonical_of_fluxDerivEq
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hbridge :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hvalue :
+      LaneEmdenN3PositiveFluxDerivEq theta) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi =
+        laneEmdenN3RealSolution xi := by
+
+  have hfixed :=
+    laneEmdenN3LocalODE_fixedPoint_Icc_of_fluxDerivEq
+      theta hlocal hbridge hvalue
+
+  exact
+    laneEmdenN3LocalODE_eq_canonical_of_fixedPoint
+      theta hlocal hfixed
+
+/-!
+------------------------------------------------------------
+Section 15.7.58.14:
+Uniqueness of Two Candidates
+------------------------------------------------------------
+-/
+
+/--
+  Two local ODE candidates satisfying
+  the interior bridge condition and
+  flux derivative-value equation
+  agree throughout [0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_unique_of_fluxDerivEq
+    (theta phi : ℝ → ℝ)
+    (hlocalTheta :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hlocalPhi :
+      IsLaneEmdenN3LocalODESolution phi)
+    (hbridgeTheta :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hbridgePhi :
+      LaneEmdenN3InteriorBridgeRegularOn
+        phi laneEmdenN3Radius)
+    (hvalueTheta :
+      LaneEmdenN3PositiveFluxDerivEq theta)
+    (hvaluePhi :
+      LaneEmdenN3PositiveFluxDerivEq phi) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi = phi xi := by
+
+  intro xi hxi
+
+  have htheta :=
+    laneEmdenN3LocalODE_eq_canonical_of_fluxDerivEq
+      theta hlocalTheta hbridgeTheta hvalueTheta
+      xi hxi
+
+  have hphi :=
+    laneEmdenN3LocalODE_eq_canonical_of_fluxDerivEq
+      phi hlocalPhi hbridgePhi hvaluePhi
+      xi hxi
+
+  exact htheta.trans hphi.symm
+
+/-!
+------------------------------------------------------------
+Section 15.7.58.15:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3LocalODE_cube_lower_bound
+
+#check laneEmdenN3LocalODE_integrand_lower_bound
+
+#check laneEmdenN3LocalODE_integrand_intervalIntegrable
+
+#check laneEmdenN3_polynomialLower_intervalIntegrable
+
+#check laneEmdenN3_polynomialLower_integral
+
+#check laneEmdenN3LocalODE_sourceIntegral_lower_bound
+
+#check laneEmdenN3LocalODE_sourceIntegral_pos
+
+#check laneEmdenN3LocalODE_fluxSlope_upper_bound
+
+#check laneEmdenN3LocalODE_fluxSlope_negative
+
+#check laneEmdenN3LocalODE_positiveDifferentiable_of_fluxDerivEq
+
+#check laneEmdenN3LocalODE_fluxHasDerivAt_of_fluxDerivEq
+
+#check laneEmdenN3LocalODE_fixedPoint_Icc_of_fluxDerivEq
+
+#check laneEmdenN3LocalODE_eq_canonical_of_fluxDerivEq
+
+#check laneEmdenN3LocalODE_unique_of_fluxDerivEq
+
+/-!
+============================================================
+Section 15.7.58: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3LocalODE_cube_lower_bound
+
+  laneEmdenN3LocalODE_integrand_lower_bound
+
+  laneEmdenN3LocalODE_integrand_intervalIntegrable
+
+  laneEmdenN3_polynomialLower_intervalIntegrable
+
+  laneEmdenN3_polynomialLower_integral
+
+  laneEmdenN3LocalODE_sourceIntegral_lower_bound
+
+  laneEmdenN3LocalODE_sourceIntegral_pos
+
+  laneEmdenN3LocalODE_fluxSlope_upper_bound
+
+  laneEmdenN3LocalODE_fluxSlope_negative
+
+  laneEmdenN3LocalODE_positiveDifferentiable_of_fluxDerivEq
+
+  laneEmdenN3LocalODE_fluxHasDerivAt_of_fluxDerivEq
+
+  laneEmdenN3LocalODE_fixedPoint_Icc_of_fluxDerivEq
+
+  laneEmdenN3LocalODE_eq_canonical_of_fluxDerivEq
+
+  laneEmdenN3LocalODE_unique_of_fluxDerivEq
+
+MATHEMATICAL SCOPE:
+
+  The source integrand has a
+  quantitative polynomial lower bound.
+
+  The source integral is strictly
+  positive for every positive radius.
+
+  The flux-derived slope is
+  strictly negative.
+
+  The negative flux-slope condition
+  is derived from local ODE bounds.
+
+  The flux derivative-value equation
+  now implies positive differentiability.
+
+  Conditional uniqueness no longer
+  requires independent positive
+  differentiability or flux-slope
+  negativity assumptions.
+
+FORMAL_OPEN:
+
+  Derive the flux derivative-value
+  equation from the original ODE
+  and bridge assumptions.
+
+  Remove remaining interior bridge
+  assumptions where justified.
+
+  Unrestricted local ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
