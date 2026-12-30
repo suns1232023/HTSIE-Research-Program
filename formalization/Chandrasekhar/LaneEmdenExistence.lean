@@ -24605,5 +24605,383 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.48:
+Negative-Radius Quadratic Bound for
+the Auxiliary A-B Primitive
+============================================================
+
+Purpose:
+
+Combine the negative-radius
+integral bounds for A and B.
+
+For -r <= xi < 0:
+
+  0 <= A_theta(xi) <= 4 * xi^2
+
+  -(8/3)*|xi|^3 <= B_theta(xi) <= 0
+
+Since xi < 0:
+
+  0 <= B_theta(xi)/xi
+       <= (8/3)*xi^2
+
+Consequently:
+
+  |P_theta(xi)| <= (20/3)*xi^2
+
+The result is conditional on
+explicit bounds for theta on [-r,0].
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.48.1:
+Nonnegativity of B(xi)/xi
+------------------------------------------------------------
+-/
+
+/--
+  On negative radii, B(xi) and xi
+  are both nonpositive, so their
+  quotient is nonnegative.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_B_div_nonneg_negative
+    (theta : ℝ → ℝ)
+    (xi : ℝ)
+    (hxi : xi < 0)
+    (hB : laneEmdenN3IntegralB theta xi ≤ 0) :
+
+    0 ≤ laneEmdenN3IntegralB theta xi / xi := by
+
+  exact div_nonneg_of_nonpos hB (le_of_lt hxi)
+
+/-!
+------------------------------------------------------------
+Section 15.7.48.2:
+Upper Bound for B(xi)/xi
+------------------------------------------------------------
+-/
+
+/--
+  The negative-radius cubic bound
+  for B implies quadratic control
+  of B(xi)/xi.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_B_div_le_negative
+    (theta : ℝ → ℝ)
+    (xi : ℝ)
+    (hxi : xi < 0)
+    (hB :
+      -(8 / 3 : ℝ) * |xi| ^ 3
+        ≤ laneEmdenN3IntegralB theta xi) :
+
+    laneEmdenN3IntegralB theta xi / xi
+      ≤ (8 / 3 : ℝ) * xi ^ 2 := by
+
+  have hxiabs : |xi| = -xi :=
+    abs_of_nonpos (le_of_lt hxi)
+
+  have hB' :
+      (8 / 3 : ℝ) * xi ^ 3
+        ≤ laneEmdenN3IntegralB theta xi := by
+
+    rw [hxiabs] at hB
+
+    nlinarith
+
+  apply (div_le_iff_of_neg hxi).2
+
+  nlinarith
+
+/-!
+------------------------------------------------------------
+Section 15.7.48.3:
+Quadratic Bound for the Negative Primitive
+------------------------------------------------------------
+-/
+
+/--
+  The auxiliary primitive satisfies
+  the quadratic estimate on negative
+  radii under the explicit bounds
+  for theta on [-r,0].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitive_abs_le_negative
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r xi : ℝ)
+    (hxi : -r ≤ xi)
+    (hxi0 : xi < 0)
+    (hbound :
+      LaneEmdenN3NegativeBoundsOn theta r) :
+
+    |laneEmdenN3ABPrimitive theta xi|
+      ≤ (20 / 3 : ℝ) * xi ^ 2 := by
+
+  obtain ⟨hA0, hAupper⟩ :=
+    laneEmdenN3_A_negative_quadratic_bound
+      theta hcont r xi
+      hxi (le_of_lt hxi0) hbound
+
+  obtain ⟨hBlower, hBupper⟩ :=
+    laneEmdenN3_B_negative_cubic_bound
+      theta hcont r xi
+      hxi (le_of_lt hxi0) hbound
+
+  have hBdiv0 :
+      0 ≤ laneEmdenN3IntegralB theta xi / xi :=
+    laneEmdenN3_B_div_nonneg_negative
+      theta xi hxi0 hBupper
+
+  have hBdivUpper :
+      laneEmdenN3IntegralB theta xi / xi
+        ≤ (8 / 3 : ℝ) * xi ^ 2 :=
+    laneEmdenN3_B_div_le_negative
+      theta xi hxi0 hBlower
+
+  have hne : xi ≠ 0 := ne_of_lt hxi0
+
+  simp only [laneEmdenN3ABPrimitive, if_neg hne]
+
+  apply abs_le.mpr
+
+  constructor
+
+  · have hsq : 0 ≤ xi ^ 2 := sq_nonneg xi
+    nlinarith
+
+  · have hsq : 0 ≤ xi ^ 2 := sq_nonneg xi
+    nlinarith
+
+/-!
+------------------------------------------------------------
+Section 15.7.48.4:
+Negative Quadratic Bound on the Whole Interval
+------------------------------------------------------------
+-/
+
+/--
+  The negative quadratic estimate
+  holds throughout [-r,0).
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitive_negative_quadratic_Ico
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r : ℝ)
+    (hbound :
+      LaneEmdenN3NegativeBoundsOn theta r) :
+
+    ∀ xi : ℝ,
+      -r ≤ xi →
+      xi < 0 →
+      |laneEmdenN3ABPrimitive theta xi|
+        ≤ (20 / 3 : ℝ) * xi ^ 2 := by
+
+  intro xi hxi hxi0
+
+  exact
+    laneEmdenN3ABPrimitive_abs_le_negative
+      theta hcont r xi hxi hxi0 hbound
+
+/-!
+------------------------------------------------------------
+Section 15.7.48.5:
+Symmetric Quadratic Bound
+------------------------------------------------------------
+-/
+
+/--
+  Positive and negative interval
+  bounds together imply the
+  symmetric quadratic estimate.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitive_quadraticBound_twoSided
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r : ℝ)
+    (hr : 0 < r)
+    (hpositive :
+      ∀ s ∈ Set.Icc 0 r,
+        0 ≤ theta s ∧ theta s ≤ 2)
+    (hnegative :
+      LaneEmdenN3NegativeBoundsOn theta r) :
+
+    LaneEmdenN3ABPrimitiveQuadraticBoundOn
+      theta r (20 / 3) := by
+
+  have hneg :=
+    laneEmdenN3ABPrimitive_negative_quadratic_Ico
+      theta hcont r hnegative
+
+  exact
+    laneEmdenN3ABPrimitive_quadraticBound_of_negative
+      theta hcont r hr hpositive hneg
+
+/-!
+------------------------------------------------------------
+Section 15.7.48.6:
+Two-Sided Difference-Quotient Limit
+------------------------------------------------------------
+-/
+
+/--
+  Under the positive and negative
+  interval bounds, the center
+  difference quotient tends to zero
+  in the ordinary two-sided filter.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitiveCenterQuotient_tendsto_zero_of_bounds
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r : ℝ)
+    (hr : 0 < r)
+    (hpositive :
+      ∀ s ∈ Set.Icc 0 r,
+        0 ≤ theta s ∧ theta s ≤ 2)
+    (hnegative :
+      LaneEmdenN3NegativeBoundsOn theta r) :
+
+    Filter.Tendsto
+      (laneEmdenN3ABPrimitiveCenterQuotient theta)
+      (nhds (0 : ℝ))
+      (nhds (0 : ℝ)) := by
+
+  have hquad :=
+    laneEmdenN3ABPrimitive_quadraticBound_twoSided
+      theta hcont r hr hpositive hnegative
+
+  exact
+    laneEmdenN3ABPrimitiveCenterQuotient_tendsto_zero
+      theta r (20 / 3) hquad
+
+/-!
+------------------------------------------------------------
+Section 15.7.48.7:
+Continuity of the Center Quotient
+------------------------------------------------------------
+-/
+
+/--
+  The center difference quotient
+  is continuous at zero under
+  the symmetric interval bounds.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3ABPrimitiveCenterQuotient_continuousAt_of_bounds
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r : ℝ)
+    (hr : 0 < r)
+    (hpositive :
+      ∀ s ∈ Set.Icc 0 r,
+        0 ≤ theta s ∧ theta s ≤ 2)
+    (hnegative :
+      LaneEmdenN3NegativeBoundsOn theta r) :
+
+    ContinuousAt
+      (laneEmdenN3ABPrimitiveCenterQuotient theta)
+      0 := by
+
+  have hquad :=
+    laneEmdenN3ABPrimitive_quadraticBound_twoSided
+      theta hcont r hr hpositive hnegative
+
+  exact
+    laneEmdenN3ABPrimitiveCenterQuotient_continuousAt_zero
+      theta r (20 / 3) hquad
+
+/-!
+------------------------------------------------------------
+Section 15.7.48.8:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_B_div_nonneg_negative
+
+#check laneEmdenN3_B_div_le_negative
+
+#check laneEmdenN3ABPrimitive_abs_le_negative
+
+#check laneEmdenN3ABPrimitive_negative_quadratic_Ico
+
+#check laneEmdenN3ABPrimitive_quadraticBound_twoSided
+
+#check laneEmdenN3ABPrimitiveCenterQuotient_tendsto_zero_of_bounds
+
+#check laneEmdenN3ABPrimitiveCenterQuotient_continuousAt_of_bounds
+
+/-!
+============================================================
+Section 15.7.48: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3_B_div_nonneg_negative
+
+  laneEmdenN3_B_div_le_negative
+
+  laneEmdenN3ABPrimitive_abs_le_negative
+
+  laneEmdenN3ABPrimitive_negative_quadratic_Ico
+
+  laneEmdenN3ABPrimitive_quadraticBound_twoSided
+
+  laneEmdenN3ABPrimitiveCenterQuotient_tendsto_zero_of_bounds
+
+  laneEmdenN3ABPrimitiveCenterQuotient_continuousAt_of_bounds
+
+MATHEMATICAL SCOPE:
+
+  Negative-radius A/B bounds imply
+  quadratic control of P.
+
+  Positive and negative bounds
+  combine into a symmetric
+  quadratic estimate.
+
+  The center difference quotient
+  tends to zero from both sides.
+
+  The negative-radius bounds remain
+  explicit assumptions.
+
+FORMAL_OPEN:
+
+  Derive suitable negative-radius
+  bounds from continuity near zero.
+
+  Establish HasDerivAt P_theta 0 0.
+
+  Remove hprimitive.
+
+  Connect to fixed-point uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
