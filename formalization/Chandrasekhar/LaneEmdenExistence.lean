@@ -28136,5 +28136,543 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.56:
+Flux-Based Positive Differentiability Certificates
+============================================================
+
+Purpose:
+
+Introduce an explicit derivative
+certificate based on the n=3
+Lane-Emden flux integral.
+
+Main objectives:
+
+1. Define the flux-derived slope.
+2. Define genuine derivative
+   certificates using HasDerivAt.
+3. Recover positive differentiability.
+4. Recover the regular candidate
+   predicate.
+5. Apply established local uniqueness.
+6. Identify the remaining gap between
+   a deriv equation and HasDerivAt.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.56.1:
+Flux-Derived Slope
+------------------------------------------------------------
+-/
+
+/--
+  The slope predicted by the
+  Lane-Emden flux integral.
+
+  For xi > 0:
+
+  D_theta(xi) =
+    - integral_0^xi s^2 theta(s)^3 ds / xi^2
+
+  [FORMAL_DEF]
+-/
+noncomputable def laneEmdenN3FluxDerivedSlope
+    (theta : ℝ → ℝ)
+    (xi : ℝ) : ℝ :=
+
+  - (∫ s in (0 : ℝ)..xi,
+      laneEmdenN3Integrand theta s) / xi ^ 2
+
+/-!
+------------------------------------------------------------
+Section 15.7.56.2:
+Flux-Derivative Value Predicate
+------------------------------------------------------------
+-/
+
+/--
+  The Lean derivative value agrees
+  with the flux-derived slope.
+
+  This predicate alone does not
+  establish differentiability.
+
+  [FORMAL_DEF]
+-/
+def LaneEmdenN3PositiveFluxDerivEq
+    (theta : ℝ → ℝ) : Prop :=
+
+  ∀ xi ∈ Set.Ioo 0 laneEmdenN3Radius,
+    deriv theta xi =
+      laneEmdenN3FluxDerivedSlope theta xi
+
+/-!
+------------------------------------------------------------
+Section 15.7.56.3:
+Flux-Derivative Certificate Predicate
+------------------------------------------------------------
+-/
+
+/--
+  Genuine derivative certificates
+  using the flux-derived slope.
+
+  Unlike an equality involving deriv,
+  HasDerivAt proves differentiability.
+
+  [FORMAL_DEF]
+-/
+def LaneEmdenN3PositiveFluxHasDerivAt
+    (theta : ℝ → ℝ) : Prop :=
+
+  ∀ xi ∈ Set.Ioo 0 laneEmdenN3Radius,
+    HasDerivAt
+      theta
+      (laneEmdenN3FluxDerivedSlope theta xi)
+      xi
+
+/-!
+------------------------------------------------------------
+Section 15.7.56.4:
+Flux Certificates Give Derivative Values
+------------------------------------------------------------
+-/
+
+/--
+  A genuine flux derivative
+  certificate identifies the
+  value of deriv theta.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3FluxHasDerivAt_implies_derivEq
+    (theta : ℝ → ℝ)
+    (hflux :
+      LaneEmdenN3PositiveFluxHasDerivAt theta) :
+
+    LaneEmdenN3PositiveFluxDerivEq theta := by
+
+  intro xi hxi
+
+  exact
+    (hflux xi hxi).deriv
+
+/-!
+------------------------------------------------------------
+Section 15.7.56.5:
+Flux Certificates Give Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  Genuine flux derivative
+  certificates establish positive
+  differentiability.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3FluxHasDerivAt_implies_reg
+    (theta : ℝ → ℝ)
+    (hflux :
+      LaneEmdenN3PositiveFluxHasDerivAt theta) :
+
+    LaneEmdenN3PositiveDifferentiable theta := by
+
+  intro xi hxi
+
+  exact
+    (hflux xi hxi).differentiableAt
+
+/-!
+------------------------------------------------------------
+Section 15.7.56.6:
+Flux Certificates Give the Section 15.7.55 Interface
+------------------------------------------------------------
+-/
+
+/--
+  Flux derivative certificates
+  provide the explicit positive
+  derivative certificates introduced
+  in Section 15.7.55.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3FluxHasDerivAt_implies_positiveHasDerivAt
+    (theta : ℝ → ℝ)
+    (hflux :
+      LaneEmdenN3PositiveFluxHasDerivAt theta) :
+
+    LaneEmdenN3PositiveHasDerivAt theta := by
+
+  intro xi hxi
+
+  have hd :=
+    hflux xi hxi
+
+  have hvalue :
+      deriv theta xi =
+        laneEmdenN3FluxDerivedSlope theta xi :=
+    hd.deriv
+
+  rw [hvalue]
+
+  exact hd
+
+/-!
+------------------------------------------------------------
+Section 15.7.56.7:
+Derivative Value Plus Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  A flux derivative-value equation
+  becomes a genuine derivative
+  certificate when differentiability
+  is independently established.
+
+  This theorem makes the remaining
+  logical requirement explicit.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3FluxDerivEq_to_hasDerivAt
+    (theta : ℝ → ℝ)
+    (hvalue :
+      LaneEmdenN3PositiveFluxDerivEq theta)
+    (hreg :
+      LaneEmdenN3PositiveDifferentiable theta) :
+
+    LaneEmdenN3PositiveFluxHasDerivAt theta := by
+
+  intro xi hxi
+
+  have hd :=
+    (hreg xi hxi).hasDerivAt
+
+  rw [hvalue xi hxi] at hd
+
+  exact hd
+
+/-!
+------------------------------------------------------------
+Section 15.7.56.8:
+Equivalence Under Positive Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  Under an independently established
+  positive differentiability condition,
+  the derivative-value equation and
+  the genuine derivative certificate
+  are equivalent.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3FluxDerivEq_iff_hasDerivAt_of_reg
+    (theta : ℝ → ℝ)
+    (hreg :
+      LaneEmdenN3PositiveDifferentiable theta) :
+
+    LaneEmdenN3PositiveFluxDerivEq theta ↔
+      LaneEmdenN3PositiveFluxHasDerivAt theta := by
+
+  constructor
+
+  · intro hvalue
+
+    exact
+      laneEmdenN3FluxDerivEq_to_hasDerivAt
+        theta hvalue hreg
+
+  · intro hflux
+
+    exact
+      laneEmdenN3FluxHasDerivAt_implies_derivEq
+        theta hflux
+
+/-!
+------------------------------------------------------------
+Section 15.7.56.9:
+Flux-Regular Local ODE Candidate
+------------------------------------------------------------
+-/
+
+/--
+  A flux-regular local ODE candidate
+  satisfies:
+
+  1. The established local ODE condition.
+  2. Interior bridge regularity.
+  3. Genuine flux derivative
+     certificates on the positive
+     radial interval.
+
+  No negative-radius bounds are
+  included.
+
+  [FORMAL_DEF]
+-/
+def IsLaneEmdenN3FluxRegularLocalODECandidate
+    (theta : ℝ → ℝ) : Prop :=
+
+  IsLaneEmdenN3LocalODESolution theta ∧
+
+  LaneEmdenN3InteriorBridgeRegularOn
+    theta laneEmdenN3Radius ∧
+
+  LaneEmdenN3PositiveFluxHasDerivAt theta
+
+/-!
+------------------------------------------------------------
+Section 15.7.56.10:
+Flux-Regular Candidates Are Regular Candidates
+------------------------------------------------------------
+-/
+
+/--
+  Every flux-regular candidate
+  satisfies the regular candidate
+  predicate from Section 15.7.55.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3FluxRegularCandidate_isRegular
+    (theta : ℝ → ℝ)
+    (h :
+      IsLaneEmdenN3FluxRegularLocalODECandidate theta) :
+
+    IsLaneEmdenN3RegularLocalODECandidate theta := by
+
+  refine ⟨h.1, h.2.1, ?_⟩
+
+  exact
+    laneEmdenN3FluxHasDerivAt_implies_positiveHasDerivAt
+      theta h.2.2
+
+/-!
+------------------------------------------------------------
+Section 15.7.56.11:
+Flux-Regular Candidate Fixed-Point Identity
+------------------------------------------------------------
+-/
+
+/--
+  Every flux-regular candidate
+  satisfies the regularized
+  fixed-point equation on [0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3FluxRegularCandidate_fixedPoint_Icc
+    (theta : ℝ → ℝ)
+    (h :
+      IsLaneEmdenN3FluxRegularLocalODECandidate theta) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi =
+        laneEmdenN3Operator theta xi := by
+
+  have hregular :=
+    laneEmdenN3FluxRegularCandidate_isRegular
+      theta h
+
+  exact
+    laneEmdenN3RegularCandidate_fixedPoint_Icc
+      theta hregular
+
+/-!
+------------------------------------------------------------
+Section 15.7.56.12:
+Flux-Regular Candidate Equals Canonical Solution
+------------------------------------------------------------
+-/
+
+/--
+  Every flux-regular candidate
+  agrees with the canonical
+  solution throughout [0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3FluxRegularCandidate_eq_canonical
+    (theta : ℝ → ℝ)
+    (h :
+      IsLaneEmdenN3FluxRegularLocalODECandidate theta) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi =
+        laneEmdenN3RealSolution xi := by
+
+  have hregular :=
+    laneEmdenN3FluxRegularCandidate_isRegular
+      theta h
+
+  exact
+    laneEmdenN3RegularCandidate_eq_canonical
+      theta hregular
+
+/-!
+------------------------------------------------------------
+Section 15.7.56.13:
+Uniqueness of Flux-Regular Candidates
+------------------------------------------------------------
+-/
+
+/--
+  Any two flux-regular candidates
+  agree throughout [0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3FluxRegularCandidate_unique
+    (theta phi : ℝ → ℝ)
+    (htheta :
+      IsLaneEmdenN3FluxRegularLocalODECandidate theta)
+    (hphi :
+      IsLaneEmdenN3FluxRegularLocalODECandidate phi) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi = phi xi := by
+
+  intro xi hxi
+
+  have htheta_eq :=
+    laneEmdenN3FluxRegularCandidate_eq_canonical
+      theta htheta xi hxi
+
+  have hphi_eq :=
+    laneEmdenN3FluxRegularCandidate_eq_canonical
+      phi hphi xi hxi
+
+  exact htheta_eq.trans hphi_eq.symm
+
+/-!
+------------------------------------------------------------
+Section 15.7.56.14:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3FluxDerivedSlope
+
+#check LaneEmdenN3PositiveFluxDerivEq
+
+#check LaneEmdenN3PositiveFluxHasDerivAt
+
+#check laneEmdenN3FluxHasDerivAt_implies_derivEq
+
+#check laneEmdenN3FluxHasDerivAt_implies_reg
+
+#check laneEmdenN3FluxHasDerivAt_implies_positiveHasDerivAt
+
+#check laneEmdenN3FluxDerivEq_to_hasDerivAt
+
+#check laneEmdenN3FluxDerivEq_iff_hasDerivAt_of_reg
+
+#check IsLaneEmdenN3FluxRegularLocalODECandidate
+
+#check laneEmdenN3FluxRegularCandidate_isRegular
+
+#check laneEmdenN3FluxRegularCandidate_fixedPoint_Icc
+
+#check laneEmdenN3FluxRegularCandidate_eq_canonical
+
+#check laneEmdenN3FluxRegularCandidate_unique
+
+/-!
+============================================================
+Section 15.7.56: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  laneEmdenN3FluxDerivedSlope
+
+  LaneEmdenN3PositiveFluxDerivEq
+
+  LaneEmdenN3PositiveFluxHasDerivAt
+
+  IsLaneEmdenN3FluxRegularLocalODECandidate
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3FluxHasDerivAt_implies_derivEq
+
+  laneEmdenN3FluxHasDerivAt_implies_reg
+
+  laneEmdenN3FluxHasDerivAt_implies_positiveHasDerivAt
+
+  laneEmdenN3FluxDerivEq_to_hasDerivAt
+
+  laneEmdenN3FluxDerivEq_iff_hasDerivAt_of_reg
+
+  laneEmdenN3FluxRegularCandidate_isRegular
+
+  laneEmdenN3FluxRegularCandidate_fixedPoint_Icc
+
+  laneEmdenN3FluxRegularCandidate_eq_canonical
+
+  laneEmdenN3FluxRegularCandidate_unique
+
+MATHEMATICAL SCOPE:
+
+  The flux-derived slope is explicitly
+  defined using the n=3 source integral.
+
+  Genuine flux derivative certificates
+  imply positive differentiability.
+
+  Flux derivative-value equations
+  become genuine derivative certificates
+  when differentiability is known.
+
+  Flux-regular candidates satisfy
+  the established fixed-point identity.
+
+  Flux-regular candidates agree with
+  the canonical solution on [0,r].
+
+IMPORTANT LIMITATION:
+
+  The original local ODE predicate
+  has not yet been proved to imply
+  the flux derivative certificate.
+
+  The positive differentiability
+  requirement has not been eliminated
+  from unrestricted local ODE uniqueness.
+
+FORMAL_OPEN:
+
+  Derive genuine positive-radius
+  differentiability from independently
+  justified ODE regularity assumptions.
+
+  Derive the flux derivative certificate
+  from the ODE and bridge structure.
+
+  Remove unnecessary interior bridge
+  assumptions.
+
+  Establish unrestricted local
+  ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
