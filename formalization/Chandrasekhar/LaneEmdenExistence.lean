@@ -19234,5 +19234,350 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.34:
+Regularized Derivative at the Singular Center
+============================================================
+
+Purpose:
+
+Prepare the continuity proof for the
+regularized derivative
+
+  D_theta(xi) = -B_theta(xi) / xi^2
+
+at the singular center.
+
+The key quantitative estimate is:
+
+  |B_theta(xi)| <= M * xi^3
+
+for positive xi near zero.
+
+This section establishes the algebraic
+consequences of that estimate.
+
+The integral estimate itself remains
+a separate proof obligation.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.34.1:
+General Cubic Integral Bound Predicate
+------------------------------------------------------------
+-/
+
+/--
+  Quantitative cubic control of the
+  auxiliary integral on [0,r].
+
+  [FORMAL_DEF]
+-/
+def LaneEmdenN3IntegralCubicBoundOn
+    (theta : ℝ → ℝ)
+    (r M : ℝ) : Prop :=
+
+  0 ≤ M ∧
+  ∀ xi ∈ Set.Icc 0 r,
+    |laneEmdenN3IntegralB theta xi|
+      ≤ M * xi ^ 3
+
+/-!
+------------------------------------------------------------
+Section 15.7.34.2:
+Cubic Bound Implies Quotient Bound
+------------------------------------------------------------
+-/
+
+/--
+  A cubic bound on B implies a
+  linear bound on B(xi)/xi^2
+  at every positive radius.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_cubicBound_div_le
+    (theta : ℝ → ℝ)
+    (xi M : ℝ)
+    (hxi : 0 < xi)
+    (hbound :
+      |laneEmdenN3IntegralB theta xi|
+        ≤ M * xi ^ 3) :
+
+    |laneEmdenN3IntegralB theta xi / xi ^ 2|
+      ≤ M * xi := by
+
+  have hsq : 0 < xi ^ 2 := by
+    positivity
+
+  have hquot :
+      |laneEmdenN3IntegralB theta xi| /
+          xi ^ 2
+        ≤ M * xi := by
+
+    apply (div_le_iff₀ hsq).2
+
+    calc
+      |laneEmdenN3IntegralB theta xi|
+          ≤ M * xi ^ 3 := hbound
+
+      _ = (M * xi) * xi ^ 2 := by
+        ring
+
+  simpa [abs_div, abs_of_pos hsq] using hquot
+
+/-!
+------------------------------------------------------------
+Section 15.7.34.3:
+Bound for the Regularized Derivative
+------------------------------------------------------------
+-/
+
+/--
+  The regularized derivative inherits
+  the linear bound from the cubic
+  integral estimate.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RegularizedDerivative_abs_le
+    (theta : ℝ → ℝ)
+    (xi M : ℝ)
+    (hxi : 0 < xi)
+    (hbound :
+      |laneEmdenN3IntegralB theta xi|
+        ≤ M * xi ^ 3) :
+
+    |laneEmdenN3RegularizedDerivative theta xi|
+      ≤ M * xi := by
+
+  rw [
+    laneEmdenN3RegularizedDerivative_pos
+      theta xi hxi
+  ]
+
+  have h :=
+    laneEmdenN3_cubicBound_div_le
+      theta xi M hxi hbound
+
+  simpa only [abs_neg] using h
+
+/-!
+------------------------------------------------------------
+Section 15.7.34.4:
+Uniform Linear Bound on the Positive Interval
+------------------------------------------------------------
+-/
+
+/--
+  A cubic integral bound on [0,r]
+  gives a linear bound for the
+  regularized derivative on (0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem LaneEmdenN3IntegralCubicBoundOn.derivative_bound
+    {theta : ℝ → ℝ}
+    {r M : ℝ}
+    (hB :
+      LaneEmdenN3IntegralCubicBoundOn
+        theta r M)
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi ≤ r) :
+
+    |laneEmdenN3RegularizedDerivative theta xi|
+      ≤ M * xi := by
+
+  have hbound :=
+    hB.2 xi ⟨le_of_lt hxi, hxir⟩
+
+  exact
+    laneEmdenN3RegularizedDerivative_abs_le
+      theta xi M hxi hbound
+
+/-!
+------------------------------------------------------------
+Section 15.7.34.5:
+Center Value Compatibility
+------------------------------------------------------------
+-/
+
+/--
+  The regularized derivative has
+  the prescribed center value zero.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RegularizedDerivative_center_value
+    (theta : ℝ → ℝ) :
+
+    laneEmdenN3RegularizedDerivative theta 0 = 0 := by
+
+  exact
+    laneEmdenN3RegularizedDerivative_zero theta
+
+/-!
+------------------------------------------------------------
+Section 15.7.34.6:
+Positive-Radius Derivative Control
+------------------------------------------------------------
+-/
+
+/--
+  For an admissible local ODE
+  solution, the cubic integral
+  estimate also controls the
+  ordinary derivative of theta.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_deriv_abs_le_of_cubicBound
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hreg :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hcont : Continuous theta)
+    (M xi : ℝ)
+    (hB :
+      LaneEmdenN3IntegralCubicBoundOn
+        theta laneEmdenN3Radius M)
+    (hxi : 0 < xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    |deriv theta xi| ≤ M * xi := by
+
+  rw [
+    laneEmdenN3LocalODE_deriv_eq_regularized_positive
+      theta hlocal hreg hcont
+      xi hxi hxir
+  ]
+
+  exact
+    hB.derivative_bound
+      xi hxi (le_of_lt hxir)
+
+/-!
+------------------------------------------------------------
+Section 15.7.34.7:
+Canonical Derivative Control
+------------------------------------------------------------
+-/
+
+/--
+  The canonical derivative satisfies
+  the same quantitative estimate
+  whenever the cubic integral
+  bound has been established.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_deriv_abs_le_of_cubicBound
+    (M xi : ℝ)
+    (hB :
+      LaneEmdenN3IntegralCubicBoundOn
+        laneEmdenN3RealSolution
+        laneEmdenN3Radius M)
+    (hxi : 0 < xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    |deriv laneEmdenN3RealSolution xi|
+      ≤ M * xi := by
+
+  rw [
+    laneEmdenN3Canonical_deriv_eq_negB_div
+      xi hxi hxir
+  ]
+
+  have hbound :=
+    hB.derivative_bound
+      xi hxi (le_of_lt hxir)
+
+  rw [
+    laneEmdenN3RegularizedDerivative_pos
+      laneEmdenN3RealSolution xi hxi
+  ] at hbound
+
+  exact hbound
+
+/-!
+------------------------------------------------------------
+Section 15.7.34.8:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check LaneEmdenN3IntegralCubicBoundOn
+
+#check laneEmdenN3_cubicBound_div_le
+
+#check laneEmdenN3RegularizedDerivative_abs_le
+
+#check LaneEmdenN3IntegralCubicBoundOn.derivative_bound
+
+#check laneEmdenN3RegularizedDerivative_center_value
+
+#check laneEmdenN3LocalODE_deriv_abs_le_of_cubicBound
+
+#check laneEmdenN3Canonical_deriv_abs_le_of_cubicBound
+
+/-!
+============================================================
+Section 15.7.34: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  LaneEmdenN3IntegralCubicBoundOn
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3_cubicBound_div_le
+
+  laneEmdenN3RegularizedDerivative_abs_le
+
+  LaneEmdenN3IntegralCubicBoundOn.derivative_bound
+
+  laneEmdenN3RegularizedDerivative_center_value
+
+  laneEmdenN3LocalODE_deriv_abs_le_of_cubicBound
+
+  laneEmdenN3Canonical_deriv_abs_le_of_cubicBound
+
+MATHEMATICAL SCOPE:
+
+  A cubic integral estimate implies
+  linear control of the regularized
+  derivative near zero.
+
+  The center value is zero.
+
+  The actual cubic integral estimate
+  remains to be established.
+
+FORMAL_OPEN:
+
+  Derive the cubic integral bound
+  from boundedness of theta.
+
+  Prove right-continuity of the
+  regularized derivative at zero.
+
+  Establish interval integrability.
+
+  Derive the regularized integral
+  equation.
+
+  Connect to local uniqueness.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
