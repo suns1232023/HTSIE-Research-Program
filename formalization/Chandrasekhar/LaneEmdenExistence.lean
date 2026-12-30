@@ -17920,5 +17920,484 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.31:
+Automatic Center Flux Derivative
+from Interior ODE Regularity
+============================================================
+
+Purpose:
+
+Remove the explicit center flux
+derivative hypothesis from the
+generalized interior ODE-to-integral
+bridge.
+
+Assumptions:
+
+1. theta is continuous.
+2. theta satisfies the local n=3 ODE.
+3. theta satisfies the endpoint-compatible
+   interior bridge regularity predicate.
+
+Previously established:
+
+  J'(xi) = -xi^2 * theta(xi)^3
+
+for 0 < xi < r.
+
+The bridge provides a globally C1
+extension Fhat with derivative agreement
+on [0,r).
+
+Continuity at the center then gives:
+
+  J'(0) = 0
+
+No differentiability assumption on
+deriv theta at zero is introduced.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.31.1:
+Continuity of the Negative Integrand
+------------------------------------------------------------
+-/
+
+/--
+  The negative Lane-Emden integrand
+  is continuous when theta is continuous.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_general_negIntegrand_continuous
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta) :
+
+    Continuous
+      (fun xi : ℝ =>
+        -laneEmdenN3Integrand theta xi) := by
+
+  unfold laneEmdenN3Integrand
+
+  exact
+    ((continuous_id.pow 2).mul
+      (hcont.pow 3)).neg
+
+/-!
+------------------------------------------------------------
+Section 15.7.31.2:
+Center Value of the Negative Integrand
+------------------------------------------------------------
+-/
+
+/--
+  The negative integrand vanishes
+  at the singular center.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_general_negIntegrand_zero
+    (theta : ℝ → ℝ) :
+
+    -laneEmdenN3Integrand theta 0 = 0 := by
+
+  rw [laneEmdenN3_general_integrand_zero]
+
+  ring
+
+/-!
+------------------------------------------------------------
+Section 15.7.31.3:
+Right Limit of the Negative Integrand
+------------------------------------------------------------
+-/
+
+/--
+  The negative integrand tends
+  to zero from the right at xi=0.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_general_negIntegrand_tendsto_zero
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta) :
+
+    Filter.Tendsto
+      (fun xi : ℝ =>
+        -laneEmdenN3Integrand theta xi)
+      (nhdsWithin 0 (Set.Ioi 0))
+      (nhds 0) := by
+
+  have hc :=
+    (laneEmdenN3_general_negIntegrand_continuous
+      theta hcont).continuousAt (0 : ℝ)
+
+  have ht :=
+    hc.tendsto.mono_left nhdsWithin_le_nhds
+
+  simpa only [
+    laneEmdenN3_general_negIntegrand_zero
+  ] using ht
+
+/-!
+------------------------------------------------------------
+Section 15.7.31.4:
+Extension Derivative Equals the ODE Expression
+------------------------------------------------------------
+-/
+
+/--
+  On the positive interior interval,
+  the derivative of the C1 extension
+  equals the negative Lane-Emden
+  integrand.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_extension_deriv_positive
+    (theta Fhat : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (heqDeriv :
+      ∀ xi ∈ Set.Ico 0 laneEmdenN3Radius,
+        deriv (laneEmdenN3Flux theta) xi =
+          deriv Fhat xi)
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi < laneEmdenN3Radius)
+    (hreg :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius) :
+
+    deriv Fhat xi =
+      -laneEmdenN3Integrand theta xi := by
+
+  have hflux :=
+    laneEmdenN3LocalODE_flux_deriv_positive
+      theta hlocal hreg xi hxi hxir
+
+  have heq :=
+    heqDeriv xi ⟨le_of_lt hxi, hxir⟩
+
+  exact heq.symm.trans hflux
+
+/-!
+------------------------------------------------------------
+Section 15.7.31.5:
+Eventual Extension Derivative Equality
+------------------------------------------------------------
+-/
+
+/--
+  The extension derivative eventually
+  equals the negative integrand as
+  xi approaches zero from the right.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_extension_deriv_eventuallyEq
+    (theta Fhat : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hreg :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (heqDeriv :
+      ∀ xi ∈ Set.Ico 0 laneEmdenN3Radius,
+        deriv (laneEmdenN3Flux theta) xi =
+          deriv Fhat xi) :
+
+    (deriv Fhat)
+      =ᶠ[nhdsWithin 0 (Set.Ioi 0)]
+      (fun xi : ℝ =>
+        -laneEmdenN3Integrand theta xi) := by
+
+  have hr :
+      Set.Iio laneEmdenN3Radius ∈ nhds (0 : ℝ) := by
+
+    exact
+      isOpen_Iio.mem_nhds
+        laneEmdenN3Radius_pos
+
+  filter_upwards
+    [self_mem_nhdsWithin,
+      nhdsWithin_le_nhds hr]
+    with xi hxi hxir
+
+  exact
+    laneEmdenN3LocalODE_extension_deriv_positive
+      theta Fhat
+      hlocal heqDeriv
+      xi hxi hxir hreg
+
+/-!
+------------------------------------------------------------
+Section 15.7.31.6:
+Extension Derivative at the Center
+------------------------------------------------------------
+-/
+
+/--
+  A globally C1 extension whose
+  derivative agrees with the ODE
+  expression on the positive interior
+  has derivative zero at the center.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_extension_deriv_zero
+    (theta Fhat : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hreg :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hcont : Continuous theta)
+    (hFcont : Continuous (deriv Fhat))
+    (heqDeriv :
+      ∀ xi ∈ Set.Ico 0 laneEmdenN3Radius,
+        deriv (laneEmdenN3Flux theta) xi =
+          deriv Fhat xi) :
+
+    deriv Fhat 0 = 0 := by
+
+  have hleft :
+      Filter.Tendsto
+        (deriv Fhat)
+        (nhdsWithin 0 (Set.Ioi 0))
+        (nhds (deriv Fhat 0)) := by
+
+    exact
+      (hFcont.continuousAt 0).tendsto.mono_left
+        nhdsWithin_le_nhds
+
+  have hright :
+      Filter.Tendsto
+        (deriv Fhat)
+        (nhdsWithin 0 (Set.Ioi 0))
+        (nhds 0) := by
+
+    have hODE :=
+      laneEmdenN3_general_negIntegrand_tendsto_zero
+        theta hcont
+
+    have heq :=
+      laneEmdenN3LocalODE_extension_deriv_eventuallyEq
+        theta Fhat hlocal hreg heqDeriv
+
+    exact hODE.congr' heq.symm
+
+  haveI :
+      NeBot (nhdsWithin (0 : ℝ) (Set.Ioi 0)) := by
+
+    infer_instance
+
+  exact tendsto_nhds_unique hleft hright
+
+/-!
+------------------------------------------------------------
+Section 15.7.31.7:
+Automatic Center Flux Derivative
+------------------------------------------------------------
+-/
+
+/--
+  The center flux derivative vanishes
+  automatically under the local ODE,
+  continuity, and new bridge regularity.
+
+  No separate hcenter assumption.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_center_flux_deriv_zero
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hreg :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hcont : Continuous theta) :
+
+    deriv (laneEmdenN3Flux theta) 0 = 0 := by
+
+  obtain ⟨Fhat, hdiff, hFcont, heq, heqDeriv⟩ :=
+    hreg.extension
+
+  have hFzero :=
+    laneEmdenN3LocalODE_extension_deriv_zero
+      theta Fhat hlocal hreg hcont
+      hFcont heqDeriv
+
+  have hcenter :=
+    heqDeriv 0
+      ⟨le_refl 0, laneEmdenN3Radius_pos⟩
+
+  exact hcenter.trans hFzero
+
+/-!
+------------------------------------------------------------
+Section 15.7.31.8:
+Unified Flux Derivative Identity
+------------------------------------------------------------
+-/
+
+/--
+  The local ODE and new bridge
+  regularity imply the flux derivative
+  identity throughout [0,r).
+
+  The center condition is now
+  derived rather than assumed.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_flux_deriv_Ico
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hreg :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hcont : Continuous theta) :
+
+    ∀ xi ∈ Set.Ico 0 laneEmdenN3Radius,
+      deriv (laneEmdenN3Flux theta) xi =
+        -laneEmdenN3Integrand theta xi := by
+
+  exact
+    laneEmdenN3LocalODE_flux_deriv_Ico_of_center
+      theta hlocal hreg
+      (laneEmdenN3LocalODE_center_flux_deriv_zero
+        theta hlocal hreg hcont)
+
+/-!
+------------------------------------------------------------
+Section 15.7.31.9:
+Flux Integral Identity without hcenter
+------------------------------------------------------------
+-/
+
+/--
+  The local ODE and endpoint-compatible
+  bridge regularity imply the flux
+  integral identity on [0,r).
+
+  Neither hcenter nor the original
+  strong FluxC1On predicate is required.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_flux_integral
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hreg :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hcont : Continuous theta) :
+
+    ∀ xi ∈ Set.Ico 0 laneEmdenN3Radius,
+      laneEmdenN3Flux theta xi =
+        -(∫ s in (0 : ℝ)..xi,
+          laneEmdenN3Integrand theta s) := by
+
+  exact
+    laneEmdenN3_interiorBridge_flux_integral_all
+      theta
+      laneEmdenN3Radius
+      hreg
+      (laneEmdenN3LocalODE_flux_deriv_Ico
+        theta hlocal hreg hcont)
+
+/-!
+------------------------------------------------------------
+Section 15.7.31.10:
+Evidence and Dependency Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_general_negIntegrand_continuous
+
+#check laneEmdenN3_general_negIntegrand_tendsto_zero
+
+#check laneEmdenN3LocalODE_extension_deriv_positive
+
+#check laneEmdenN3LocalODE_extension_deriv_zero
+
+#check laneEmdenN3LocalODE_center_flux_deriv_zero
+
+#check laneEmdenN3LocalODE_flux_deriv_Ico
+
+#check laneEmdenN3LocalODE_flux_integral
+
+/-!
+============================================================
+Section 15.7.31: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3_general_negIntegrand_continuous
+
+  laneEmdenN3_general_negIntegrand_zero
+
+  laneEmdenN3_general_negIntegrand_tendsto_zero
+
+  laneEmdenN3LocalODE_extension_deriv_positive
+
+  laneEmdenN3LocalODE_extension_deriv_eventuallyEq
+
+  laneEmdenN3LocalODE_extension_deriv_zero
+
+  laneEmdenN3LocalODE_center_flux_deriv_zero
+
+  laneEmdenN3LocalODE_flux_deriv_Ico
+
+  laneEmdenN3LocalODE_flux_integral
+
+MATHEMATICAL SCOPE:
+
+  The center flux derivative is
+  derived from continuity of theta,
+  the local ODE, and the C1 extension.
+
+  The explicit hcenter assumption
+  is eliminated.
+
+  The flux derivative identity holds
+  on [0,r).
+
+  The flux integral identity follows
+  on [0,r).
+
+  The original strong FluxC1On
+  predicate is not required.
+
+FORMAL_OPEN:
+
+  Extend the auxiliary flux identity
+  to the closed right endpoint.
+
+  Derive the regularized integral
+  equation for arbitrary candidates.
+
+  Connect the new bridge to the
+  existing uniqueness framework.
+
+  Broader local ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
