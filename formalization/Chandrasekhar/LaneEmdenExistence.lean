@@ -24090,5 +24090,520 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.47:
+Negative-Radius Integral Bounds
+============================================================
+
+Purpose:
+
+Establish negative-radius bounds
+for the auxiliary integrals A and B.
+
+Assume:
+
+  0 <= theta(s) <= 2
+
+on [-r,0].
+
+For -r <= xi < 0, prove:
+
+  0 <= A_theta(xi) <= 4 * xi^2
+
+  -(8/3)*|xi|^3 <= B_theta(xi) <= 0
+
+These estimates prepare the
+two-sided quadratic bound for
+the auxiliary A-B primitive.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.47.1:
+Negative Interval Bounds Predicate
+------------------------------------------------------------
+-/
+
+/--
+  Explicit bounds for theta on
+  the negative radial interval.
+
+  [FORMAL_DEF]
+-/
+def LaneEmdenN3NegativeBoundsOn
+    (theta : ℝ → ℝ)
+    (r : ℝ) : Prop :=
+
+  ∀ s ∈ Set.Icc (-r) 0,
+    0 ≤ theta s ∧ theta s ≤ 2
+
+/-!
+------------------------------------------------------------
+Section 15.7.47.2:
+Negative-Radius Integrand A Bounds
+------------------------------------------------------------
+-/
+
+/--
+  On negative radii, the reversed
+  integrand -s*theta(s)^3 is
+  nonnegative and bounded by -8*s.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_negative_integrandA_bounds
+    (theta : ℝ → ℝ)
+    (s : ℝ)
+    (hs : s ≤ 0)
+    (htheta0 : 0 ≤ theta s)
+    (htheta2 : theta s ≤ 2) :
+
+    0 ≤ -laneEmdenN3IntegrandA theta s
+    ∧
+    -laneEmdenN3IntegrandA theta s ≤ -8 * s := by
+
+  obtain ⟨hc0, hc8⟩ :=
+    laneEmdenN3_cube_le_eight
+      (theta s) htheta0 htheta2
+
+  unfold laneEmdenN3IntegrandA
+
+  constructor
+
+  · have hsneg : 0 ≤ -s := neg_nonneg.mpr hs
+    nlinarith [mul_nonneg hsneg hc0]
+
+  · have hsneg : 0 ≤ -s := neg_nonneg.mpr hs
+
+    have hmul :=
+      mul_le_mul_of_nonneg_left hc8 hsneg
+
+    nlinarith
+
+/-!
+------------------------------------------------------------
+Section 15.7.47.3:
+Negative-Radius Integrand B Bounds
+------------------------------------------------------------
+-/
+
+/--
+  The B integrand remains
+  nonnegative on negative radii.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_negative_integrandB_bounds
+    (theta : ℝ → ℝ)
+    (s : ℝ)
+    (htheta0 : 0 ≤ theta s)
+    (htheta2 : theta s ≤ 2) :
+
+    0 ≤ laneEmdenN3IntegrandB theta s
+    ∧
+    laneEmdenN3IntegrandB theta s ≤ 8 * s ^ 2 := by
+
+  exact
+    laneEmdenN3_integrand_bounds
+      theta s htheta0 htheta2
+
+/-!
+------------------------------------------------------------
+Section 15.7.47.4:
+Reversed Integral A
+------------------------------------------------------------
+-/
+
+/--
+  Reversing the integration interval
+  converts A(xi) into the integral
+  of the nonnegative function -A'.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3IntegralA_negative_reverse
+    (theta : ℝ → ℝ)
+    (xi : ℝ) :
+
+    laneEmdenN3IntegralA theta xi =
+      ∫ s in xi..(0 : ℝ),
+        -laneEmdenN3IntegrandA theta s := by
+
+  unfold laneEmdenN3IntegralA
+
+  rw [intervalIntegral.integral_symm]
+
+  rw [intervalIntegral.integral_neg]
+
+/-!
+------------------------------------------------------------
+Section 15.7.47.5:
+Reversed Integral B
+------------------------------------------------------------
+-/
+
+/--
+  Reversing the integration interval
+  changes the sign of B.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3IntegralB_negative_reverse
+    (theta : ℝ → ℝ)
+    (xi : ℝ) :
+
+    laneEmdenN3IntegralB theta xi =
+      -(∫ s in xi..(0 : ℝ),
+          laneEmdenN3IntegrandB theta s) := by
+
+  unfold laneEmdenN3IntegralB
+
+  exact intervalIntegral.integral_symm xi 0 _
+
+/-!
+------------------------------------------------------------
+Section 15.7.47.6:
+Comparison Integral for A
+------------------------------------------------------------
+-/
+
+/--
+  The integral of -8*s from
+  xi to zero equals 4*xi^2.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_negative_A_comparison_integral
+    (xi : ℝ) :
+
+    (∫ s in xi..(0 : ℝ), -8 * s)
+      = 4 * xi ^ 2 := by
+
+  norm_num
+
+/-!
+------------------------------------------------------------
+Section 15.7.47.7:
+Comparison Integral for B
+------------------------------------------------------------
+-/
+
+/--
+  The integral of 8*s^2 from
+  xi to zero equals -(8/3)*xi^3.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_negative_B_comparison_integral
+    (xi : ℝ) :
+
+    (∫ s in xi..(0 : ℝ), 8 * s ^ 2)
+      = -(8 / 3 : ℝ) * xi ^ 3 := by
+
+  norm_num
+
+/-!
+------------------------------------------------------------
+Section 15.7.47.8:
+Negative-Radius Bound for A
+------------------------------------------------------------
+-/
+
+/--
+  Under negative-interval bounds,
+  A(xi) is nonnegative and
+  quadratically bounded.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_A_negative_quadratic_bound
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r xi : ℝ)
+    (hxi : -r ≤ xi)
+    (hxi0 : xi ≤ 0)
+    (hbound :
+      LaneEmdenN3NegativeBoundsOn theta r) :
+
+    0 ≤ laneEmdenN3IntegralA theta xi
+    ∧
+    laneEmdenN3IntegralA theta xi ≤ 4 * xi ^ 2 := by
+
+  have hint :
+      IntervalIntegrable
+        (fun s : ℝ =>
+          -laneEmdenN3IntegrandA theta s)
+        MeasureTheory.volume xi 0 := by
+
+    exact
+      ((continuous_id.mul (hcont.pow 3)).neg).intervalIntegrable
+        xi 0
+
+  have hcomparison :
+      IntervalIntegrable
+        (fun s : ℝ => -8 * s)
+        MeasureTheory.volume xi 0 := by
+
+    exact
+      (continuous_const.mul continuous_id).intervalIntegrable
+        xi 0
+
+  have hzero :
+      (∫ s in xi..(0 : ℝ), (0 : ℝ)) = 0 := by
+    simp
+
+  have hnonneg :
+      0 ≤
+        ∫ s in xi..(0 : ℝ),
+          -laneEmdenN3IntegrandA theta s := by
+
+    have hmono :=
+      intervalIntegral.integral_mono_on
+        hxi0
+        (intervalIntegrable_const)
+        hint
+        (by
+          intro s hs
+
+          have hb :=
+            hbound s
+              ⟨le_trans hxi hs.1, hs.2⟩
+
+          exact
+            (laneEmdenN3_negative_integrandA_bounds
+              theta s hs.2 hb.1 hb.2).1)
+
+    simpa using hmono
+
+  have hupper :
+      (∫ s in xi..(0 : ℝ),
+        -laneEmdenN3IntegrandA theta s)
+      ≤
+      (∫ s in xi..(0 : ℝ), -8 * s) := by
+
+    apply intervalIntegral.integral_mono_on
+      hxi0 hint hcomparison
+
+    intro s hs
+
+    have hb :=
+      hbound s
+        ⟨le_trans hxi hs.1, hs.2⟩
+
+    exact
+      (laneEmdenN3_negative_integrandA_bounds
+        theta s hs.2 hb.1 hb.2).2
+
+  rw [laneEmdenN3IntegralA_negative_reverse]
+
+  constructor
+
+  · exact hnonneg
+
+  · calc
+      (∫ s in xi..(0 : ℝ),
+        -laneEmdenN3IntegrandA theta s)
+          ≤
+        (∫ s in xi..(0 : ℝ), -8 * s) := hupper
+
+      _ = 4 * xi ^ 2 :=
+        laneEmdenN3_negative_A_comparison_integral xi
+
+/-!
+------------------------------------------------------------
+Section 15.7.47.9:
+Negative-Radius Bound for B
+------------------------------------------------------------
+-/
+
+/--
+  Under negative-interval bounds,
+  B(xi) is nonpositive and
+  cubically bounded.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_B_negative_cubic_bound
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r xi : ℝ)
+    (hxi : -r ≤ xi)
+    (hxi0 : xi ≤ 0)
+    (hbound :
+      LaneEmdenN3NegativeBoundsOn theta r) :
+
+    -(8 / 3 : ℝ) * |xi| ^ 3
+      ≤ laneEmdenN3IntegralB theta xi
+    ∧
+    laneEmdenN3IntegralB theta xi ≤ 0 := by
+
+  have hint :
+      IntervalIntegrable
+        (laneEmdenN3IntegrandB theta)
+        MeasureTheory.volume xi 0 := by
+
+    exact
+      ((continuous_id.pow 2).mul
+        (hcont.pow 3)).intervalIntegrable xi 0
+
+  have hcomparison :
+      IntervalIntegrable
+        (fun s : ℝ => 8 * s ^ 2)
+        MeasureTheory.volume xi 0 := by
+
+    exact
+      (continuous_const.mul
+        (continuous_id.pow 2)).intervalIntegrable xi 0
+
+  have hnonneg :
+      0 ≤
+        ∫ s in xi..(0 : ℝ),
+          laneEmdenN3IntegrandB theta s := by
+
+    have hmono :=
+      intervalIntegral.integral_mono_on
+        hxi0
+        (intervalIntegrable_const)
+        hint
+        (by
+          intro s hs
+
+          have hb :=
+            hbound s
+              ⟨le_trans hxi hs.1, hs.2⟩
+
+          exact
+            (laneEmdenN3_negative_integrandB_bounds
+              theta s hb.1 hb.2).1)
+
+    simpa using hmono
+
+  have hupper :
+      (∫ s in xi..(0 : ℝ),
+        laneEmdenN3IntegrandB theta s)
+      ≤
+      (∫ s in xi..(0 : ℝ), 8 * s ^ 2) := by
+
+    apply intervalIntegral.integral_mono_on
+      hxi0 hint hcomparison
+
+    intro s hs
+
+    have hb :=
+      hbound s
+        ⟨le_trans hxi hs.1, hs.2⟩
+
+    exact
+      (laneEmdenN3_negative_integrandB_bounds
+        theta s hb.1 hb.2).2
+
+  rw [laneEmdenN3IntegralB_negative_reverse]
+
+  constructor
+
+  · have hxiabs : |xi| = -xi :=
+      abs_of_nonpos hxi0
+
+    rw [hxiabs]
+
+    have hcomparisonEq :=
+      laneEmdenN3_negative_B_comparison_integral xi
+
+    rw [hcomparisonEq] at hupper
+
+    nlinarith
+
+  · linarith
+
+/-!
+------------------------------------------------------------
+Section 15.7.47.10:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check LaneEmdenN3NegativeBoundsOn
+
+#check laneEmdenN3_negative_integrandA_bounds
+
+#check laneEmdenN3_negative_integrandB_bounds
+
+#check laneEmdenN3IntegralA_negative_reverse
+
+#check laneEmdenN3IntegralB_negative_reverse
+
+#check laneEmdenN3_negative_A_comparison_integral
+
+#check laneEmdenN3_negative_B_comparison_integral
+
+#check laneEmdenN3_A_negative_quadratic_bound
+
+#check laneEmdenN3_B_negative_cubic_bound
+
+/-!
+============================================================
+Section 15.7.47: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  LaneEmdenN3NegativeBoundsOn
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3_negative_integrandA_bounds
+
+  laneEmdenN3_negative_integrandB_bounds
+
+  laneEmdenN3IntegralA_negative_reverse
+
+  laneEmdenN3IntegralB_negative_reverse
+
+  laneEmdenN3_negative_A_comparison_integral
+
+  laneEmdenN3_negative_B_comparison_integral
+
+  laneEmdenN3_A_negative_quadratic_bound
+
+  laneEmdenN3_B_negative_cubic_bound
+
+MATHEMATICAL SCOPE:
+
+  Negative-radius integral estimates
+  are established under explicit
+  bounds on theta over [-r,0].
+
+  A has quadratic control.
+
+  B has cubic control.
+
+  No claim is made that the original
+  local ODE predicate automatically
+  supplies the negative-radius bounds.
+
+FORMAL_OPEN:
+
+  Combine negative A/B estimates
+  into a quadratic bound for P.
+
+  Derive a suitable negative-radius
+  bound from continuity near zero.
+
+  Establish the symmetric quadratic
+  bound without an independent
+  negative-radius assumption.
+
+  Prove HasDerivAt P_theta 0 0.
+
+  Remove hprimitive.
+
+  Connect to fixed-point uniqueness.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
