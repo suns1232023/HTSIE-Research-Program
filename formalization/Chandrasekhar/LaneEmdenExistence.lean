@@ -31948,5 +31948,504 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.63:
+Central Flux Regularity from
+Continuity of the First Derivative
+============================================================
+
+Purpose:
+
+Replace central second-order
+differentiability with continuity
+of the first derivative at zero.
+
+Main results:
+
+1. Central derivative continuity.
+2. Vanishing central flux derivative.
+3. Closed-interval flux certificates.
+4. Integrated flux identity.
+5. Conditional local uniqueness.
+
+This section does not claim that
+continuity of deriv theta at zero
+follows from the original ODE.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.63.1:
+Central First-Derivative Continuity
+------------------------------------------------------------
+-/
+
+/--
+  The first derivative is
+  continuous at the center.
+
+  This is weaker than requiring
+  differentiability of deriv theta
+  at the center.
+
+  [FORMAL_DEF]
+-/
+def LaneEmdenN3CentralDerivContinuous
+    (theta : ℝ → ℝ) : Prop :=
+
+  ContinuousAt (deriv theta) 0
+
+/-!
+------------------------------------------------------------
+Section 15.7.63.2:
+Second-Order Regularity Implies Continuity
+------------------------------------------------------------
+-/
+
+/--
+  The stronger central regularity
+  condition from Section 15.7.62
+  implies the new continuity
+  condition.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CentralSecondRegular_implies_derivContinuous
+    (theta : ℝ → ℝ)
+    (hsecond :
+      LaneEmdenN3CentralSecondRegular theta) :
+
+    LaneEmdenN3CentralDerivContinuous theta := by
+
+  exact hsecond.continuousAt
+
+/-!
+------------------------------------------------------------
+Section 15.7.63.3:
+Vanishing Product Limit
+------------------------------------------------------------
+-/
+
+/--
+  Continuity of deriv theta at zero
+  implies that x * deriv theta x
+  tends to zero as x tends to zero.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_x_mul_deriv_tendsto_zero
+    (theta : ℝ → ℝ)
+    (hcont :
+      LaneEmdenN3CentralDerivContinuous theta) :
+
+    Filter.Tendsto
+      (fun x : ℝ => x * deriv theta x)
+      (nhds (0 : ℝ))
+      (nhds (0 : ℝ)) := by
+
+  have hx :
+      Filter.Tendsto
+        (fun x : ℝ => x)
+        (nhds (0 : ℝ))
+        (nhds (0 : ℝ)) :=
+    tendsto_id
+
+  have hproduct := hx.mul hcont.tendsto
+
+  simpa using hproduct
+
+/-!
+------------------------------------------------------------
+Section 15.7.63.4:
+Punctured Product Limit
+------------------------------------------------------------
+-/
+
+/--
+  The same product limit holds
+  along the punctured neighborhood
+  of the center.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_x_mul_deriv_tendsto_punctured
+    (theta : ℝ → ℝ)
+    (hcont :
+      LaneEmdenN3CentralDerivContinuous theta) :
+
+    Filter.Tendsto
+      (fun x : ℝ => x * deriv theta x)
+      (nhdsWithin (0 : ℝ) ({0}ᶜ))
+      (nhds (0 : ℝ)) := by
+
+  exact
+    (laneEmdenN3_x_mul_deriv_tendsto_zero
+      theta hcont).mono_left
+        nhdsWithin_le_nhds
+
+/-!
+------------------------------------------------------------
+Section 15.7.63.5:
+Central Flux Derivative from Continuity
+------------------------------------------------------------
+-/
+
+/--
+  Continuity of deriv theta at zero
+  implies that the original flux
+  has derivative zero at the center.
+
+  This removes the need for central
+  second-order differentiability.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3OriginalFlux_hasDerivAt_zero_of_derivContinuous
+    (theta : ℝ → ℝ)
+    (hcont :
+      LaneEmdenN3CentralDerivContinuous theta) :
+
+    LaneEmdenN3OriginalFluxHasDerivAtZero theta := by
+
+  apply
+    (hasDerivAt_iff_tendsto_slope).2
+
+  have hlimit :=
+    laneEmdenN3_x_mul_deriv_tendsto_punctured
+      theta hcont
+
+  apply hlimit.congr'
+
+  filter_upwards
+    [self_mem_nhdsWithin]
+    with x hx
+
+  have hxne : x ≠ 0 := by
+    simpa using hx
+
+  simp only [slope_def_field]
+
+  simp [laneEmdenN3OriginalFlux, hxne]
+
+  field_simp
+
+  ring
+
+/-!
+------------------------------------------------------------
+Section 15.7.63.6:
+Closed-Interval Flux Derivative
+------------------------------------------------------------
+-/
+
+/--
+  Positive second-derivative
+  certificates, the expanded ODE,
+  and central first-derivative
+  continuity imply the complete
+  flux derivative condition.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3OriginalFlux_hasDerivAt_Icc_of_derivContinuous
+    (theta : ℝ → ℝ)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hcentral :
+      LaneEmdenN3CentralDerivContinuous theta) :
+
+    LaneEmdenN3OriginalFluxHasDerivAt theta := by
+
+  have hzero :=
+    laneEmdenN3OriginalFlux_hasDerivAt_zero_of_derivContinuous
+      theta hcentral
+
+  exact
+    laneEmdenN3OriginalFlux_hasDerivAt_Icc
+      theta hsecond heq hzero
+
+/-!
+------------------------------------------------------------
+Section 15.7.63.7:
+Integrated Flux Identity
+------------------------------------------------------------
+-/
+
+/--
+  The integrated flux identity
+  follows from positive second-order
+  regularity and central continuity
+  of the first derivative.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_fluxIdentity_of_derivContinuous
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hcentral :
+      LaneEmdenN3CentralDerivContinuous theta) :
+
+    LaneEmdenN3PositiveFluxIdentity theta := by
+
+  have hflux :=
+    laneEmdenN3OriginalFlux_hasDerivAt_Icc_of_derivContinuous
+      theta hsecond heq hcentral
+
+  exact
+    laneEmdenN3OriginalFlux_hasDerivAt_implies_fluxIdentity
+      theta hlocal hflux
+
+/-!
+------------------------------------------------------------
+Section 15.7.63.8:
+Positive Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  The established flux identity
+  provides positive differentiability
+  of the candidate.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_positiveDifferentiable_of_derivContinuous
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hcentral :
+      LaneEmdenN3CentralDerivContinuous theta) :
+
+    LaneEmdenN3PositiveDifferentiable theta := by
+
+  have hflux :=
+    laneEmdenN3LocalODE_fluxIdentity_of_derivContinuous
+      theta hlocal hsecond heq hcentral
+
+  exact
+    laneEmdenN3LocalODE_positiveDifferentiable_of_fluxIdentity
+      theta hlocal hflux
+
+/-!
+------------------------------------------------------------
+Section 15.7.63.9:
+Conditional Local Uniqueness
+------------------------------------------------------------
+-/
+
+/--
+  A local ODE candidate satisfying
+  the interior bridge, positive
+  second-order regularity, expanded
+  ODE, and central derivative
+  continuity equals the canonical
+  solution on [0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_eq_canonical_of_derivContinuous
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hbridge :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hcentral :
+      LaneEmdenN3CentralDerivContinuous theta) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi =
+        laneEmdenN3RealSolution xi := by
+
+  have hflux :=
+    laneEmdenN3LocalODE_fluxIdentity_of_derivContinuous
+      theta hlocal hsecond heq hcentral
+
+  exact
+    laneEmdenN3LocalODE_eq_canonical_of_fluxIdentity
+      theta hlocal hbridge hflux
+
+/-!
+------------------------------------------------------------
+Section 15.7.63.10:
+Uniqueness of Two Candidates
+------------------------------------------------------------
+-/
+
+/--
+  Two candidates satisfying the
+  stated regularity assumptions
+  agree throughout [0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_unique_of_derivContinuous
+    (theta phi : ℝ → ℝ)
+    (hlocalTheta :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hlocalPhi :
+      IsLaneEmdenN3LocalODESolution phi)
+    (hbridgeTheta :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hbridgePhi :
+      LaneEmdenN3InteriorBridgeRegularOn
+        phi laneEmdenN3Radius)
+    (hsecondTheta :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (hsecondPhi :
+      LaneEmdenN3PositiveSecondHasDerivAt phi)
+    (heqTheta :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (heqPhi :
+      LaneEmdenN3ExpandedEquationOnPositive phi)
+    (hcentralTheta :
+      LaneEmdenN3CentralDerivContinuous theta)
+    (hcentralPhi :
+      LaneEmdenN3CentralDerivContinuous phi) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi = phi xi := by
+
+  intro xi hxi
+
+  have htheta :=
+    laneEmdenN3LocalODE_eq_canonical_of_derivContinuous
+      theta hlocalTheta hbridgeTheta
+      hsecondTheta heqTheta hcentralTheta
+      xi hxi
+
+  have hphi :=
+    laneEmdenN3LocalODE_eq_canonical_of_derivContinuous
+      phi hlocalPhi hbridgePhi
+      hsecondPhi heqPhi hcentralPhi
+      xi hxi
+
+  exact htheta.trans hphi.symm
+
+/-!
+------------------------------------------------------------
+Section 15.7.63.11:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check LaneEmdenN3CentralDerivContinuous
+
+#check laneEmdenN3CentralSecondRegular_implies_derivContinuous
+
+#check laneEmdenN3_x_mul_deriv_tendsto_zero
+
+#check laneEmdenN3_x_mul_deriv_tendsto_punctured
+
+#check laneEmdenN3OriginalFlux_hasDerivAt_zero_of_derivContinuous
+
+#check laneEmdenN3OriginalFlux_hasDerivAt_Icc_of_derivContinuous
+
+#check laneEmdenN3LocalODE_fluxIdentity_of_derivContinuous
+
+#check laneEmdenN3LocalODE_positiveDifferentiable_of_derivContinuous
+
+#check laneEmdenN3LocalODE_eq_canonical_of_derivContinuous
+
+#check laneEmdenN3LocalODE_unique_of_derivContinuous
+
+/-!
+============================================================
+Section 15.7.63: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  LaneEmdenN3CentralDerivContinuous
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3CentralSecondRegular_implies_derivContinuous
+
+  laneEmdenN3_x_mul_deriv_tendsto_zero
+
+  laneEmdenN3_x_mul_deriv_tendsto_punctured
+
+  laneEmdenN3OriginalFlux_hasDerivAt_zero_of_derivContinuous
+
+  laneEmdenN3OriginalFlux_hasDerivAt_Icc_of_derivContinuous
+
+  laneEmdenN3LocalODE_fluxIdentity_of_derivContinuous
+
+  laneEmdenN3LocalODE_positiveDifferentiable_of_derivContinuous
+
+  laneEmdenN3LocalODE_eq_canonical_of_derivContinuous
+
+  laneEmdenN3LocalODE_unique_of_derivContinuous
+
+MATHEMATICAL SCOPE:
+
+  Central second-order
+  differentiability is replaced
+  by continuity of deriv theta.
+
+  The original flux has derivative
+  zero at the center.
+
+  The integrated flux identity
+  follows from the established
+  positive-radius hypotheses.
+
+  Conditional local uniqueness
+  follows on [0,r].
+
+IMPORTANT LIMITATION:
+
+  Central continuity of deriv theta
+  remains an additional assumption.
+
+  It has not been derived from
+  the original local ODE predicate.
+
+  The weaker local boundedness
+  criterion remains to be
+  formalized independently.
+
+FORMAL_OPEN:
+
+  Replace central derivative
+  continuity with local boundedness.
+
+  Derive central flux regularity
+  from weaker ODE assumptions.
+
+  Remove remaining interior
+  bridge regularity assumptions.
+
+  Unrestricted local ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
