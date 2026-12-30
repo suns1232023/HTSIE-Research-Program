@@ -17481,5 +17481,444 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.30:
+Local ODE to Interior Flux Derivative Identity
+============================================================
+
+Purpose:
+
+Derive the radial flux differential
+identity from the local Lane-Emden ODE.
+
+For 0 < xi < r:
+
+  J'(xi) = -xi^2 * theta(xi)^3
+
+The proof uses:
+
+1. Differentiability of theta.
+2. Differentiability of deriv theta.
+3. The expanded Lane-Emden equation.
+4. The product differentiation rule.
+
+At xi = 0, the flux derivative
+condition remains separate.
+
+No strong FluxC1On assumption.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.30.1:
+General Product Derivative Formula
+------------------------------------------------------------
+-/
+
+/--
+  Derivative of the radial flux
+  at a point where theta and
+  deriv theta are differentiable.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_general_flux_deriv_formula
+    (theta : ℝ → ℝ)
+    (xi : ℝ)
+    (htheta :
+      DifferentiableAt ℝ theta xi)
+    (hderiv :
+      DifferentiableAt ℝ (deriv theta) xi) :
+
+    deriv (laneEmdenN3Flux theta) xi =
+      2 * xi * deriv theta xi +
+        xi ^ 2 * deriv (deriv theta) xi := by
+
+  unfold laneEmdenN3Flux
+
+  rw [
+    deriv_mul
+      (differentiableAt_id.pow 2)
+      hderiv
+  ]
+
+  simp only [deriv_pow, deriv_id]
+
+  ring
+
+/-!
+------------------------------------------------------------
+Section 15.7.30.2:
+Interior Differentiability from the New Bridge
+------------------------------------------------------------
+-/
+
+/--
+  The endpoint-compatible bridge
+  provides the differentiability
+  needed for the product rule.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_interiorBridge_flux_deriv_formula
+    (theta : ℝ → ℝ)
+    (r xi : ℝ)
+    (hreg :
+      LaneEmdenN3InteriorBridgeRegularOn theta r)
+    (hxi : 0 < xi)
+    (hxir : xi < r) :
+
+    deriv (laneEmdenN3Flux theta) xi =
+      2 * xi * deriv theta xi +
+        xi ^ 2 * deriv (deriv theta) xi := by
+
+  exact
+    laneEmdenN3_general_flux_deriv_formula
+      theta xi
+      (hreg.theta_diff hxi hxir)
+      (hreg.deriv_diff hxi hxir)
+
+/-!
+------------------------------------------------------------
+Section 15.7.30.3:
+Expanded ODE Implies Flux Identity
+------------------------------------------------------------
+-/
+
+/--
+  The expanded Lane-Emden equation
+  implies the flux differential
+  identity at positive radii.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_interiorBridge_flux_deriv_of_expanded
+    (theta : ℝ → ℝ)
+    (r xi : ℝ)
+    (hreg :
+      LaneEmdenN3InteriorBridgeRegularOn theta r)
+    (hxi : 0 < xi)
+    (hxir : xi < r)
+    (hODE :
+      xi ^ 2 * deriv (deriv theta) xi +
+        2 * xi * deriv theta xi +
+        xi ^ 2 * theta xi ^ 3 = 0) :
+
+    deriv (laneEmdenN3Flux theta) xi =
+      -laneEmdenN3Integrand theta xi := by
+
+  have hflux :=
+    laneEmdenN3_interiorBridge_flux_deriv_formula
+      theta r xi hreg hxi hxir
+
+  rw [hflux]
+
+  unfold laneEmdenN3Integrand
+
+  linarith
+
+/-!
+------------------------------------------------------------
+Section 15.7.30.4:
+Local ODE Implies Positive Interior Flux Identity
+------------------------------------------------------------
+-/
+
+/--
+  A local Lane-Emden ODE solution
+  satisfying the new interior bridge
+  has the required flux derivative
+  at every positive interior radius.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_flux_deriv_positive
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hreg :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (xi : ℝ)
+    (hxi : 0 < xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    deriv (laneEmdenN3Flux theta) xi =
+      -laneEmdenN3Integrand theta xi := by
+
+  have hODE :=
+    laneEmdenN3LocalODE_expanded
+      theta hlocal xi hxi hxir
+
+  exact
+    laneEmdenN3_interiorBridge_flux_deriv_of_expanded
+      theta
+      laneEmdenN3Radius
+      xi
+      hreg hxi hxir hODE
+
+/-!
+------------------------------------------------------------
+Section 15.7.30.5:
+Positive Interior Identity on the Whole Interval
+------------------------------------------------------------
+-/
+
+/--
+  Package the positive-interior
+  derivative identity for all
+  radii in (0,r).
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_flux_deriv_Ioo
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hreg :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius) :
+
+    ∀ xi ∈ Set.Ioo 0 laneEmdenN3Radius,
+      deriv (laneEmdenN3Flux theta) xi =
+        -laneEmdenN3Integrand theta xi := by
+
+  intro xi hxi
+
+  exact
+    laneEmdenN3LocalODE_flux_deriv_positive
+      theta hlocal hreg
+      xi hxi.1 hxi.2
+
+/-!
+------------------------------------------------------------
+Section 15.7.30.6:
+Center Integrand Vanishes
+------------------------------------------------------------
+-/
+
+/--
+  The Lane-Emden integrand
+  vanishes at the singular center
+  for every real-valued theta.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_general_integrand_zero
+    (theta : ℝ → ℝ) :
+
+    laneEmdenN3Integrand theta 0 = 0 := by
+
+  unfold laneEmdenN3Integrand
+
+  ring
+
+/-!
+------------------------------------------------------------
+Section 15.7.30.7:
+Unified Flux Identity under Center Regularity
+------------------------------------------------------------
+-/
+
+/--
+  If the flux derivative vanishes
+  at the center, the positive-interior
+  ODE identity extends to [0,r).
+
+  The center derivative condition
+  remains an explicit hypothesis.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_flux_deriv_Ico_of_center
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hreg :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hcenter :
+      deriv (laneEmdenN3Flux theta) 0 = 0) :
+
+    ∀ xi ∈ Set.Ico 0 laneEmdenN3Radius,
+      deriv (laneEmdenN3Flux theta) xi =
+        -laneEmdenN3Integrand theta xi := by
+
+  intro xi hxi
+
+  by_cases hzero : xi = 0
+
+  · subst xi
+
+    rw [
+      hcenter,
+      laneEmdenN3_general_integrand_zero
+    ]
+
+    ring
+
+  · have hpos : 0 < xi :=
+      lt_of_le_of_ne hxi.1 (Ne.symm hzero)
+
+    exact
+      laneEmdenN3LocalODE_flux_deriv_positive
+        theta hlocal hreg
+        xi hpos hxi.2
+
+/-!
+------------------------------------------------------------
+Section 15.7.30.8:
+Flux Integral Identity from the Local ODE
+------------------------------------------------------------
+-/
+
+/--
+  A local ODE solution satisfying
+  the new interior bridge and
+  center flux derivative condition
+  satisfies the flux integral identity.
+
+  No separate hODE hypothesis
+  is required.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_flux_integral_of_center
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hreg :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hcenter :
+      deriv (laneEmdenN3Flux theta) 0 = 0) :
+
+    ∀ xi ∈ Set.Ico 0 laneEmdenN3Radius,
+      laneEmdenN3Flux theta xi =
+        -(∫ s in (0 : ℝ)..xi,
+          laneEmdenN3Integrand theta s) := by
+
+  have hODE :=
+    laneEmdenN3LocalODE_flux_deriv_Ico_of_center
+      theta hlocal hreg hcenter
+
+  exact
+    laneEmdenN3_interiorBridge_flux_integral_all
+      theta
+      laneEmdenN3Radius
+      hreg hODE
+
+/-!
+------------------------------------------------------------
+Section 15.7.30.9:
+Canonical Center Condition
+------------------------------------------------------------
+-/
+
+/--
+  The canonical solution satisfies
+  the center flux derivative condition.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_center_flux_deriv_condition :
+
+    deriv
+      (laneEmdenN3Flux
+        laneEmdenN3RealSolution)
+      0 = 0 := by
+
+  exact laneEmdenN3Canonical_flux_deriv_zero
+
+/-!
+------------------------------------------------------------
+Section 15.7.30.10:
+Evidence and Dependency Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_general_flux_deriv_formula
+
+#check laneEmdenN3_interiorBridge_flux_deriv_formula
+
+#check laneEmdenN3_interiorBridge_flux_deriv_of_expanded
+
+#check laneEmdenN3LocalODE_flux_deriv_positive
+
+#check laneEmdenN3LocalODE_flux_deriv_Ioo
+
+#check laneEmdenN3_general_integrand_zero
+
+#check laneEmdenN3LocalODE_flux_deriv_Ico_of_center
+
+#check laneEmdenN3LocalODE_flux_integral_of_center
+
+#check laneEmdenN3Canonical_center_flux_deriv_condition
+
+/-!
+============================================================
+Section 15.7.30: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3_general_flux_deriv_formula
+
+  laneEmdenN3_interiorBridge_flux_deriv_formula
+
+  laneEmdenN3_interiorBridge_flux_deriv_of_expanded
+
+  laneEmdenN3LocalODE_flux_deriv_positive
+
+  laneEmdenN3LocalODE_flux_deriv_Ioo
+
+  laneEmdenN3_general_integrand_zero
+
+  laneEmdenN3LocalODE_flux_deriv_Ico_of_center
+
+  laneEmdenN3LocalODE_flux_integral_of_center
+
+  laneEmdenN3Canonical_center_flux_deriv_condition
+
+MATHEMATICAL SCOPE:
+
+  The flux derivative identity is
+  derived from the local ODE on (0,r).
+
+  The center derivative condition
+  remains explicit for arbitrary
+  candidate solutions.
+
+  With that condition, the flux
+  integral identity follows on [0,r).
+
+  The original strong FluxC1On
+  predicate is not required.
+
+FORMAL_OPEN:
+
+  Derive the center flux derivative
+  condition for arbitrary candidates
+  from natural regularity assumptions.
+
+  Extend the auxiliary flux identity
+  to the right endpoint.
+
+  Establish the regularized
+  integral equation.
+
+  Connect the new bridge to
+  local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
