@@ -20297,5 +20297,365 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.37:
+Continuity and Integrability of the
+Regularized Derivative on the Closed Interval
+============================================================
+
+Purpose:
+
+Establish continuity and interval
+integrability of the regularized
+derivative on [0,r].
+
+The proof combines:
+
+1. Right-continuity at zero.
+2. Ordinary continuity at positive radii.
+3. Continuity on the closed interval.
+4. Interval integrability.
+
+No sorry or additional axioms.
+
+All new results remain FORMAL_PENDING_CI.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.37.1:
+Continuity of the Auxiliary Integral
+------------------------------------------------------------
+-/
+
+/--
+  The auxiliary integral B is continuous
+  at every real radius whenever theta
+  is continuous.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3IntegralB_continuousAt_general
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (xi : ℝ) :
+
+    ContinuousAt
+      (laneEmdenN3IntegralB theta)
+      xi := by
+
+  exact
+    (laneEmdenN3IntegralB_hasDerivAt_of_continuous
+      theta hcont xi).continuousAt
+
+/-!
+------------------------------------------------------------
+Section 15.7.37.2:
+Continuity of the Quotient at Nonzero Radii
+------------------------------------------------------------
+-/
+
+/--
+  The quotient -B(xi)/xi^2 is
+  continuous at every nonzero radius.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RegularizedDerivative_quotient_continuousAt
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (xi : ℝ)
+    (hxi : xi ≠ 0) :
+
+    ContinuousAt
+      (fun t : ℝ =>
+        -laneEmdenN3IntegralB theta t / t ^ 2)
+      xi := by
+
+  have hB :
+      ContinuousAt
+        (laneEmdenN3IntegralB theta)
+        xi :=
+    laneEmdenN3IntegralB_continuousAt_general
+      theta hcont xi
+
+  have hden :
+      ContinuousAt
+        (fun t : ℝ => t ^ 2)
+        xi := by
+
+    exact continuousAt_id.pow 2
+
+  have hden_ne : xi ^ 2 ≠ 0 := by
+    exact pow_ne_zero 2 hxi
+
+  exact
+    hB.neg.div hden hden_ne
+
+/-!
+------------------------------------------------------------
+Section 15.7.37.3:
+Local Agreement Away from Zero
+------------------------------------------------------------
+-/
+
+/--
+  In a neighborhood of a nonzero radius,
+  the regularized derivative agrees with
+  its quotient representation.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RegularizedDerivative_eventuallyEq_quotient
+    (theta : ℝ → ℝ)
+    (xi : ℝ)
+    (hxi : xi ≠ 0) :
+
+    laneEmdenN3RegularizedDerivative theta
+      =ᶠ[nhds xi]
+      (fun t : ℝ =>
+        -laneEmdenN3IntegralB theta t / t ^ 2) := by
+
+  have hne :
+      {t : ℝ | t ≠ 0} ∈ nhds xi := by
+
+    exact
+      (isOpen_ne.mem_nhds hxi)
+
+  filter_upwards [hne] with t ht
+
+  simp [laneEmdenN3RegularizedDerivative, ht]
+
+/-!
+------------------------------------------------------------
+Section 15.7.37.4:
+Continuity at Every Nonzero Radius
+------------------------------------------------------------
+-/
+
+/--
+  The regularized derivative is
+  continuous at every nonzero radius.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RegularizedDerivative_continuousAt_ne_zero
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (xi : ℝ)
+    (hxi : xi ≠ 0) :
+
+    ContinuousAt
+      (laneEmdenN3RegularizedDerivative theta)
+      xi := by
+
+  have hquot :=
+    laneEmdenN3RegularizedDerivative_quotient_continuousAt
+      theta hcont xi hxi
+
+  have heq :=
+    laneEmdenN3RegularizedDerivative_eventuallyEq_quotient
+      theta xi hxi
+
+  exact
+    hquot.congr_of_eventuallyEq
+      heq.symm
+
+/-!
+------------------------------------------------------------
+Section 15.7.37.5:
+Continuity on the Closed Interval
+------------------------------------------------------------
+-/
+
+/--
+  The regularized derivative is
+  continuous on [0,r].
+
+  At zero, use Section 15.7.36.
+
+  At positive radii, use ordinary
+  continuity of the quotient.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RegularizedDerivative_continuousOn_Icc
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r : ℝ)
+    (hr : 0 < r)
+    (hbound :
+      ∀ s ∈ Set.Icc 0 r,
+        0 ≤ theta s ∧ theta s ≤ 2) :
+
+    ContinuousOn
+      (laneEmdenN3RegularizedDerivative theta)
+      (Set.Icc 0 r) := by
+
+  intro xi hxi
+
+  by_cases hzero : xi = 0
+
+  · subst xi
+
+    exact
+      laneEmdenN3_regularizedDerivative_continuousWithinAt_Icc_zero
+        theta hcont r hr hbound
+
+  · exact
+      (laneEmdenN3RegularizedDerivative_continuousAt_ne_zero
+        theta hcont xi hzero).continuousWithinAt
+
+/-!
+------------------------------------------------------------
+Section 15.7.37.6:
+Interval Integrability
+------------------------------------------------------------
+-/
+
+/--
+  Continuity on [0,r] implies
+  interval integrability.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RegularizedDerivative_intervalIntegrable
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r : ℝ)
+    (hr : 0 < r)
+    (hbound :
+      ∀ s ∈ Set.Icc 0 r,
+        0 ≤ theta s ∧ theta s ≤ 2) :
+
+    IntervalIntegrable
+      (laneEmdenN3RegularizedDerivative theta)
+      MeasureTheory.volume
+      0 r := by
+
+  have hD :
+      ContinuousOn
+        (laneEmdenN3RegularizedDerivative theta)
+        (Set.Icc 0 r) :=
+
+    laneEmdenN3RegularizedDerivative_continuousOn_Icc
+      theta hcont r hr hbound
+
+  exact
+    hD.intervalIntegrable
+      (le_of_lt hr)
+
+/-!
+------------------------------------------------------------
+Section 15.7.37.7:
+Integrability on Every Initial Subinterval
+------------------------------------------------------------
+-/
+
+/--
+  The regularized derivative is
+  integrable on every [0,xi]
+  with 0 <= xi <= r.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3RegularizedDerivative_intervalIntegrable_initial
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (r xi : ℝ)
+    (hr : 0 < r)
+    (hbound :
+      ∀ s ∈ Set.Icc 0 r,
+        0 ≤ theta s ∧ theta s ≤ 2)
+    (hxi : 0 ≤ xi)
+    (hxir : xi ≤ r) :
+
+    IntervalIntegrable
+      (laneEmdenN3RegularizedDerivative theta)
+      MeasureTheory.volume
+      0 xi := by
+
+  have hfull :=
+    laneEmdenN3RegularizedDerivative_intervalIntegrable
+      theta hcont r hr hbound
+
+  exact
+    hfull.mono_set
+      (Set.uIcc_subset_uIcc hxi hxir
+        (le_refl (0 : ℝ)))
+
+/-!
+------------------------------------------------------------
+Section 15.7.37.8:
+Evidence and Dependency Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3IntegralB_continuousAt_general
+
+#check laneEmdenN3RegularizedDerivative_quotient_continuousAt
+
+#check laneEmdenN3RegularizedDerivative_eventuallyEq_quotient
+
+#check laneEmdenN3RegularizedDerivative_continuousAt_ne_zero
+
+#check laneEmdenN3RegularizedDerivative_continuousOn_Icc
+
+#check laneEmdenN3RegularizedDerivative_intervalIntegrable
+
+#check laneEmdenN3RegularizedDerivative_intervalIntegrable_initial
+
+/-!
+============================================================
+Section 15.7.37: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3IntegralB_continuousAt_general
+
+  laneEmdenN3RegularizedDerivative_quotient_continuousAt
+
+  laneEmdenN3RegularizedDerivative_eventuallyEq_quotient
+
+  laneEmdenN3RegularizedDerivative_continuousAt_ne_zero
+
+  laneEmdenN3RegularizedDerivative_continuousOn_Icc
+
+  laneEmdenN3RegularizedDerivative_intervalIntegrable
+
+  laneEmdenN3RegularizedDerivative_intervalIntegrable_initial
+
+MATHEMATICAL SCOPE:
+
+  The auxiliary integral is continuous.
+
+  The regularized derivative is
+  continuous away from zero.
+
+  Together with center right-continuity,
+  this establishes continuity on [0,r].
+
+  Continuity implies integrability
+  on [0,r] and its initial subintervals.
+
+FORMAL_OPEN:
+
+  Apply the fundamental theorem
+  of calculus to theta.
+
+  Derive the regularized integral equation.
+
+  Connect the integral equation
+  to local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
