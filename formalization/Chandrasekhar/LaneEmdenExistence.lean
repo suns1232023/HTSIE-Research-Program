@@ -31518,5 +31518,435 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.62:
+Central Flux Regularity from
+Second-Derivative Control
+============================================================
+
+Purpose:
+
+Derive the central flux derivative
+certificate from differentiability
+of the first derivative at zero.
+
+The proof uses the product rule
+and the quadratic vanishing of
+the radial factor xi^2.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.62.1:
+Central Second-Order Regularity
+------------------------------------------------------------
+-/
+
+/--
+  The first derivative of theta
+  is differentiable at the center.
+
+  [FORMAL_DEF]
+-/
+def LaneEmdenN3CentralSecondRegular
+    (theta : ℝ → ℝ) : Prop :=
+
+  DifferentiableAt ℝ (deriv theta) 0
+
+/-!
+------------------------------------------------------------
+Section 15.7.62.2:
+Central Derivative Certificate
+------------------------------------------------------------
+-/
+
+/--
+  Central second-order regularity
+  provides a genuine derivative
+  certificate for deriv theta.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CentralSecondRegular_hasDerivAt
+    (theta : ℝ → ℝ)
+    (hreg :
+      LaneEmdenN3CentralSecondRegular theta) :
+
+    HasDerivAt
+      (deriv theta)
+      (deriv (deriv theta) 0)
+      0 := by
+
+  exact hreg.hasDerivAt
+
+/-!
+------------------------------------------------------------
+Section 15.7.62.3:
+Quadratic Radius Derivative at Zero
+------------------------------------------------------------
+-/
+
+/--
+  The quadratic radial factor
+  has derivative zero at the center.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_radiusSquared_hasDerivAt_zero :
+
+    HasDerivAt
+      (fun s : ℝ => s ^ 2)
+      0 0 := by
+
+  simpa using
+    laneEmdenN3_radiusSquared_hasDerivAt 0
+
+/-!
+------------------------------------------------------------
+Section 15.7.62.4:
+Central Flux Derivative
+------------------------------------------------------------
+-/
+
+/--
+  Differentiability of deriv theta
+  at zero implies that the original
+  radial flux has derivative zero.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3OriginalFlux_hasDerivAt_zero_of_secondRegular
+    (theta : ℝ → ℝ)
+    (hreg :
+      LaneEmdenN3CentralSecondRegular theta) :
+
+    LaneEmdenN3OriginalFluxHasDerivAtZero theta := by
+
+  have hsecond :=
+    laneEmdenN3CentralSecondRegular_hasDerivAt
+      theta hreg
+
+  have hflux :=
+    laneEmdenN3OriginalFlux_hasDerivAt_product
+      theta 0 hsecond
+
+  simpa using hflux
+
+/-!
+------------------------------------------------------------
+Section 15.7.62.5:
+Closed-Interval Flux Derivative
+------------------------------------------------------------
+-/
+
+/--
+  Positive second-derivative
+  certificates, the expanded ODE,
+  and central second-order
+  regularity imply the complete
+  original-flux derivative condition.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3OriginalFlux_hasDerivAt_Icc_of_secondRegular
+    (theta : ℝ → ℝ)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hcentral :
+      LaneEmdenN3CentralSecondRegular theta) :
+
+    LaneEmdenN3OriginalFluxHasDerivAt theta := by
+
+  have hzero :=
+    laneEmdenN3OriginalFlux_hasDerivAt_zero_of_secondRegular
+      theta hcentral
+
+  exact
+    laneEmdenN3OriginalFlux_hasDerivAt_Icc
+      theta hsecond heq hzero
+
+/-!
+------------------------------------------------------------
+Section 15.7.62.6:
+Integrated Flux Identity
+------------------------------------------------------------
+-/
+
+/--
+  The integrated flux identity
+  follows without independently
+  assuming a central flux
+  derivative certificate.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_fluxIdentity_of_centralSecondRegular
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hcentral :
+      LaneEmdenN3CentralSecondRegular theta) :
+
+    LaneEmdenN3PositiveFluxIdentity theta := by
+
+  have hzero :=
+    laneEmdenN3OriginalFlux_hasDerivAt_zero_of_secondRegular
+      theta hcentral
+
+  exact
+    laneEmdenN3LocalODE_fluxIdentity_of_secondRegular
+      theta hlocal hsecond heq hzero
+
+/-!
+------------------------------------------------------------
+Section 15.7.62.7:
+Positive Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  The second-order regularity
+  conditions imply positive
+  differentiability of theta.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_positiveDifferentiable_of_centralSecondRegular
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hcentral :
+      LaneEmdenN3CentralSecondRegular theta) :
+
+    LaneEmdenN3PositiveDifferentiable theta := by
+
+  have hflux :=
+    laneEmdenN3LocalODE_fluxIdentity_of_centralSecondRegular
+      theta hlocal hsecond heq hcentral
+
+  exact
+    laneEmdenN3LocalODE_positiveDifferentiable_of_fluxIdentity
+      theta hlocal hflux
+
+/-!
+------------------------------------------------------------
+Section 15.7.62.8:
+Conditional Local Uniqueness
+------------------------------------------------------------
+-/
+
+/--
+  A local ODE candidate satisfying
+  the interior bridge, positive
+  second-derivative certificates,
+  expanded ODE, and central
+  second-order regularity equals
+  the canonical solution on [0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_eq_canonical_of_centralSecondRegular
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hbridge :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hcentral :
+      LaneEmdenN3CentralSecondRegular theta) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi =
+        laneEmdenN3RealSolution xi := by
+
+  have hzero :=
+    laneEmdenN3OriginalFlux_hasDerivAt_zero_of_secondRegular
+      theta hcentral
+
+  exact
+    laneEmdenN3LocalODE_eq_canonical_of_secondRegular
+      theta hlocal hbridge hsecond heq hzero
+
+/-!
+------------------------------------------------------------
+Section 15.7.62.9:
+Uniqueness of Two Candidates
+------------------------------------------------------------
+-/
+
+/--
+  Two candidates satisfying the
+  same regularity conditions agree
+  on the verified radial interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_unique_of_centralSecondRegular
+    (theta phi : ℝ → ℝ)
+    (hlocalTheta :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hlocalPhi :
+      IsLaneEmdenN3LocalODESolution phi)
+    (hbridgeTheta :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hbridgePhi :
+      LaneEmdenN3InteriorBridgeRegularOn
+        phi laneEmdenN3Radius)
+    (hsecondTheta :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (hsecondPhi :
+      LaneEmdenN3PositiveSecondHasDerivAt phi)
+    (heqTheta :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (heqPhi :
+      LaneEmdenN3ExpandedEquationOnPositive phi)
+    (hcentralTheta :
+      LaneEmdenN3CentralSecondRegular theta)
+    (hcentralPhi :
+      LaneEmdenN3CentralSecondRegular phi) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi = phi xi := by
+
+  intro xi hxi
+
+  have htheta :=
+    laneEmdenN3LocalODE_eq_canonical_of_centralSecondRegular
+      theta hlocalTheta hbridgeTheta
+      hsecondTheta heqTheta hcentralTheta
+      xi hxi
+
+  have hphi :=
+    laneEmdenN3LocalODE_eq_canonical_of_centralSecondRegular
+      phi hlocalPhi hbridgePhi
+      hsecondPhi heqPhi hcentralPhi
+      xi hxi
+
+  exact htheta.trans hphi.symm
+
+/-!
+------------------------------------------------------------
+Section 15.7.62.10:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check LaneEmdenN3CentralSecondRegular
+
+#check laneEmdenN3CentralSecondRegular_hasDerivAt
+
+#check laneEmdenN3_radiusSquared_hasDerivAt_zero
+
+#check laneEmdenN3OriginalFlux_hasDerivAt_zero_of_secondRegular
+
+#check laneEmdenN3OriginalFlux_hasDerivAt_Icc_of_secondRegular
+
+#check laneEmdenN3LocalODE_fluxIdentity_of_centralSecondRegular
+
+#check laneEmdenN3LocalODE_positiveDifferentiable_of_centralSecondRegular
+
+#check laneEmdenN3LocalODE_eq_canonical_of_centralSecondRegular
+
+#check laneEmdenN3LocalODE_unique_of_centralSecondRegular
+
+/-!
+============================================================
+Section 15.7.62: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  LaneEmdenN3CentralSecondRegular
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3CentralSecondRegular_hasDerivAt
+
+  laneEmdenN3_radiusSquared_hasDerivAt_zero
+
+  laneEmdenN3OriginalFlux_hasDerivAt_zero_of_secondRegular
+
+  laneEmdenN3OriginalFlux_hasDerivAt_Icc_of_secondRegular
+
+  laneEmdenN3LocalODE_fluxIdentity_of_centralSecondRegular
+
+  laneEmdenN3LocalODE_positiveDifferentiable_of_centralSecondRegular
+
+  laneEmdenN3LocalODE_eq_canonical_of_centralSecondRegular
+
+  laneEmdenN3LocalODE_unique_of_centralSecondRegular
+
+MATHEMATICAL SCOPE:
+
+  Central second-order regularity
+  implies a zero derivative for
+  the original radial flux.
+
+  The independent central flux
+  derivative certificate is
+  eliminated under this sufficient
+  regularity condition.
+
+  The integrated flux identity
+  follows from the established
+  Section 15.7.61 bridge.
+
+  Conditional local uniqueness
+  follows.
+
+IMPORTANT LIMITATION:
+
+  Central second-order regularity
+  remains an additional assumption.
+
+  This is a sufficient condition,
+  not the weakest possible one.
+
+  The original local ODE predicate
+  has not yet been proved to imply
+  central second-order regularity.
+
+FORMAL_OPEN:
+
+  Replace central second-order
+  regularity with weaker continuity
+  or local boundedness assumptions.
+
+  Derive sufficient central flux
+  regularity directly from the
+  original ODE structure.
+
+  Remove remaining bridge
+  regularity assumptions.
+
+  Unrestricted local ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
