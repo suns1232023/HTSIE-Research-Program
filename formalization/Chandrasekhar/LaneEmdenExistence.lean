@@ -25648,5 +25648,445 @@ FORMAL_OPEN:
 No sorry or additional axioms.
 -/
 
+/-!
+============================================================
+Section 15.7.51:
+Closed-Endpoint Fixed-Point Identity by Continuity
+============================================================
+
+Purpose:
+
+Extend the fixed-point identity from
+[0,r) to the closed interval [0,r].
+
+The proof uses:
+
+1. Local ODE solution bounds.
+2. Closed-ball membership.
+3. Continuity of the regularized operator.
+4. Equality on [0,r).
+5. Uniqueness of the left-hand limit.
+
+No endpoint ODE identity is required.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.51.1:
+Local ODE Bounds Imply Unit-Ball Membership
+------------------------------------------------------------
+-/
+
+/--
+  Every local ODE solution belongs
+  to the pointwise unit ball on
+  the verified radial interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_unitBall
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    LaneEmdenN3UnitBallOn
+      theta laneEmdenN3Radius := by
+
+  constructor
+
+  · exact hlocal.1.continuousOn
+
+  · intro xi hxi hxir
+
+    obtain ⟨hlower, hupper⟩ :=
+      laneEmdenN3LocalODE_bounds_Icc
+        theta hlocal xi ⟨hxi, hxir⟩
+
+    rw [Real.norm_eq_abs]
+
+    apply abs_le.mpr
+
+    constructor
+    · linarith
+    · linarith
+
+/-!
+------------------------------------------------------------
+Section 15.7.51.2:
+Operator Continuity on the Closed Interval
+------------------------------------------------------------
+-/
+
+/--
+  The regularized operator is
+  continuous on [0,r] for every
+  local ODE solution.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_operator_continuousOn
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    ContinuousOn
+      (laneEmdenN3Operator theta)
+      (Set.Icc 0 laneEmdenN3Radius) := by
+
+  exact
+    laneEmdenN3Operator_continuousOn
+      theta
+      laneEmdenN3Radius
+      laneEmdenN3Radius_pos
+      laneEmdenN3Radius_le_half
+      (laneEmdenN3LocalODE_unitBall theta hlocal)
+
+/-!
+------------------------------------------------------------
+Section 15.7.51.3:
+Left Continuity of the Candidate
+------------------------------------------------------------
+-/
+
+/--
+  The candidate solution approaches
+  its endpoint value from the left.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_tendsto_left
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    Filter.Tendsto
+      theta
+      (nhdsWithin laneEmdenN3Radius
+        (Set.Iio laneEmdenN3Radius))
+      (nhds (theta laneEmdenN3Radius)) := by
+
+  exact
+    (hlocal.1.continuousAt.tendsto).mono_left
+      nhdsWithin_le_nhds
+
+/-!
+------------------------------------------------------------
+Section 15.7.51.4:
+Left Continuity of the Operator
+------------------------------------------------------------
+-/
+
+/--
+  The regularized operator approaches
+  its endpoint value from the left.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_operator_tendsto_left
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    Filter.Tendsto
+      (laneEmdenN3Operator theta)
+      (nhdsWithin laneEmdenN3Radius
+        (Set.Iio laneEmdenN3Radius))
+      (nhds
+        (laneEmdenN3Operator theta
+          laneEmdenN3Radius)) := by
+
+  have hcont :=
+    laneEmdenN3LocalODE_operator_continuousOn
+      theta hlocal
+
+  have hrmem :
+      laneEmdenN3Radius ∈
+        Set.Icc 0 laneEmdenN3Radius :=
+    ⟨le_of_lt laneEmdenN3Radius_pos, le_refl _⟩
+
+  have hwithin := hcont hrmem
+
+  have hleft :
+      nhdsWithin laneEmdenN3Radius
+        (Set.Iio laneEmdenN3Radius)
+      ≤
+      nhdsWithin laneEmdenN3Radius
+        (Set.Icc 0 laneEmdenN3Radius) := by
+
+    apply nhdsWithin_mono
+
+    intro xi hxi
+
+    exact
+      ⟨le_of_lt
+        (lt_of_le_of_lt
+          (le_of_lt laneEmdenN3Radius_pos)
+          hxi),
+       le_of_lt hxi⟩
+
+  exact hwithin.tendsto.mono_left hleft
+
+/-!
+------------------------------------------------------------
+Section 15.7.51.5:
+Eventual Fixed-Point Equality from the Left
+------------------------------------------------------------
+-/
+
+/--
+  Equality on [0,r) implies
+  eventual equality in the left
+  neighborhood of r.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_fixedPoint_eventuallyEq_left
+    (theta : ℝ → ℝ)
+    (hfixed :
+      ∀ xi ∈ Set.Ico 0 laneEmdenN3Radius,
+        theta xi =
+          laneEmdenN3Operator theta xi) :
+
+    theta
+      =ᶠ[
+        nhdsWithin laneEmdenN3Radius
+          (Set.Iio laneEmdenN3Radius)
+      ]
+      (laneEmdenN3Operator theta) := by
+
+  have hpos :
+      Set.Ioi (0 : ℝ) ∈
+        nhds laneEmdenN3Radius := by
+
+    exact
+      isOpen_Ioi.mem_nhds
+        laneEmdenN3Radius_pos
+
+  filter_upwards
+    [self_mem_nhdsWithin,
+      nhdsWithin_le_nhds hpos]
+    with xi hxir hxi
+
+  exact hfixed xi ⟨le_of_lt hxi, hxir⟩
+
+/-!
+------------------------------------------------------------
+Section 15.7.51.6:
+Closed Right-Endpoint Fixed-Point Identity
+------------------------------------------------------------
+-/
+
+/--
+  The fixed-point equation extends
+  to the closed right endpoint
+  by continuity.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_fixedPoint_right
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hfixed :
+      ∀ xi ∈ Set.Ico 0 laneEmdenN3Radius,
+        theta xi =
+          laneEmdenN3Operator theta xi) :
+
+    theta laneEmdenN3Radius =
+      laneEmdenN3Operator theta
+        laneEmdenN3Radius := by
+
+  have htheta :=
+    laneEmdenN3LocalODE_tendsto_left
+      theta hlocal
+
+  have hoperator :=
+    laneEmdenN3LocalODE_operator_tendsto_left
+      theta hlocal
+
+  have heq :=
+    laneEmdenN3LocalODE_fixedPoint_eventuallyEq_left
+      theta hfixed
+
+  have hlimit :
+      Filter.Tendsto
+        theta
+        (nhdsWithin laneEmdenN3Radius
+          (Set.Iio laneEmdenN3Radius))
+        (nhds
+          (laneEmdenN3Operator theta
+            laneEmdenN3Radius)) := by
+
+    exact hoperator.congr' heq.symm
+
+  haveI :
+      NeBot
+        (nhdsWithin laneEmdenN3Radius
+          (Set.Iio laneEmdenN3Radius)) := by
+
+    infer_instance
+
+  exact tendsto_nhds_unique htheta hlimit
+
+/-!
+------------------------------------------------------------
+Section 15.7.51.7:
+Fixed-Point Identity on the Closed Interval
+------------------------------------------------------------
+-/
+
+/--
+  A local ODE solution satisfying
+  the interior fixed-point equation
+  also satisfies it on [0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_fixedPoint_Icc_of_Ico
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hfixed :
+      ∀ xi ∈ Set.Ico 0 laneEmdenN3Radius,
+        theta xi =
+          laneEmdenN3Operator theta xi) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi =
+        laneEmdenN3Operator theta xi := by
+
+  intro xi hxi
+
+  rcases lt_or_eq_of_le hxi.2 with hlt | heq
+
+  · exact hfixed xi ⟨hxi.1, hlt⟩
+
+  · subst xi
+
+    exact
+      laneEmdenN3LocalODE_fixedPoint_right
+        theta hlocal hfixed
+
+/-!
+------------------------------------------------------------
+Section 15.7.51.8:
+Closed Fixed-Point Identity for Regular Candidates
+------------------------------------------------------------
+-/
+
+/--
+  The candidate fixed-point equation
+  holds on the closed interval
+  under the established regularity
+  assumptions.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_fixedPoint_Icc_of_negativeBounds
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hbridge :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hreg :
+      LaneEmdenN3PositiveDifferentiable theta)
+    (hnegative :
+      LaneEmdenN3NegativeBoundsOn
+        theta laneEmdenN3Radius) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi =
+        laneEmdenN3Operator theta xi := by
+
+  have hfixed :=
+    laneEmdenN3LocalODE_fixedPoint_Ico_of_negativeBounds
+      theta hlocal hbridge hreg hnegative
+
+  exact
+    laneEmdenN3LocalODE_fixedPoint_Icc_of_Ico
+      theta hlocal hfixed
+
+/-!
+------------------------------------------------------------
+Section 15.7.51.9:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3LocalODE_unitBall
+
+#check laneEmdenN3LocalODE_operator_continuousOn
+
+#check laneEmdenN3LocalODE_tendsto_left
+
+#check laneEmdenN3LocalODE_operator_tendsto_left
+
+#check laneEmdenN3LocalODE_fixedPoint_eventuallyEq_left
+
+#check laneEmdenN3LocalODE_fixedPoint_right
+
+#check laneEmdenN3LocalODE_fixedPoint_Icc_of_Ico
+
+#check laneEmdenN3LocalODE_fixedPoint_Icc_of_negativeBounds
+
+/-!
+============================================================
+Section 15.7.51: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3LocalODE_unitBall
+
+  laneEmdenN3LocalODE_operator_continuousOn
+
+  laneEmdenN3LocalODE_tendsto_left
+
+  laneEmdenN3LocalODE_operator_tendsto_left
+
+  laneEmdenN3LocalODE_fixedPoint_eventuallyEq_left
+
+  laneEmdenN3LocalODE_fixedPoint_right
+
+  laneEmdenN3LocalODE_fixedPoint_Icc_of_Ico
+
+  laneEmdenN3LocalODE_fixedPoint_Icc_of_negativeBounds
+
+MATHEMATICAL SCOPE:
+
+  Local ODE bounds imply unit-ball
+  membership on [0,r].
+
+  The regularized operator is
+  continuous on the closed interval.
+
+  Equality on [0,r) extends to r.
+
+  Regular candidates satisfying the
+  established additional assumptions
+  obey the fixed-point equation
+  throughout [0,r].
+
+FORMAL_OPEN:
+
+  Connect closed-interval candidate
+  fixed points to Banach uniqueness.
+
+  Remove negative-radius assumptions.
+
+  Remove positive differentiability
+  assumptions where justified.
+
+  Broader local ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
