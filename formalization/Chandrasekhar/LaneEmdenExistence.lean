@@ -26088,5 +26088,462 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.52:
+Embedding General Local ODE Candidates
+into the Banach Fixed-Point Space
+============================================================
+
+Purpose:
+
+Embed a general local ODE candidate
+into the previously constructed
+continuous-function space.
+
+The construction provides:
+
+1. A continuous restriction to [0,r].
+2. Agreement with theta on [0,r].
+3. Closed-ball membership.
+4. A canonical closed-ball subtype.
+5. Agreement of the clamped extension
+   with theta on [0,r].
+
+This section does not yet invoke
+Banach fixed-point uniqueness.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.52.1:
+Continuous Restriction of a Candidate
+------------------------------------------------------------
+-/
+
+/--
+  Restrict a globally continuous
+  candidate to the verified radial
+  interval [0,r].
+
+  [FORMAL_DEF]
+-/
+noncomputable def laneEmdenN3CandidateRestriction
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta) :
+    LaneEmdenN3FunctionSpace :=
+
+  ⟨
+    fun x : LaneEmdenN3Interval => theta (x : ℝ),
+    hcont.comp continuous_subtype_val
+  ⟩
+
+/-!
+------------------------------------------------------------
+Section 15.7.52.2:
+Evaluation of the Restriction
+------------------------------------------------------------
+-/
+
+/--
+  The restricted function agrees
+  with the original candidate at
+  every point of the radial interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CandidateRestriction_apply
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (x : LaneEmdenN3Interval) :
+
+    laneEmdenN3CandidateRestriction theta hcont x =
+      theta (x : ℝ) := by
+
+  rfl
+
+/-!
+------------------------------------------------------------
+Section 15.7.52.3:
+Pointwise Unit-Ball Estimate
+------------------------------------------------------------
+-/
+
+/--
+  Every local ODE candidate satisfies
+  the closed-ball pointwise estimate.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CandidateRestriction_pointwise_bound
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : LaneEmdenN3Interval) :
+
+    |laneEmdenN3CandidateRestriction
+        theta hlocal.1 x - 1| ≤ 1 := by
+
+  have hx0 : 0 ≤ (x : ℝ) := x.property.1
+
+  have hxr :
+      (x : ℝ) ≤ laneEmdenN3Radius :=
+    x.property.2
+
+  obtain ⟨hlower, hupper⟩ :=
+    laneEmdenN3LocalODE_bounds_Icc
+      theta hlocal
+      (x : ℝ)
+      ⟨hx0, hxr⟩
+
+  rw [
+    laneEmdenN3CandidateRestriction_apply
+      theta hlocal.1 x
+  ]
+
+  apply abs_le.mpr
+
+  constructor
+  · linarith
+  · linarith
+
+/-!
+------------------------------------------------------------
+Section 15.7.52.4:
+Uniform Distance from the Center
+------------------------------------------------------------
+-/
+
+/--
+  The candidate restriction is
+  within distance one of the
+  constant center function.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CandidateRestriction_dist_center_le
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    dist
+      (laneEmdenN3CandidateRestriction theta hlocal.1)
+      laneEmdenN3Center
+      ≤ 1 := by
+
+  apply
+    (ContinuousMap.dist_le
+      (f := laneEmdenN3CandidateRestriction
+        theta hlocal.1)
+      (g := laneEmdenN3Center)
+      (C := (1 : ℝ))
+      (by norm_num)).2
+
+  intro x
+
+  have hbound :=
+    laneEmdenN3CandidateRestriction_pointwise_bound
+      theta hlocal x
+
+  rw [laneEmdenN3Center_apply]
+
+  simpa [Real.dist_eq] using hbound
+
+/-!
+------------------------------------------------------------
+Section 15.7.52.5:
+Closed-Ball Membership
+------------------------------------------------------------
+-/
+
+/--
+  The candidate restriction belongs
+  to the closed unit ball used in
+  the Banach fixed-point construction.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CandidateRestriction_mem_closedBall
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    laneEmdenN3CandidateRestriction theta hlocal.1
+      ∈ LaneEmdenN3ClosedBall := by
+
+  unfold LaneEmdenN3ClosedBall
+
+  apply Metric.mem_closedBall.mpr
+
+  exact
+    laneEmdenN3CandidateRestriction_dist_center_le
+      theta hlocal
+
+/-!
+------------------------------------------------------------
+Section 15.7.52.6:
+Candidate as a Closed-Ball Element
+------------------------------------------------------------
+-/
+
+/--
+  Package a local ODE candidate
+  as an element of the complete
+  closed-ball function space.
+
+  [FORMAL_DEF]
+-/
+noncomputable def laneEmdenN3CandidateBallElement
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+    LaneEmdenN3BallSpace :=
+
+  ⟨
+    laneEmdenN3CandidateRestriction theta hlocal.1,
+    laneEmdenN3CandidateRestriction_mem_closedBall
+      theta hlocal
+  ⟩
+
+/-!
+------------------------------------------------------------
+Section 15.7.52.7:
+Evaluation of the Closed-Ball Element
+------------------------------------------------------------
+-/
+
+/--
+  The closed-ball element agrees
+  pointwise with the original
+  candidate on the radial interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CandidateBallElement_apply
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : LaneEmdenN3Interval) :
+
+    (laneEmdenN3CandidateBallElement theta hlocal).1 x =
+      theta (x : ℝ) := by
+
+  rfl
+
+/-!
+------------------------------------------------------------
+Section 15.7.52.8:
+Agreement of the Clamped Extension
+------------------------------------------------------------
+-/
+
+/--
+  The clamped extension of the
+  candidate restriction agrees
+  with theta throughout [0,r].
+
+  This equality is only asserted
+  on the verified radial interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CandidateRestriction_extend_eq
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi ≤ laneEmdenN3Radius) :
+
+    laneEmdenN3Extend
+      (laneEmdenN3CandidateRestriction theta hcont)
+      xi = theta xi := by
+
+  let x : LaneEmdenN3Interval :=
+    ⟨xi, ⟨hxi, hxir⟩⟩
+
+  calc
+    laneEmdenN3Extend
+      (laneEmdenN3CandidateRestriction theta hcont)
+      xi
+        =
+      laneEmdenN3CandidateRestriction theta hcont x := by
+
+        exact
+          laneEmdenN3Extend_apply
+            (laneEmdenN3CandidateRestriction theta hcont)
+            x
+
+    _ = theta xi := by
+      rfl
+
+/-!
+------------------------------------------------------------
+Section 15.7.52.9:
+Agreement for the Closed-Ball Element
+------------------------------------------------------------
+-/
+
+/--
+  The clamped extension of the
+  closed-ball candidate agrees
+  with theta on [0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CandidateBallElement_extend_eq
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi ≤ laneEmdenN3Radius) :
+
+    laneEmdenN3Extend
+      (laneEmdenN3CandidateBallElement theta hlocal).1
+      xi = theta xi := by
+
+  exact
+    laneEmdenN3CandidateRestriction_extend_eq
+      theta hlocal.1 xi hxi hxir
+
+/-!
+------------------------------------------------------------
+Section 15.7.52.10:
+Equality of Candidate Restrictions
+------------------------------------------------------------
+-/
+
+/--
+  If two candidates agree on
+  the verified radial interval,
+  their continuous restrictions
+  are equal.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CandidateRestriction_eq_of_eqOn
+    (theta phi : ℝ → ℝ)
+    (hcontTheta : Continuous theta)
+    (hcontPhi : Continuous phi)
+    (heq :
+      ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+        theta xi = phi xi) :
+
+    laneEmdenN3CandidateRestriction
+      theta hcontTheta =
+    laneEmdenN3CandidateRestriction
+      phi hcontPhi := by
+
+  apply ContinuousMap.ext
+
+  intro x
+
+  rw [
+    laneEmdenN3CandidateRestriction_apply,
+    laneEmdenN3CandidateRestriction_apply
+  ]
+
+  exact heq (x : ℝ) x.property
+
+/-!
+------------------------------------------------------------
+Section 15.7.52.11:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3CandidateRestriction
+
+#check laneEmdenN3CandidateRestriction_apply
+
+#check laneEmdenN3CandidateRestriction_pointwise_bound
+
+#check laneEmdenN3CandidateRestriction_dist_center_le
+
+#check laneEmdenN3CandidateRestriction_mem_closedBall
+
+#check laneEmdenN3CandidateBallElement
+
+#check laneEmdenN3CandidateBallElement_apply
+
+#check laneEmdenN3CandidateRestriction_extend_eq
+
+#check laneEmdenN3CandidateBallElement_extend_eq
+
+#check laneEmdenN3CandidateRestriction_eq_of_eqOn
+
+/-!
+============================================================
+Section 15.7.52: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  laneEmdenN3CandidateRestriction
+
+  laneEmdenN3CandidateBallElement
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3CandidateRestriction_apply
+
+  laneEmdenN3CandidateRestriction_pointwise_bound
+
+  laneEmdenN3CandidateRestriction_dist_center_le
+
+  laneEmdenN3CandidateRestriction_mem_closedBall
+
+  laneEmdenN3CandidateBallElement_apply
+
+  laneEmdenN3CandidateRestriction_extend_eq
+
+  laneEmdenN3CandidateBallElement_extend_eq
+
+  laneEmdenN3CandidateRestriction_eq_of_eqOn
+
+MATHEMATICAL SCOPE:
+
+  Every local ODE candidate has
+  a continuous restriction to [0,r].
+
+  The restriction belongs to the
+  closed unit ball.
+
+  The candidate can therefore be
+  represented in the complete
+  Banach fixed-point space.
+
+  Its clamped extension agrees
+  with the original candidate
+  throughout [0,r].
+
+  No fixed-point uniqueness claim
+  is made in this section.
+
+FORMAL_OPEN:
+
+  Prove operator extensionality
+  on the radial interval.
+
+  Transfer the candidate fixed-point
+  equation to its continuous restriction.
+
+  Apply Banach fixed-point uniqueness.
+
+  Remove remaining additional
+  regularity assumptions.
+
+  Broader local ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
+
    
 end Chandrasekhar.LaneEmdenExistence
