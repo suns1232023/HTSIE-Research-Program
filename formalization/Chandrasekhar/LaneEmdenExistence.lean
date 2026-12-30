@@ -14905,5 +14905,437 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.23:
+Canonical Endpoint Nondifferentiability
+and Strong Flux Regularity Failure
+============================================================
+
+Purpose:
+
+Complete the right-endpoint regularity
+obstruction for the canonical constant
+extension of the Lane-Emden n=3 solution.
+
+Previously established:
+
+  K < 0
+
+and:
+
+  Eventually
+    (theta(r)-theta(x))/(r-x) < K
+
+as x approaches r from the left.
+
+If theta were differentiable at r,
+the right constant extension would
+force its derivative at r to be zero.
+
+The corresponding difference quotient
+would then tend to zero.
+
+These statements are incompatible.
+
+We prove:
+
+1. theta is not differentiable at r.
+2. deriv theta r = 0.
+3. J(r) = 0.
+4. The original FluxC1On predicate fails.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.23.1:
+Secant Quotient and Slope Agreement
+------------------------------------------------------------
+-/
+
+/--
+  The endpoint secant quotient agrees
+  with the standard slope expression
+  at every point strictly left of r.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_endpoint_secant_eq_slope
+    (x : ℝ)
+    (hx : x < laneEmdenN3Radius) :
+
+    (laneEmdenN3RealSolution
+        laneEmdenN3Radius -
+      laneEmdenN3RealSolution x) /
+      (laneEmdenN3Radius - x)
+    =
+    slope laneEmdenN3RealSolution
+      laneEmdenN3Radius x := by
+
+  rw [slope_def_field]
+
+  have hnum :
+      laneEmdenN3RealSolution
+          laneEmdenN3Radius -
+        laneEmdenN3RealSolution x
+      =
+      -(laneEmdenN3RealSolution x -
+        laneEmdenN3RealSolution
+          laneEmdenN3Radius) := by
+    ring
+
+  have hden :
+      laneEmdenN3Radius - x =
+        -(x - laneEmdenN3Radius) := by
+    ring
+
+  rw [hnum, hden]
+
+  simp
+
+/-!
+------------------------------------------------------------
+Section 15.7.23.2:
+Differentiability Forces Slope Limit Zero
+------------------------------------------------------------
+-/
+
+/--
+  If the canonical solution were
+  differentiable at r, its slope
+  would tend to zero from the left.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_endpoint_slope_tendsto_zero_of_diff
+    (hdiff :
+      DifferentiableAt ℝ
+        laneEmdenN3RealSolution
+        laneEmdenN3Radius) :
+
+    Filter.Tendsto
+      (slope laneEmdenN3RealSolution
+        laneEmdenN3Radius)
+      (nhdsWithin laneEmdenN3Radius
+        (Set.Iio laneEmdenN3Radius))
+      (nhds 0) := by
+
+  have hzero :
+      deriv laneEmdenN3RealSolution
+        laneEmdenN3Radius = 0 :=
+
+    laneEmdenN3Canonical_deriv_right_endpoint_of_diff
+      hdiff
+
+  have hderiv :
+      HasDerivAt
+        laneEmdenN3RealSolution
+        0
+        laneEmdenN3Radius := by
+
+    convert hdiff.hasDerivAt using 1
+
+    exact hzero
+
+  exact
+    hderiv.tendsto_slope.mono_left
+      nhdsWithin_le_nhds
+
+/-!
+------------------------------------------------------------
+Section 15.7.23.3:
+Differentiability Forces Eventually
+Positive Slope Relative to K
+------------------------------------------------------------
+-/
+
+/--
+  Under differentiability at r,
+  the slope is eventually greater
+  than K because K < 0 and the
+  slope tends to zero.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_endpoint_slope_eventually_gt_bound_of_diff
+    (hdiff :
+      DifferentiableAt ℝ
+        laneEmdenN3RealSolution
+        laneEmdenN3Radius) :
+
+    ∀ᶠ x in
+      nhdsWithin laneEmdenN3Radius
+        (Set.Iio laneEmdenN3Radius),
+
+      laneEmdenN3CanonicalEndpointSlopeBound <
+        slope laneEmdenN3RealSolution
+          laneEmdenN3Radius x := by
+
+  have hopen :
+      Set.Ioi laneEmdenN3CanonicalEndpointSlopeBound ∈
+        nhds (0 : ℝ) := by
+
+    exact
+      isOpen_Ioi.mem_nhds
+        laneEmdenN3CanonicalEndpointSlopeBound_neg
+
+  exact
+    (laneEmdenN3Canonical_endpoint_slope_tendsto_zero_of_diff
+      hdiff).eventually hopen
+
+/-!
+------------------------------------------------------------
+Section 15.7.23.4:
+Established Secant Bound Forces
+Eventually Smaller Slope
+------------------------------------------------------------
+-/
+
+/--
+  The established secant bound
+  implies that the ordinary slope
+  is eventually smaller than K
+  from the left.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_endpoint_slope_eventually_lt_bound :
+
+    ∀ᶠ x in
+      nhdsWithin laneEmdenN3Radius
+        (Set.Iio laneEmdenN3Radius),
+
+      slope laneEmdenN3RealSolution
+        laneEmdenN3Radius x <
+      laneEmdenN3CanonicalEndpointSlopeBound := by
+
+  filter_upwards
+    [laneEmdenN3Canonical_secant_eventually_lt_bound,
+      self_mem_nhdsWithin]
+    with x hx hxr
+
+  rw [
+    laneEmdenN3Canonical_endpoint_secant_eq_slope
+      x hxr
+  ] at hx
+
+  exact hx
+
+/-!
+------------------------------------------------------------
+Section 15.7.23.5:
+Endpoint Nondifferentiability
+------------------------------------------------------------
+-/
+
+/--
+  The canonical constant extension
+  is not differentiable at the
+  right endpoint.
+
+  This theorem is unconditional.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_not_differentiableAt_right :
+
+    ¬ DifferentiableAt ℝ
+        laneEmdenN3RealSolution
+        laneEmdenN3Radius := by
+
+  intro hdiff
+
+  have hgt :=
+    laneEmdenN3Canonical_endpoint_slope_eventually_gt_bound_of_diff
+      hdiff
+
+  have hlt :=
+    laneEmdenN3Canonical_endpoint_slope_eventually_lt_bound
+
+  have hcontr :
+      ∀ᶠ x in
+        nhdsWithin laneEmdenN3Radius
+          (Set.Iio laneEmdenN3Radius),
+
+        False := by
+
+    filter_upwards [hgt, hlt]
+      with x hxgt hxlt
+
+    exact (lt_asymm hxgt hxlt)
+
+  haveI :
+      NeBot
+        (nhdsWithin laneEmdenN3Radius
+          (Set.Iio laneEmdenN3Radius)) := by
+
+    infer_instance
+
+  exact
+    (Filter.Eventually.exists hcontr).elim
+      (fun _ h => h)
+
+/-!
+------------------------------------------------------------
+Section 15.7.23.6:
+Ordinary Derivative at the Endpoint
+------------------------------------------------------------
+-/
+
+/--
+  The ordinary derivative operator
+  returns zero at the endpoint
+  because the canonical extension
+  is not differentiable there.
+
+  This is a statement about Lean's
+  totalized derivative operator.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_deriv_right_endpoint_zero :
+
+    deriv laneEmdenN3RealSolution
+      laneEmdenN3Radius = 0 := by
+
+  exact
+    deriv_zero_of_not_differentiableAt
+      laneEmdenN3Canonical_not_differentiableAt_right
+
+/-!
+------------------------------------------------------------
+Section 15.7.23.7:
+Canonical Flux Value at the Endpoint
+------------------------------------------------------------
+-/
+
+/--
+  The original canonical flux
+  equals zero at the clamped
+  right endpoint.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_right_endpoint_zero :
+
+    laneEmdenN3Flux
+      laneEmdenN3RealSolution
+      laneEmdenN3Radius = 0 := by
+
+  unfold laneEmdenN3Flux
+
+  rw [
+    laneEmdenN3Canonical_deriv_right_endpoint_zero
+  ]
+
+  ring
+
+/-!
+------------------------------------------------------------
+Section 15.7.23.8:
+Failure of Original Strong Flux Regularity
+------------------------------------------------------------
+-/
+
+/--
+  The canonical constant extension
+  does not satisfy the original
+  strong FluxC1On predicate.
+
+  The endpoint-zero condition from
+  Section 15.7.17 is now discharged.
+
+  This theorem is unconditional.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_not_FluxC1On :
+
+    ¬ LaneEmdenN3FluxC1On
+        laneEmdenN3RealSolution
+        laneEmdenN3Radius := by
+
+  exact
+    laneEmdenN3Canonical_not_strongFluxC1_of_endpoint_zero
+      laneEmdenN3Canonical_flux_right_endpoint_zero
+
+/-!
+------------------------------------------------------------
+Section 15.7.23.9:
+Final Regularity Compatibility Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3Canonical_not_differentiableAt_right
+
+#check laneEmdenN3Canonical_deriv_right_endpoint_zero
+
+#check laneEmdenN3Canonical_flux_right_endpoint_zero
+
+#check laneEmdenN3Canonical_not_FluxC1On
+
+#check laneEmdenN3Canonical_flux_C1_extendable
+
+#check laneEmdenN3Canonical_flux_endpoint_compatible_C1
+
+/-!
+============================================================
+Section 15.7.23: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3Canonical_endpoint_secant_eq_slope
+
+  laneEmdenN3Canonical_endpoint_slope_tendsto_zero_of_diff
+
+  laneEmdenN3Canonical_endpoint_slope_eventually_gt_bound_of_diff
+
+  laneEmdenN3Canonical_endpoint_slope_eventually_lt_bound
+
+  laneEmdenN3Canonical_not_differentiableAt_right
+
+  laneEmdenN3Canonical_deriv_right_endpoint_zero
+
+  laneEmdenN3Canonical_flux_right_endpoint_zero
+
+  laneEmdenN3Canonical_not_FluxC1On
+
+MATHEMATICAL CONCLUSIONS:
+
+  The canonical solution is not
+  differentiable at r.
+
+  The totalized derivative operator
+  returns zero at r.
+
+  The original canonical flux
+  equals zero at r.
+
+  The original FluxC1On predicate
+  fails for the canonical extension.
+
+  The endpoint-compatible C1
+  extension predicate still holds.
+
+FORMAL_OPEN:
+
+  Audit the existing uniqueness
+  theorems using FluxC1On.
+
+  Determine which regularity
+  assumptions can be weakened.
+
+  Broader local ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
