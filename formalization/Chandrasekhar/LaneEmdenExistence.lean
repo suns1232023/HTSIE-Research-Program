@@ -16642,5 +16642,456 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.28:
+Endpoint-Compatible Interior Bridge Regularity
+============================================================
+
+Purpose:
+
+Replace the original strong closed-interval
+flux regularity requirement with an
+endpoint-compatible interior condition.
+
+The original predicate:
+
+  LaneEmdenN3BridgeRegularOn theta r
+
+requires:
+
+  LaneEmdenN3FluxC1On theta r
+
+which is incompatible with the canonical
+constant extension at the right endpoint.
+
+The new predicate requires:
+
+1. A globally C1 extension of the
+   original radial flux on [0,r).
+
+2. Agreement of ordinary derivatives
+   between the original flux and
+   its extension on [0,r).
+
+3. Differentiability of theta on (0,r).
+
+4. Differentiability of deriv theta
+   on (0,r).
+
+This section proves that the canonical
+solution satisfies the new predicate.
+
+No uniqueness theorem is modified.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.28.1:
+Interior Bridge Regularity Predicate
+------------------------------------------------------------
+-/
+
+/--
+  Endpoint-compatible regularity
+  for a Lane-Emden n=3 candidate.
+
+  The original radial flux need not
+  be continuous at the right endpoint.
+
+  [FORMAL_DEF]
+-/
+def LaneEmdenN3InteriorBridgeRegularOn
+    (theta : ℝ → ℝ)
+    (r : ℝ) : Prop :=
+
+  0 < r
+  ∧
+
+  LaneEmdenN3FluxC1ExtendableOn
+    (laneEmdenN3Flux theta)
+    r
+  ∧
+
+  (∃ Fhat : ℝ → ℝ,
+    Differentiable ℝ Fhat
+    ∧
+    Continuous (deriv Fhat)
+    ∧
+    (∀ xi ∈ Set.Ico 0 r,
+      laneEmdenN3Flux theta xi = Fhat xi)
+    ∧
+    (∀ xi ∈ Set.Ico 0 r,
+      deriv (laneEmdenN3Flux theta) xi =
+        deriv Fhat xi))
+  ∧
+
+  (∀ xi : ℝ,
+    0 < xi →
+    xi < r →
+    DifferentiableAt ℝ theta xi)
+  ∧
+
+  (∀ xi : ℝ,
+    0 < xi →
+    xi < r →
+    DifferentiableAt ℝ (deriv theta) xi)
+
+/-!
+------------------------------------------------------------
+Section 15.7.28.2:
+Canonical Flux Extension Witness
+------------------------------------------------------------
+-/
+
+/--
+  The canonical auxiliary flux
+  provides the required globally
+  C1 extension witness.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_interiorBridge_extension :
+
+    ∃ Fhat : ℝ → ℝ,
+      Differentiable ℝ Fhat
+      ∧
+      Continuous (deriv Fhat)
+      ∧
+      (∀ xi ∈ Set.Ico 0 laneEmdenN3Radius,
+        laneEmdenN3Flux
+          laneEmdenN3RealSolution xi =
+          Fhat xi)
+      ∧
+      (∀ xi ∈ Set.Ico 0 laneEmdenN3Radius,
+        deriv
+          (laneEmdenN3Flux
+            laneEmdenN3RealSolution)
+          xi =
+          deriv Fhat xi) := by
+
+  refine
+    ⟨laneEmdenN3CanonicalFluxExtension,
+      laneEmdenN3CanonicalFluxExtension_differentiable,
+      laneEmdenN3CanonicalFluxExtension_deriv_continuous,
+      ?_,
+      ?_⟩
+
+  · intro xi hxi
+
+    exact
+      (laneEmdenN3CanonicalFluxExtension_eq_flux_Ico
+        xi hxi.1 hxi.2).symm
+
+  · intro xi hxi
+
+    exact
+      laneEmdenN3Canonical_flux_deriv_eq_extension_Ico
+        xi hxi.1 hxi.2
+
+/-!
+------------------------------------------------------------
+Section 15.7.28.3:
+Canonical Interior Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  The canonical solution is
+  differentiable at every strictly
+  positive interior radius.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_interiorBridge_theta_diff :
+
+    ∀ xi : ℝ,
+      0 < xi →
+      xi < laneEmdenN3Radius →
+      DifferentiableAt ℝ
+        laneEmdenN3RealSolution xi := by
+
+  intro xi hxi hxir
+
+  exact
+    laneEmdenN3Canonical_differentiableAt
+      xi hxi hxir
+
+/-!
+------------------------------------------------------------
+Section 15.7.28.4:
+Canonical Interior Derivative Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  The first derivative of the
+  canonical solution is itself
+  differentiable at every strictly
+  positive interior radius.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_interiorBridge_deriv_diff :
+
+    ∀ xi : ℝ,
+      0 < xi →
+      xi < laneEmdenN3Radius →
+      DifferentiableAt ℝ
+        (deriv laneEmdenN3RealSolution)
+        xi := by
+
+  intro xi hxi hxir
+
+  exact
+    laneEmdenN3Canonical_deriv_differentiableAt
+      xi hxi hxir
+
+/-!
+------------------------------------------------------------
+Section 15.7.28.5:
+Canonical Interior Bridge Regularity
+------------------------------------------------------------
+-/
+
+/--
+  The canonical Lane-Emden n=3
+  solution satisfies the new
+  endpoint-compatible interior
+  bridge regularity predicate.
+
+  This theorem is unconditional
+  for the canonical solution.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_interiorBridgeRegular :
+
+    LaneEmdenN3InteriorBridgeRegularOn
+      laneEmdenN3RealSolution
+      laneEmdenN3Radius := by
+
+  unfold LaneEmdenN3InteriorBridgeRegularOn
+
+  refine
+    ⟨laneEmdenN3Radius_pos,
+      laneEmdenN3Canonical_flux_C1_extendable,
+      laneEmdenN3Canonical_interiorBridge_extension,
+      laneEmdenN3Canonical_interiorBridge_theta_diff,
+      laneEmdenN3Canonical_interiorBridge_deriv_diff⟩
+
+/-!
+------------------------------------------------------------
+Section 15.7.28.6:
+General Predicate Supplies an Extension
+------------------------------------------------------------
+-/
+
+/--
+  Every function satisfying the
+  new interior bridge predicate
+  admits an extension with both
+  function-value and ordinary
+  derivative agreement on [0,r).
+
+  [FORMAL_PENDING_CI]
+-/
+theorem LaneEmdenN3InteriorBridgeRegularOn.extension
+    {theta : ℝ → ℝ}
+    {r : ℝ}
+    (hreg :
+      LaneEmdenN3InteriorBridgeRegularOn theta r) :
+
+    ∃ Fhat : ℝ → ℝ,
+      Differentiable ℝ Fhat
+      ∧
+      Continuous (deriv Fhat)
+      ∧
+      (∀ xi ∈ Set.Ico 0 r,
+        laneEmdenN3Flux theta xi = Fhat xi)
+      ∧
+      (∀ xi ∈ Set.Ico 0 r,
+        deriv (laneEmdenN3Flux theta) xi =
+          deriv Fhat xi) := by
+
+  exact hreg.2.2.1
+
+/-!
+------------------------------------------------------------
+Section 15.7.28.7:
+General Predicate Supplies Interior Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  The new predicate retains the
+  original interior differentiability
+  requirement for theta.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem LaneEmdenN3InteriorBridgeRegularOn.theta_diff
+    {theta : ℝ → ℝ}
+    {r xi : ℝ}
+    (hreg :
+      LaneEmdenN3InteriorBridgeRegularOn theta r)
+    (hxi : 0 < xi)
+    (hxir : xi < r) :
+
+    DifferentiableAt ℝ theta xi := by
+
+  exact hreg.2.2.2.1 xi hxi hxir
+
+/-!
+------------------------------------------------------------
+Section 15.7.28.8:
+General Predicate Supplies Derivative Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  The new predicate also retains
+  differentiability of deriv theta
+  on the positive interior interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem LaneEmdenN3InteriorBridgeRegularOn.deriv_diff
+    {theta : ℝ → ℝ}
+    {r xi : ℝ}
+    (hreg :
+      LaneEmdenN3InteriorBridgeRegularOn theta r)
+    (hxi : 0 < xi)
+    (hxir : xi < r) :
+
+    DifferentiableAt ℝ (deriv theta) xi := by
+
+  exact hreg.2.2.2.2 xi hxi hxir
+
+/-!
+------------------------------------------------------------
+Section 15.7.28.9:
+Compatibility with the Original Predicate
+------------------------------------------------------------
+-/
+
+/--
+  The canonical solution satisfies
+  the new interior bridge predicate
+  but does not satisfy the original
+  strong flux regularity predicate.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_interiorBridge_compatibility :
+
+    LaneEmdenN3InteriorBridgeRegularOn
+      laneEmdenN3RealSolution
+      laneEmdenN3Radius
+    ∧
+    ¬ LaneEmdenN3FluxC1On
+        laneEmdenN3RealSolution
+        laneEmdenN3Radius := by
+
+  constructor
+
+  · exact
+      laneEmdenN3Canonical_interiorBridgeRegular
+
+  · exact
+      laneEmdenN3Canonical_not_FluxC1On
+
+/-!
+------------------------------------------------------------
+Section 15.7.28.10:
+Evidence and Dependency Audit
+------------------------------------------------------------
+-/
+
+#check LaneEmdenN3InteriorBridgeRegularOn
+
+#check laneEmdenN3Canonical_interiorBridge_extension
+
+#check laneEmdenN3Canonical_interiorBridgeRegular
+
+#check LaneEmdenN3InteriorBridgeRegularOn.extension
+
+#check LaneEmdenN3InteriorBridgeRegularOn.theta_diff
+
+#check LaneEmdenN3InteriorBridgeRegularOn.deriv_diff
+
+#check laneEmdenN3Canonical_interiorBridge_compatibility
+
+/-!
+============================================================
+Section 15.7.28: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  LaneEmdenN3InteriorBridgeRegularOn
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3Canonical_interiorBridge_extension
+
+  laneEmdenN3Canonical_interiorBridge_theta_diff
+
+  laneEmdenN3Canonical_interiorBridge_deriv_diff
+
+  laneEmdenN3Canonical_interiorBridgeRegular
+
+  LaneEmdenN3InteriorBridgeRegularOn.extension
+
+  LaneEmdenN3InteriorBridgeRegularOn.theta_diff
+
+  LaneEmdenN3InteriorBridgeRegularOn.deriv_diff
+
+  laneEmdenN3Canonical_interiorBridge_compatibility
+
+MATHEMATICAL SCOPE:
+
+  The new predicate requires an
+  endpoint-compatible global C1
+  flux extension.
+
+  Ordinary derivative agreement
+  is required throughout [0,r).
+
+  Interior differentiability of
+  theta and deriv theta is retained.
+
+  The canonical solution satisfies
+  the new predicate.
+
+  The canonical solution does not
+  satisfy the original strong
+  FluxC1On predicate.
+
+FORMAL_OPEN:
+
+  Prove generalized interior FTC
+  directly from the new predicate.
+
+  Combine the new predicate with
+  the ODE flux derivative identity.
+
+  Establish the generalized
+  regularized integral equation.
+
+  Connect the new bridge to the
+  existing local uniqueness theorem.
+
+  Broader local ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
