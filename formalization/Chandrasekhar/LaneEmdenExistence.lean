@@ -34057,5 +34057,437 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.67:
+Central First-Order Control and
+the Non-Circular ODE Bridge
+============================================================
+
+Purpose:
+
+Extract genuine first-order
+information from the central
+derivative certificate.
+
+Main results:
+
+1. Central differentiability implies
+   continuity at the origin.
+2. Central differentiability implies
+   a local linear bound on theta.
+3. A zero central derivative gives
+   a vanishing difference quotient.
+4. The local ODE predicate supplies
+   these first-order properties.
+5. Separate these properties from
+   boundedness of deriv theta.
+
+No flux integral identity is used
+to establish central regularity.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.67.1:
+Central First-Order Regularity
+------------------------------------------------------------
+-/
+
+/--
+  A genuine zero derivative
+  certificate at the origin.
+
+  [FORMAL_DEF]
+-/
+def LaneEmdenN3CentralFirstRegular
+    (theta : ℝ → ℝ) : Prop :=
+
+  HasDerivAt theta 0 0
+
+/-!
+------------------------------------------------------------
+Section 15.7.67.2:
+Central First Regularity Implies Continuity
+------------------------------------------------------------
+-/
+
+/--
+  Genuine differentiability
+  at the center implies
+  continuity there.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CentralFirstRegular_continuousAt
+    (theta : ℝ → ℝ)
+    (hfirst :
+      LaneEmdenN3CentralFirstRegular theta) :
+
+    ContinuousAt theta 0 := by
+
+  exact hfirst.continuousAt
+
+/-!
+------------------------------------------------------------
+Section 15.7.67.3:
+Central Derivative Value
+------------------------------------------------------------
+-/
+
+/--
+  A genuine zero derivative
+  certificate identifies the
+  value returned by deriv.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CentralFirstRegular_deriv_zero
+    (theta : ℝ → ℝ)
+    (hfirst :
+      LaneEmdenN3CentralFirstRegular theta) :
+
+    deriv theta 0 = 0 := by
+
+  exact hfirst.deriv
+
+/-!
+------------------------------------------------------------
+Section 15.7.67.4:
+Central Difference Quotient Limit
+------------------------------------------------------------
+-/
+
+/--
+  A zero derivative at the origin
+  implies that the punctured
+  difference quotient tends to zero.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CentralFirstRegular_slope_tendsto
+    (theta : ℝ → ℝ)
+    (hfirst :
+      LaneEmdenN3CentralFirstRegular theta) :
+
+    Filter.Tendsto
+      (slope theta 0)
+      (nhdsWithin (0 : ℝ) ({0}ᶜ))
+      (nhds (0 : ℝ)) := by
+
+  exact
+    (hasDerivAt_iff_tendsto_slope).mp hfirst
+
+/-!
+------------------------------------------------------------
+Section 15.7.67.5:
+Local Linear Control of Function Values
+------------------------------------------------------------
+-/
+
+/--
+  A zero central derivative gives
+  a local linear bound on
+  theta(x) - theta(0).
+
+  The bound concerns function
+  values, not deriv theta(x).
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CentralFirstRegular_local_linear_bound
+    (theta : ℝ → ℝ)
+    (hfirst :
+      LaneEmdenN3CentralFirstRegular theta) :
+
+    ∃ delta : ℝ,
+      0 < delta ∧
+      ∀ x : ℝ,
+        |x| < delta →
+          |theta x - theta 0| ≤ |x| := by
+
+  have hcont :
+      ContinuousAt theta 0 :=
+    hfirst.continuousAt
+
+  have hslope :=
+    laneEmdenN3CentralFirstRegular_slope_tendsto
+      theta hfirst
+
+  have hevent :
+      ∀ᶠ x : ℝ in
+        nhdsWithin (0 : ℝ) ({0}ᶜ),
+        |slope theta 0 x| < 1 := by
+
+    have hopen :
+        Metric.ball (0 : ℝ) 1 ∈
+          nhds (0 : ℝ) := by
+      exact Metric.ball_mem_nhds (by norm_num)
+
+    have h := hslope.eventually hopen
+
+    filter_upwards [h] with x hx
+
+    simpa [Metric.mem_ball, Real.dist_eq] using hx
+
+  obtain ⟨delta, hdelta, hsmall⟩ :=
+    (Metric.eventually_nhdsWithin_iff).mp hevent
+
+  refine ⟨delta, hdelta, ?_⟩
+
+  intro x hx
+
+  by_cases hxzero : x = 0
+
+  · subst x
+    simp
+
+  · have hs :
+        |slope theta 0 x| < 1 := by
+      exact hsmall hx hxzero
+
+    have hslope_eq :
+        slope theta 0 x =
+          (theta x - theta 0) / x := by
+      rw [slope_def_field]
+      simp
+
+    rw [hslope_eq] at hs
+
+    have hdiv :
+        |theta x - theta 0| / |x| < 1 := by
+      simpa [abs_div] using hs
+
+    have hxpos : 0 < |x| :=
+      abs_pos.mpr hxzero
+
+    have hbound :
+        |theta x - theta 0| < |x| := by
+      exact (div_lt_iff₀ hxpos).mp hdiv
+
+    exact le_of_lt hbound
+
+/-!
+------------------------------------------------------------
+Section 15.7.67.6:
+Local ODE Gives Central First Regularity
+------------------------------------------------------------
+-/
+
+/--
+  The existing local ODE predicate
+  supplies the genuine central
+  first-derivative certificate.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_centralFirstRegular
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    LaneEmdenN3CentralFirstRegular theta := by
+
+  exact hlocal.2.2.1
+
+/-!
+------------------------------------------------------------
+Section 15.7.67.7:
+Local ODE Gives Central Linear Control
+------------------------------------------------------------
+-/
+
+/--
+  Every local ODE candidate has
+  local linear control of its
+  values near the origin.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_local_linear_bound
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    ∃ delta : ℝ,
+      0 < delta ∧
+      ∀ x : ℝ,
+        |x| < delta →
+          |theta x - theta 0| ≤ |x| := by
+
+  have hfirst :=
+    laneEmdenN3LocalODE_centralFirstRegular
+      theta hlocal
+
+  exact
+    laneEmdenN3CentralFirstRegular_local_linear_bound
+      theta hfirst
+
+/-!
+------------------------------------------------------------
+Section 15.7.67.8:
+Central Normalization
+------------------------------------------------------------
+-/
+
+/--
+  The local ODE candidate
+  has normalized central value.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_central_value
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    theta 0 = 1 := by
+
+  exact hlocal.2.1
+
+/-!
+------------------------------------------------------------
+Section 15.7.67.9:
+Normalized Local Linear Bound
+------------------------------------------------------------
+-/
+
+/--
+  Near the center, the candidate
+  differs from one by at most
+  the radial distance.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_normalized_linear_bound
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    ∃ delta : ℝ,
+      0 < delta ∧
+      ∀ x : ℝ,
+        |x| < delta →
+          |theta x - 1| ≤ |x| := by
+
+  obtain ⟨delta, hdelta, hbound⟩ :=
+    laneEmdenN3LocalODE_local_linear_bound
+      theta hlocal
+
+  refine ⟨delta, hdelta, ?_⟩
+
+  intro x hx
+
+  rw [← laneEmdenN3LocalODE_central_value
+    theta hlocal]
+
+  exact hbound x hx
+
+/-!
+------------------------------------------------------------
+Section 15.7.67.10:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check LaneEmdenN3CentralFirstRegular
+
+#check laneEmdenN3CentralFirstRegular_continuousAt
+
+#check laneEmdenN3CentralFirstRegular_deriv_zero
+
+#check laneEmdenN3CentralFirstRegular_slope_tendsto
+
+#check laneEmdenN3CentralFirstRegular_local_linear_bound
+
+#check laneEmdenN3LocalODE_centralFirstRegular
+
+#check laneEmdenN3LocalODE_local_linear_bound
+
+#check laneEmdenN3LocalODE_central_value
+
+#check laneEmdenN3LocalODE_normalized_linear_bound
+
+/-!
+============================================================
+Section 15.7.67: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  LaneEmdenN3CentralFirstRegular
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3CentralFirstRegular_continuousAt
+
+  laneEmdenN3CentralFirstRegular_deriv_zero
+
+  laneEmdenN3CentralFirstRegular_slope_tendsto
+
+  laneEmdenN3CentralFirstRegular_local_linear_bound
+
+  laneEmdenN3LocalODE_centralFirstRegular
+
+  laneEmdenN3LocalODE_local_linear_bound
+
+  laneEmdenN3LocalODE_central_value
+
+  laneEmdenN3LocalODE_normalized_linear_bound
+
+MATHEMATICAL SCOPE:
+
+  Genuine central differentiability
+  implies continuity.
+
+  The central difference quotient
+  tends to zero.
+
+  Local linear control of theta
+  follows.
+
+  The existing local ODE predicate
+  supplies central first-order
+  regularity.
+
+IMPORTANT LIMITATION:
+
+  Local linear control of theta
+  does not imply local boundedness
+  of deriv theta.
+
+  Quadratic flux control has not
+  been derived in this section.
+
+  The central flux regularity gap
+  remains open.
+
+FORMAL_OPEN:
+
+  Connect central first-order
+  control to positive-radius
+  flux regularity.
+
+  Derive local derivative bounds
+  without circular reasoning.
+
+  Remove remaining positive
+  second-derivative assumptions.
+
+  Remove interior bridge regularity.
+
+  Unrestricted local ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
