@@ -30963,5 +30963,560 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.61:
+Original Flux Differentiability from the
+Expanded Lane-Emden Equation
+============================================================
+
+Purpose:
+
+Derive the original-flux derivative
+identity using:
+
+1. Genuine second-derivative
+   certificates for theta.
+2. The expanded n=3 Lane-Emden ODE.
+3. The product differentiation rule.
+4. A separate central flux
+   derivative certificate.
+
+The resulting flux certificate
+connects directly to Section 15.7.60.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.61.1:
+Second-Derivative Certificates
+------------------------------------------------------------
+-/
+
+/--
+  Genuine derivative certificates
+  for the first derivative of theta
+  on the positive radial interval,
+  including the right endpoint.
+
+  [FORMAL_DEF]
+-/
+def LaneEmdenN3PositiveSecondHasDerivAt
+    (theta : ℝ → ℝ) : Prop :=
+
+  ∀ xi ∈ Set.Ioc 0 laneEmdenN3Radius,
+    HasDerivAt
+      (deriv theta)
+      (deriv (deriv theta) xi)
+      xi
+
+/-!
+------------------------------------------------------------
+Section 15.7.61.2:
+Expanded ODE on the Positive Interval
+------------------------------------------------------------
+-/
+
+/--
+  The expanded n=3 Lane-Emden
+  equation on the positive interval,
+  including the right endpoint.
+
+  [FORMAL_DEF]
+-/
+def LaneEmdenN3ExpandedEquationOnPositive
+    (theta : ℝ → ℝ) : Prop :=
+
+  ∀ xi ∈ Set.Ioc 0 laneEmdenN3Radius,
+
+    xi ^ 2 * deriv (deriv theta) xi
+      + 2 * xi * deriv theta xi
+      + xi ^ 2 * theta xi ^ 3 = 0
+
+/-!
+------------------------------------------------------------
+Section 15.7.61.3:
+Derivative of the Squared Radius
+------------------------------------------------------------
+-/
+
+/--
+  The derivative of xi^2 is 2*xi.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_radiusSquared_hasDerivAt
+    (xi : ℝ) :
+
+    HasDerivAt
+      (fun s : ℝ => s ^ 2)
+      (2 * xi)
+      xi := by
+
+  convert (hasDerivAt_pow 2 xi) using 1 <;>
+    ring
+
+/-!
+------------------------------------------------------------
+Section 15.7.61.4:
+Original Flux Product Rule
+------------------------------------------------------------
+-/
+
+/--
+  If deriv theta is differentiable,
+  the original flux has derivative
+
+    2*xi*deriv theta xi
+      + xi^2*deriv (deriv theta) xi.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3OriginalFlux_hasDerivAt_product
+    (theta : ℝ → ℝ)
+    (xi : ℝ)
+    (hsecond :
+      HasDerivAt
+        (deriv theta)
+        (deriv (deriv theta) xi)
+        xi) :
+
+    HasDerivAt
+      (laneEmdenN3OriginalFlux theta)
+      (2 * xi * deriv theta xi
+        + xi ^ 2 * deriv (deriv theta) xi)
+      xi := by
+
+  have hsq :=
+    laneEmdenN3_radiusSquared_hasDerivAt xi
+
+  have hproduct := hsq.mul hsecond
+
+  convert hproduct using 1
+
+  · rfl
+
+  · ring
+
+/-!
+------------------------------------------------------------
+Section 15.7.61.5:
+Expanded ODE Identifies the Flux Derivative
+------------------------------------------------------------
+-/
+
+/--
+  The expanded Lane-Emden equation
+  identifies the flux derivative
+  with the negative source term.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3OriginalFlux_hasDerivAt_of_expanded
+    (theta : ℝ → ℝ)
+    (xi : ℝ)
+    (hsecond :
+      HasDerivAt
+        (deriv theta)
+        (deriv (deriv theta) xi)
+        xi)
+    (heq :
+      xi ^ 2 * deriv (deriv theta) xi
+        + 2 * xi * deriv theta xi
+        + xi ^ 2 * theta xi ^ 3 = 0) :
+
+    HasDerivAt
+      (laneEmdenN3OriginalFlux theta)
+      (-laneEmdenN3Integrand theta xi)
+      xi := by
+
+  have hproduct :=
+    laneEmdenN3OriginalFlux_hasDerivAt_product
+      theta xi hsecond
+
+  have hcoeff :
+      2 * xi * deriv theta xi
+        + xi ^ 2 * deriv (deriv theta) xi
+        =
+      -laneEmdenN3Integrand theta xi := by
+
+    unfold laneEmdenN3Integrand
+    linarith
+
+  rw [hcoeff] at hproduct
+
+  exact hproduct
+
+/-!
+------------------------------------------------------------
+Section 15.7.61.6:
+Positive-Interval Flux Derivative
+------------------------------------------------------------
+-/
+
+/--
+  Genuine second-derivative
+  certificates and the expanded
+  ODE imply the flux derivative
+  identity at every positive radius
+  through the right endpoint.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3OriginalFlux_hasDerivAt_positive
+    (theta : ℝ → ℝ)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta) :
+
+    ∀ xi ∈ Set.Ioc 0 laneEmdenN3Radius,
+      HasDerivAt
+        (laneEmdenN3OriginalFlux theta)
+        (-laneEmdenN3Integrand theta xi)
+        xi := by
+
+  intro xi hxi
+
+  exact
+    laneEmdenN3OriginalFlux_hasDerivAt_of_expanded
+      theta xi
+      (hsecond xi hxi)
+      (heq xi hxi)
+
+/-!
+------------------------------------------------------------
+Section 15.7.61.7:
+Central Flux Derivative Certificate
+------------------------------------------------------------
+-/
+
+/--
+  The original flux has derivative
+  zero at the center.
+
+  This is kept as a separate
+  regularity condition.
+
+  [FORMAL_DEF]
+-/
+def LaneEmdenN3OriginalFluxHasDerivAtZero
+    (theta : ℝ → ℝ) : Prop :=
+
+  HasDerivAt
+    (laneEmdenN3OriginalFlux theta)
+    0 0
+
+/-!
+------------------------------------------------------------
+Section 15.7.61.8:
+Central Source Value
+------------------------------------------------------------
+-/
+
+/--
+  The Lane-Emden source integrand
+  vanishes at the center.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Integrand_zero_value
+    (theta : ℝ → ℝ) :
+
+    laneEmdenN3Integrand theta 0 = 0 := by
+
+  simp [laneEmdenN3Integrand]
+
+/-!
+------------------------------------------------------------
+Section 15.7.61.9:
+Closed-Interval Flux Derivative Certificate
+------------------------------------------------------------
+-/
+
+/--
+  Combine the positive-radius
+  derivative certificates with
+  the separate central certificate.
+
+  This supplies the complete
+  closed-interval hypothesis
+  required by Section 15.7.60.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3OriginalFlux_hasDerivAt_Icc
+    (theta : ℝ → ℝ)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hzero :
+      LaneEmdenN3OriginalFluxHasDerivAtZero theta) :
+
+    LaneEmdenN3OriginalFluxHasDerivAt theta := by
+
+  intro xi hxi
+
+  by_cases hxi_zero : xi = 0
+
+  · subst xi
+
+    simpa [laneEmdenN3Integrand] using hzero
+
+  · have hxi_pos : 0 < xi :=
+      lt_of_le_of_ne hxi.1
+        (Ne.symm hxi_zero)
+
+    exact
+      laneEmdenN3OriginalFlux_hasDerivAt_positive
+        theta hsecond heq
+        xi ⟨hxi_pos, hxi.2⟩
+
+/-!
+------------------------------------------------------------
+Section 15.7.61.10:
+Integrated Flux Identity
+------------------------------------------------------------
+-/
+
+/--
+  The expanded ODE and genuine
+  second-derivative certificates,
+  together with central flux
+  regularity, imply the integrated
+  flux identity.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_fluxIdentity_of_secondRegular
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hzero :
+      LaneEmdenN3OriginalFluxHasDerivAtZero theta) :
+
+    LaneEmdenN3PositiveFluxIdentity theta := by
+
+  have hflux :=
+    laneEmdenN3OriginalFlux_hasDerivAt_Icc
+      theta hsecond heq hzero
+
+  exact
+    laneEmdenN3OriginalFlux_hasDerivAt_implies_fluxIdentity
+      theta hlocal hflux
+
+/-!
+------------------------------------------------------------
+Section 15.7.61.11:
+Positive Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  The second-order ODE regularity
+  structure implies positive
+  differentiability through the
+  integrated flux identity.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_positiveDifferentiable_of_secondRegular
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hzero :
+      LaneEmdenN3OriginalFluxHasDerivAtZero theta) :
+
+    LaneEmdenN3PositiveDifferentiable theta := by
+
+  have hflux :=
+    laneEmdenN3LocalODE_fluxIdentity_of_secondRegular
+      theta hlocal hsecond heq hzero
+
+  exact
+    laneEmdenN3LocalODE_positiveDifferentiable_of_fluxIdentity
+      theta hlocal hflux
+
+/-!
+------------------------------------------------------------
+Section 15.7.61.12:
+Conditional Local Uniqueness
+------------------------------------------------------------
+-/
+
+/--
+  A local ODE candidate satisfying
+  the interior bridge condition,
+  second-derivative certificates,
+  expanded ODE, and central flux
+  regularity equals the canonical
+  solution throughout [0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_eq_canonical_of_secondRegular
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hbridge :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hzero :
+      LaneEmdenN3OriginalFluxHasDerivAtZero theta) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi =
+        laneEmdenN3RealSolution xi := by
+
+  have hflux :=
+    laneEmdenN3LocalODE_fluxIdentity_of_secondRegular
+      theta hlocal hsecond heq hzero
+
+  exact
+    laneEmdenN3LocalODE_eq_canonical_of_fluxIdentity
+      theta hlocal hbridge hflux
+
+/-!
+------------------------------------------------------------
+Section 15.7.61.13:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check LaneEmdenN3PositiveSecondHasDerivAt
+
+#check LaneEmdenN3ExpandedEquationOnPositive
+
+#check laneEmdenN3_radiusSquared_hasDerivAt
+
+#check laneEmdenN3OriginalFlux_hasDerivAt_product
+
+#check laneEmdenN3OriginalFlux_hasDerivAt_of_expanded
+
+#check laneEmdenN3OriginalFlux_hasDerivAt_positive
+
+#check LaneEmdenN3OriginalFluxHasDerivAtZero
+
+#check laneEmdenN3Integrand_zero_value
+
+#check laneEmdenN3OriginalFlux_hasDerivAt_Icc
+
+#check laneEmdenN3LocalODE_fluxIdentity_of_secondRegular
+
+#check laneEmdenN3LocalODE_positiveDifferentiable_of_secondRegular
+
+#check laneEmdenN3LocalODE_eq_canonical_of_secondRegular
+
+/-!
+============================================================
+Section 15.7.61: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  LaneEmdenN3PositiveSecondHasDerivAt
+
+  LaneEmdenN3ExpandedEquationOnPositive
+
+  LaneEmdenN3OriginalFluxHasDerivAtZero
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3_radiusSquared_hasDerivAt
+
+  laneEmdenN3OriginalFlux_hasDerivAt_product
+
+  laneEmdenN3OriginalFlux_hasDerivAt_of_expanded
+
+  laneEmdenN3OriginalFlux_hasDerivAt_positive
+
+  laneEmdenN3Integrand_zero_value
+
+  laneEmdenN3OriginalFlux_hasDerivAt_Icc
+
+  laneEmdenN3LocalODE_fluxIdentity_of_secondRegular
+
+  laneEmdenN3LocalODE_positiveDifferentiable_of_secondRegular
+
+  laneEmdenN3LocalODE_eq_canonical_of_secondRegular
+
+MATHEMATICAL SCOPE:
+
+  The original flux derivative
+  follows from the product rule
+  and genuine second-derivative
+  certificates.
+
+  The expanded Lane-Emden equation
+  identifies the derivative with
+  the negative source term.
+
+  A separate central certificate
+  completes the closed-interval
+  flux derivative hypothesis.
+
+  The integrated flux identity
+  follows from Section 15.7.60.
+
+  Conditional local uniqueness
+  follows under the stated
+  regularity assumptions.
+
+IMPORTANT LIMITATION:
+
+  Genuine second-derivative
+  certificates remain assumptions.
+
+  The expanded ODE is explicitly
+  required through the right endpoint.
+
+  The central flux derivative
+  certificate remains an assumption.
+
+  Unrestricted local ODE uniqueness
+  has not yet been established.
+
+FORMAL_OPEN:
+
+  Derive second-derivative
+  certificates from justified
+  regularity assumptions.
+
+  Connect the original local ODE
+  equation to the expanded
+  positive-interval predicate.
+
+  Establish central flux regularity
+  from weaker local hypotheses.
+
+  Remove remaining interior
+  bridge assumptions.
+
+  Unrestricted local ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
