@@ -32447,5 +32447,635 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.64:
+Central Flux Differentiability from
+Locally Bounded Derivatives
+============================================================
+
+Purpose:
+
+Replace central continuity of
+deriv theta with local boundedness.
+
+The proof uses:
+
+1. A two-sided local bound.
+2. A quantitative product estimate.
+3. A punctured-neighborhood limit.
+4. The slope characterization
+   of HasDerivAt.
+5. Existing flux and uniqueness bridges.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.64.1:
+Local Boundedness Predicate
+------------------------------------------------------------
+-/
+
+/--
+  The derivative is bounded on
+  some two-sided neighborhood
+  of the origin.
+
+  [FORMAL_DEF]
+-/
+def LaneEmdenN3DerivLocallyBoundedAtZero
+    (theta : ℝ → ℝ) : Prop :=
+
+  ∃ delta M : ℝ,
+    0 < delta ∧
+    0 ≤ M ∧
+    ∀ x : ℝ,
+      |x| < delta →
+        |deriv theta x| ≤ M
+
+/-!
+------------------------------------------------------------
+Section 15.7.64.2:
+Central Continuity Implies Local Boundedness
+------------------------------------------------------------
+-/
+
+/--
+  Continuity of the derivative
+  at zero implies local boundedness.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CentralDerivContinuous_implies_locallyBounded
+    (theta : ℝ → ℝ)
+    (hcont :
+      LaneEmdenN3CentralDerivContinuous theta) :
+
+    LaneEmdenN3DerivLocallyBoundedAtZero theta := by
+
+  obtain ⟨delta, hdelta, hbound⟩ :=
+    (Metric.continuousAt_iff.mp hcont)
+      1 (by norm_num)
+
+  let M : ℝ := |deriv theta 0| + 1
+
+  have hM : 0 ≤ M := by
+    dsimp [M]
+    positivity
+
+  refine ⟨delta, M, hdelta, hM, ?_⟩
+
+  intro x hx
+
+  have hdist : dist x (0 : ℝ) < delta := by
+    simpa [Real.dist_eq] using hx
+
+  have hclose := hbound hdist
+
+  rw [Real.dist_eq] at hclose
+
+  have htriangle :=
+    abs_add_le
+      (deriv theta x - deriv theta 0)
+      (deriv theta 0)
+
+  have heq :
+      deriv theta x - deriv theta 0
+        + deriv theta 0 =
+      deriv theta x := by
+    ring
+
+  rw [heq] at htriangle
+
+  dsimp [M]
+
+  linarith
+
+/-!
+------------------------------------------------------------
+Section 15.7.64.3:
+Quantitative Product Bound
+------------------------------------------------------------
+-/
+
+/--
+  If the derivative is bounded
+  by M, then the product
+  x * deriv theta x is bounded
+  by M * |x|.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_x_mul_deriv_abs_le
+    (theta : ℝ → ℝ)
+    (x M : ℝ)
+    (hM : 0 ≤ M)
+    (hbound : |deriv theta x| ≤ M) :
+
+    |x * deriv theta x| ≤ M * |x| := by
+
+  rw [abs_mul]
+
+  calc
+    |x| * |deriv theta x|
+        ≤ |x| * M :=
+          mul_le_mul_of_nonneg_left
+            hbound (abs_nonneg x)
+
+    _ = M * |x| := by
+      ring
+
+/-!
+------------------------------------------------------------
+Section 15.7.64.4:
+Vanishing Product Limit from Local Boundedness
+------------------------------------------------------------
+-/
+
+/--
+  Local boundedness of deriv theta
+  implies
+
+    x * deriv theta x -> 0
+
+  as x approaches zero.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_x_mul_deriv_tendsto_of_locallyBounded
+    (theta : ℝ → ℝ)
+    (hbounded :
+      LaneEmdenN3DerivLocallyBoundedAtZero theta) :
+
+    Filter.Tendsto
+      (fun x : ℝ => x * deriv theta x)
+      (nhds (0 : ℝ))
+      (nhds (0 : ℝ)) := by
+
+  obtain ⟨delta, M, hdelta, hM, hbound⟩ :=
+    hbounded
+
+  apply Metric.tendsto_nhds.mpr
+
+  intro eps heps
+
+  let eta : ℝ :=
+    min delta (eps / (M + 1))
+
+  have hM1 : 0 < M + 1 := by
+    linarith
+
+  have heta : 0 < eta := by
+    dsimp [eta]
+    apply lt_min
+    · exact hdelta
+    · exact div_pos heps hM1
+
+  have hneighborhood :
+      {x : ℝ | dist x 0 < eta} ∈
+        nhds (0 : ℝ) := by
+
+    exact Metric.ball_mem_nhds heta
+
+  filter_upwards [hneighborhood] with x hx
+
+  have hxabs : |x| < eta := by
+    simpa [Real.dist_eq] using hx
+
+  have hxdelta : |x| < delta := by
+    exact lt_of_lt_of_le
+      hxabs (min_le_left _ _)
+
+  have hxsmall :
+      |x| < eps / (M + 1) := by
+    exact lt_of_lt_of_le
+      hxabs (min_le_right _ _)
+
+  have hderiv :
+      |deriv theta x| ≤ M :=
+    hbound x hxdelta
+
+  have hproduct :=
+    laneEmdenN3_x_mul_deriv_abs_le
+      theta x M hM hderiv
+
+  have hupper :
+      M * |x| < eps := by
+
+    have hnonneg : 0 ≤ |x| :=
+      abs_nonneg x
+
+    have hmul :
+        (M + 1) * |x| < eps := by
+      apply (lt_div_iff₀ hM1).mp at hxsmall
+      nlinarith
+
+    nlinarith
+
+  have hresult :
+      |x * deriv theta x| < eps :=
+    lt_of_le_of_lt hproduct hupper
+
+  simpa [Real.dist_eq] using hresult
+
+/-!
+------------------------------------------------------------
+Section 15.7.64.5:
+Punctured Product Limit
+------------------------------------------------------------
+-/
+
+/--
+  The vanishing product limit
+  also holds along the punctured
+  neighborhood of zero.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_x_mul_deriv_tendsto_punctured_of_locallyBounded
+    (theta : ℝ → ℝ)
+    (hbounded :
+      LaneEmdenN3DerivLocallyBoundedAtZero theta) :
+
+    Filter.Tendsto
+      (fun x : ℝ => x * deriv theta x)
+      (nhdsWithin (0 : ℝ) ({0}ᶜ))
+      (nhds (0 : ℝ)) := by
+
+  exact
+    (laneEmdenN3_x_mul_deriv_tendsto_of_locallyBounded
+      theta hbounded).mono_left
+        nhdsWithin_le_nhds
+
+/-!
+------------------------------------------------------------
+Section 15.7.64.6:
+Central Flux Derivative
+------------------------------------------------------------
+-/
+
+/--
+  Local boundedness of deriv theta
+  is sufficient to prove that the
+  original radial flux has
+  derivative zero at the origin.
+
+  No continuity or differentiability
+  of deriv theta at zero is assumed.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3OriginalFlux_hasDerivAt_zero_of_locallyBounded
+    (theta : ℝ → ℝ)
+    (hbounded :
+      LaneEmdenN3DerivLocallyBoundedAtZero theta) :
+
+    LaneEmdenN3OriginalFluxHasDerivAtZero theta := by
+
+  apply
+    (hasDerivAt_iff_tendsto_slope).2
+
+  have hlimit :=
+    laneEmdenN3_x_mul_deriv_tendsto_punctured_of_locallyBounded
+      theta hbounded
+
+  apply hlimit.congr'
+
+  filter_upwards
+    [self_mem_nhdsWithin]
+    with x hx
+
+  have hxne : x ≠ 0 := by
+    simpa using hx
+
+  simp only [slope_def_field]
+
+  simp [laneEmdenN3OriginalFlux, hxne]
+
+  field_simp
+
+  ring
+
+/-!
+------------------------------------------------------------
+Section 15.7.64.7:
+Closed-Interval Flux Derivative
+------------------------------------------------------------
+-/
+
+/--
+  Positive second-derivative
+  certificates, the expanded ODE,
+  and local boundedness at zero
+  imply the complete original-flux
+  derivative condition.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3OriginalFlux_hasDerivAt_Icc_of_locallyBounded
+    (theta : ℝ → ℝ)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hbounded :
+      LaneEmdenN3DerivLocallyBoundedAtZero theta) :
+
+    LaneEmdenN3OriginalFluxHasDerivAt theta := by
+
+  have hzero :=
+    laneEmdenN3OriginalFlux_hasDerivAt_zero_of_locallyBounded
+      theta hbounded
+
+  exact
+    laneEmdenN3OriginalFlux_hasDerivAt_Icc
+      theta hsecond heq hzero
+
+/-!
+------------------------------------------------------------
+Section 15.7.64.8:
+Integrated Flux Identity
+------------------------------------------------------------
+-/
+
+/--
+  The integrated flux identity
+  follows under local boundedness
+  of the first derivative at zero.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_fluxIdentity_of_locallyBounded
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hbounded :
+      LaneEmdenN3DerivLocallyBoundedAtZero theta) :
+
+    LaneEmdenN3PositiveFluxIdentity theta := by
+
+  have hflux :=
+    laneEmdenN3OriginalFlux_hasDerivAt_Icc_of_locallyBounded
+      theta hsecond heq hbounded
+
+  exact
+    laneEmdenN3OriginalFlux_hasDerivAt_implies_fluxIdentity
+      theta hlocal hflux
+
+/-!
+------------------------------------------------------------
+Section 15.7.64.9:
+Positive Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  The flux identity obtained
+  from local boundedness implies
+  positive differentiability.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_positiveDifferentiable_of_locallyBounded
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hbounded :
+      LaneEmdenN3DerivLocallyBoundedAtZero theta) :
+
+    LaneEmdenN3PositiveDifferentiable theta := by
+
+  have hflux :=
+    laneEmdenN3LocalODE_fluxIdentity_of_locallyBounded
+      theta hlocal hsecond heq hbounded
+
+  exact
+    laneEmdenN3LocalODE_positiveDifferentiable_of_fluxIdentity
+      theta hlocal hflux
+
+/-!
+------------------------------------------------------------
+Section 15.7.64.10:
+Conditional Local Uniqueness
+------------------------------------------------------------
+-/
+
+/--
+  A local ODE candidate satisfying
+  the interior bridge, positive
+  second-order regularity, expanded
+  ODE, and local boundedness of
+  deriv theta at zero agrees with
+  the canonical solution on [0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_eq_canonical_of_locallyBounded
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hbridge :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hbounded :
+      LaneEmdenN3DerivLocallyBoundedAtZero theta) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi =
+        laneEmdenN3RealSolution xi := by
+
+  have hflux :=
+    laneEmdenN3LocalODE_fluxIdentity_of_locallyBounded
+      theta hlocal hsecond heq hbounded
+
+  exact
+    laneEmdenN3LocalODE_eq_canonical_of_fluxIdentity
+      theta hlocal hbridge hflux
+
+/-!
+------------------------------------------------------------
+Section 15.7.64.11:
+Uniqueness of Two Candidates
+------------------------------------------------------------
+-/
+
+/--
+  Two candidates satisfying the
+  stated regularity assumptions
+  agree throughout [0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_unique_of_locallyBounded
+    (theta phi : ℝ → ℝ)
+    (hlocalTheta :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hlocalPhi :
+      IsLaneEmdenN3LocalODESolution phi)
+    (hbridgeTheta :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hbridgePhi :
+      LaneEmdenN3InteriorBridgeRegularOn
+        phi laneEmdenN3Radius)
+    (hsecondTheta :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (hsecondPhi :
+      LaneEmdenN3PositiveSecondHasDerivAt phi)
+    (heqTheta :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (heqPhi :
+      LaneEmdenN3ExpandedEquationOnPositive phi)
+    (hboundedTheta :
+      LaneEmdenN3DerivLocallyBoundedAtZero theta)
+    (hboundedPhi :
+      LaneEmdenN3DerivLocallyBoundedAtZero phi) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi = phi xi := by
+
+  intro xi hxi
+
+  have htheta :=
+    laneEmdenN3LocalODE_eq_canonical_of_locallyBounded
+      theta hlocalTheta hbridgeTheta
+      hsecondTheta heqTheta hboundedTheta
+      xi hxi
+
+  have hphi :=
+    laneEmdenN3LocalODE_eq_canonical_of_locallyBounded
+      phi hlocalPhi hbridgePhi
+      hsecondPhi heqPhi hboundedPhi
+      xi hxi
+
+  exact htheta.trans hphi.symm
+
+/-!
+------------------------------------------------------------
+Section 15.7.64.12:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check LaneEmdenN3DerivLocallyBoundedAtZero
+
+#check laneEmdenN3CentralDerivContinuous_implies_locallyBounded
+
+#check laneEmdenN3_x_mul_deriv_abs_le
+
+#check laneEmdenN3_x_mul_deriv_tendsto_of_locallyBounded
+
+#check laneEmdenN3_x_mul_deriv_tendsto_punctured_of_locallyBounded
+
+#check laneEmdenN3OriginalFlux_hasDerivAt_zero_of_locallyBounded
+
+#check laneEmdenN3OriginalFlux_hasDerivAt_Icc_of_locallyBounded
+
+#check laneEmdenN3LocalODE_fluxIdentity_of_locallyBounded
+
+#check laneEmdenN3LocalODE_positiveDifferentiable_of_locallyBounded
+
+#check laneEmdenN3LocalODE_eq_canonical_of_locallyBounded
+
+#check laneEmdenN3LocalODE_unique_of_locallyBounded
+
+/-!
+============================================================
+Section 15.7.64: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  LaneEmdenN3DerivLocallyBoundedAtZero
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3CentralDerivContinuous_implies_locallyBounded
+
+  laneEmdenN3_x_mul_deriv_abs_le
+
+  laneEmdenN3_x_mul_deriv_tendsto_of_locallyBounded
+
+  laneEmdenN3_x_mul_deriv_tendsto_punctured_of_locallyBounded
+
+  laneEmdenN3OriginalFlux_hasDerivAt_zero_of_locallyBounded
+
+  laneEmdenN3OriginalFlux_hasDerivAt_Icc_of_locallyBounded
+
+  laneEmdenN3LocalODE_fluxIdentity_of_locallyBounded
+
+  laneEmdenN3LocalODE_positiveDifferentiable_of_locallyBounded
+
+  laneEmdenN3LocalODE_eq_canonical_of_locallyBounded
+
+  laneEmdenN3LocalODE_unique_of_locallyBounded
+
+MATHEMATICAL SCOPE:
+
+  Local boundedness of deriv theta
+  is sufficient for central
+  flux differentiability.
+
+  Central derivative continuity
+  is no longer necessary.
+
+  The original flux has derivative
+  zero at the center.
+
+  The integrated flux identity
+  follows under the established
+  positive-radius conditions.
+
+  Conditional local uniqueness
+  follows on [0,r].
+
+IMPORTANT LIMITATION:
+
+  Local boundedness of deriv theta
+  remains an explicit assumption.
+
+  It has not been derived from
+  the original local ODE predicate.
+
+  Positive second-derivative
+  certificates and the expanded
+  ODE remain required.
+
+FORMAL_OPEN:
+
+  Derive local derivative bounds
+  from the original ODE structure.
+
+  Remove the remaining positive
+  second-derivative assumptions.
+
+  Remove interior bridge regularity.
+
+  Establish unrestricted local
+  ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
