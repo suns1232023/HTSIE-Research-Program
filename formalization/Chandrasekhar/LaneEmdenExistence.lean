@@ -15987,5 +15987,345 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.26:
+General Interior Flux FTC from a C1 Extension
+============================================================
+
+Purpose:
+
+Generalize the canonical interior FTC
+to an arbitrary real-valued flux F.
+
+Assumptions:
+
+1. r > 0.
+2. Fhat is globally differentiable.
+3. deriv Fhat is globally continuous.
+4. F agrees with Fhat on [0,r).
+5. deriv F agrees with deriv Fhat
+   on [0,r).
+
+Conclusion:
+
+  integral_0^xi deriv F
+    = F(xi) - F(0)
+
+for every 0 <= xi < r.
+
+The derivative-agreement condition is
+explicit. It is not inferred from
+function agreement at the center.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.26.1:
+General FTC for a C1 Extension
+------------------------------------------------------------
+-/
+
+/--
+  A globally differentiable function
+  with continuous derivative satisfies
+  FTC on every nonnegative interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_general_extension_FTC
+    (Fhat : ℝ → ℝ)
+    (hdiff : Differentiable ℝ Fhat)
+    (hcont : Continuous (deriv Fhat))
+    (xi : ℝ)
+    (hxi : 0 ≤ xi) :
+
+    (∫ s in (0 : ℝ)..xi,
+      deriv Fhat s)
+      =
+    Fhat xi - Fhat 0 := by
+
+  have hderiv :
+      ∀ s ∈ Set.uIcc (0 : ℝ) xi,
+        DifferentiableAt ℝ Fhat s := by
+
+    intro s hs
+    exact hdiff s
+
+  have hint :
+      IntervalIntegrable
+        (deriv Fhat)
+        MeasureTheory.volume
+        0 xi := by
+
+    exact hcont.intervalIntegrable 0 xi
+
+  exact
+    intervalIntegral.integral_deriv_eq_sub
+      hderiv hint
+
+/-!
+------------------------------------------------------------
+Section 15.7.26.2:
+General Interior Derivative Integral Agreement
+------------------------------------------------------------
+-/
+
+/--
+  If two derivative functions agree
+  on [0,r), their integrals agree
+  on [0,xi] whenever xi < r.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_general_deriv_integral_agreement
+    (F Fhat : ℝ → ℝ)
+    (r xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi < r)
+    (hderiv :
+      ∀ s ∈ Set.Ico 0 r,
+        deriv F s = deriv Fhat s) :
+
+    (∫ s in (0 : ℝ)..xi,
+      deriv F s)
+      =
+    (∫ s in (0 : ℝ)..xi,
+      deriv Fhat s) := by
+
+  apply intervalIntegral.integral_congr
+
+  intro s hs
+
+  have hs0 : 0 ≤ s :=
+    le_of_lt hs.1
+
+  have hsr : s < r :=
+    lt_of_le_of_lt hs.2 hxir
+
+  exact hderiv s ⟨hs0, hsr⟩
+
+/-!
+------------------------------------------------------------
+Section 15.7.26.3:
+General Interior Endpoint Agreement
+------------------------------------------------------------
+-/
+
+/--
+  Function agreement on [0,r)
+  gives agreement at both endpoints
+  of every [0,xi] with xi < r.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_general_endpoint_agreement
+    (F Fhat : ℝ → ℝ)
+    (r xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi < r)
+    (heq :
+      ∀ s ∈ Set.Ico 0 r,
+        F s = Fhat s) :
+
+    F xi = Fhat xi
+    ∧
+    F 0 = Fhat 0 := by
+
+  constructor
+
+  · exact heq xi ⟨hxi, hxir⟩
+
+  · have hr : 0 < r :=
+      lt_of_le_of_lt hxi hxir
+
+    exact heq 0 ⟨le_refl 0, hr⟩
+
+/-!
+------------------------------------------------------------
+Section 15.7.26.4:
+General Interior FTC
+------------------------------------------------------------
+-/
+
+/--
+  General interior FTC obtained from
+  a globally C1 auxiliary extension.
+
+  No strong FluxC1On assumption
+  is required.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3_general_interior_FTC
+    (F Fhat : ℝ → ℝ)
+    (r xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi < r)
+    (hdiff : Differentiable ℝ Fhat)
+    (hcont : Continuous (deriv Fhat))
+    (heq :
+      ∀ s ∈ Set.Ico 0 r,
+        F s = Fhat s)
+    (hderiv :
+      ∀ s ∈ Set.Ico 0 r,
+        deriv F s = deriv Fhat s) :
+
+    (∫ s in (0 : ℝ)..xi,
+      deriv F s)
+      =
+    F xi - F 0 := by
+
+  calc
+    (∫ s in (0 : ℝ)..xi,
+        deriv F s)
+        =
+      (∫ s in (0 : ℝ)..xi,
+        deriv Fhat s) := by
+
+          exact
+            laneEmdenN3_general_deriv_integral_agreement
+              F Fhat r xi hxi hxir hderiv
+
+    _ = Fhat xi - Fhat 0 := by
+
+          exact
+            laneEmdenN3_general_extension_FTC
+              Fhat hdiff hcont xi hxi
+
+    _ = F xi - F 0 := by
+
+          obtain ⟨hxi_eq, hzero_eq⟩ :=
+            laneEmdenN3_general_endpoint_agreement
+              F Fhat r xi hxi hxir heq
+
+          rw [hxi_eq, hzero_eq]
+
+/-!
+------------------------------------------------------------
+Section 15.7.26.5:
+Canonical Solution as an Instance
+------------------------------------------------------------
+-/
+
+/--
+  The canonical flux satisfies
+  the general interior FTC theorem.
+
+  This verifies that the generalized
+  interface covers the canonical
+  solution without requiring the
+  original strong regularity predicate.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Canonical_flux_FTC_from_general
+    (xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (hxir : xi < laneEmdenN3Radius) :
+
+    (∫ s in (0 : ℝ)..xi,
+      deriv
+        (laneEmdenN3Flux
+          laneEmdenN3RealSolution)
+        s)
+      =
+    laneEmdenN3Flux
+      laneEmdenN3RealSolution xi -
+    laneEmdenN3Flux
+      laneEmdenN3RealSolution 0 := by
+
+  apply laneEmdenN3_general_interior_FTC
+    (laneEmdenN3Flux laneEmdenN3RealSolution)
+    laneEmdenN3CanonicalFluxExtension
+    laneEmdenN3Radius
+    xi
+    hxi
+    hxir
+    laneEmdenN3CanonicalFluxExtension_differentiable
+    laneEmdenN3CanonicalFluxExtension_deriv_continuous
+
+  · intro s hs
+
+    exact
+      (laneEmdenN3CanonicalFluxExtension_eq_flux_Ico
+        s hs.1 hs.2).symm
+
+  · intro s hs
+
+    exact
+      laneEmdenN3Canonical_flux_deriv_eq_extension_Ico
+        s hs.1 hs.2
+
+/-!
+------------------------------------------------------------
+Section 15.7.26.6:
+Generalized FTC Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_general_extension_FTC
+
+#check laneEmdenN3_general_deriv_integral_agreement
+
+#check laneEmdenN3_general_endpoint_agreement
+
+#check laneEmdenN3_general_interior_FTC
+
+#check laneEmdenN3Canonical_flux_FTC_from_general
+
+/-!
+============================================================
+Section 15.7.26: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3_general_extension_FTC
+
+  laneEmdenN3_general_deriv_integral_agreement
+
+  laneEmdenN3_general_endpoint_agreement
+
+  laneEmdenN3_general_interior_FTC
+
+  laneEmdenN3Canonical_flux_FTC_from_general
+
+MATHEMATICAL SCOPE:
+
+  The general theorem applies to
+  arbitrary F with an appropriate
+  globally C1 extension Fhat.
+
+  Function agreement and derivative
+  agreement are explicit hypotheses.
+
+  The conclusion holds on [0,r).
+
+  No assertion is made at xi = r.
+
+FORMAL_OPEN:
+
+  Determine sufficient conditions
+  for derivative agreement at xi = 0
+  for arbitrary candidate solutions.
+
+  Connect the generalized FTC
+  with the regularized integral
+  uniqueness framework.
+
+  Audit remaining bridge assumptions.
+
+  Broader local ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
