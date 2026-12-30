@@ -26545,5 +26545,550 @@ FORMAL_OPEN:
 No sorry or additional axioms.
 -/
 
+/-!
+============================================================
+Section 15.7.53:
+Operator Extensionality and Candidate
+Fixed-Point Transfer
+============================================================
+
+Purpose:
+
+Transfer the fixed-point equation
+of a real-valued candidate to its
+continuous restriction on [0,r].
+
+Main steps:
+
+1. Establish interval extensionality.
+2. Transfer the operator equation.
+3. Establish the local integral
+   solution predicate.
+4. Apply existing Banach uniqueness.
+
+The final uniqueness result remains
+conditional on the regularity
+assumptions from Section 15.7.51.
+
+No sorry or additional axioms.
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.53.1:
+Operator Integrand Extensionality
+------------------------------------------------------------
+-/
+
+/--
+  Equal function values produce
+  equal operator integrands.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3OperatorIntegrand_congr
+    (theta phi : ℝ → ℝ)
+    (xi s : ℝ)
+    (heq : theta s = phi s) :
+
+    laneEmdenN3OperatorIntegrand theta xi s =
+      laneEmdenN3OperatorIntegrand phi xi s := by
+
+  simp [laneEmdenN3OperatorIntegrand, heq]
+
+/-!
+------------------------------------------------------------
+Section 15.7.53.2:
+Operator Extensionality on Initial Intervals
+------------------------------------------------------------
+-/
+
+/--
+  The regularized operator at xi
+  depends only on function values
+  on [0,xi].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Operator_eq_of_eqOn_initial
+    (theta phi : ℝ → ℝ)
+    (xi : ℝ)
+    (hxi : 0 ≤ xi)
+    (heq :
+      ∀ s ∈ Set.Icc 0 xi,
+        theta s = phi s) :
+
+    laneEmdenN3Operator theta xi =
+      laneEmdenN3Operator phi xi := by
+
+  by_cases hpos : 0 < xi
+
+  · unfold laneEmdenN3Operator
+
+    rw [if_pos hpos, if_pos hpos]
+
+    congr 1
+
+    apply intervalIntegral.integral_congr
+
+    intro s hs
+
+    exact
+      laneEmdenN3OperatorIntegrand_congr
+        theta phi xi s
+        (heq s hs)
+
+  · have hnot : ¬ 0 < xi := hpos
+
+    simp [laneEmdenN3Operator, hnot]
+
+/-!
+------------------------------------------------------------
+Section 15.7.53.3:
+Operator Extensionality on [0,r]
+------------------------------------------------------------
+-/
+
+/--
+  Functions agreeing on [0,r]
+  have identical regularized
+  operator values on [0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3Operator_eq_of_eqOn_Icc
+    (theta phi : ℝ → ℝ)
+    (heq :
+      ∀ s ∈ Set.Icc 0 laneEmdenN3Radius,
+        theta s = phi s) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      laneEmdenN3Operator theta xi =
+        laneEmdenN3Operator phi xi := by
+
+  intro xi hxi
+
+  apply
+    laneEmdenN3Operator_eq_of_eqOn_initial
+      theta phi xi hxi.1
+
+  intro s hs
+
+  exact
+    heq s
+      ⟨hs.1, le_trans hs.2 hxi.2⟩
+
+/-!
+------------------------------------------------------------
+Section 15.7.53.4:
+Candidate Extension Operator Equality
+------------------------------------------------------------
+-/
+
+/--
+  The candidate and its clamped
+  restriction have equal operator
+  values on the verified interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CandidateRestriction_operator_eq
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      laneEmdenN3Operator
+        (laneEmdenN3Extend
+          (laneEmdenN3CandidateRestriction
+            theta hcont)) xi =
+      laneEmdenN3Operator theta xi := by
+
+  apply laneEmdenN3Operator_eq_of_eqOn_Icc
+
+  intro s hs
+
+  exact
+    laneEmdenN3CandidateRestriction_extend_eq
+      theta hcont s hs.1 hs.2
+
+/-!
+------------------------------------------------------------
+Section 15.7.53.5:
+Transfer of the Candidate Fixed-Point Equation
+------------------------------------------------------------
+-/
+
+/--
+  A candidate satisfying the
+  fixed-point equation on [0,r]
+  transfers that equation to
+  its continuous restriction.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CandidateRestriction_fixedPoint
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (hfixed :
+      ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+        theta xi =
+          laneEmdenN3Operator theta xi) :
+
+    ∀ x : LaneEmdenN3Interval,
+      laneEmdenN3CandidateRestriction theta hcont x =
+        laneEmdenN3Operator
+          (laneEmdenN3Extend
+            (laneEmdenN3CandidateRestriction
+              theta hcont))
+          (x : ℝ) := by
+
+  intro x
+
+  have hx :
+      (x : ℝ) ∈
+        Set.Icc 0 laneEmdenN3Radius :=
+    x.property
+
+  rw [
+    laneEmdenN3CandidateRestriction_apply
+  ]
+
+  calc
+    theta (x : ℝ) =
+      laneEmdenN3Operator theta (x : ℝ) :=
+        hfixed (x : ℝ) hx
+
+    _ =
+      laneEmdenN3Operator
+        (laneEmdenN3Extend
+          (laneEmdenN3CandidateRestriction
+            theta hcont))
+        (x : ℝ) := by
+
+        exact
+          (laneEmdenN3CandidateRestriction_operator_eq
+            theta hcont (x : ℝ) hx).symm
+
+/-!
+------------------------------------------------------------
+Section 15.7.53.6:
+Candidate Satisfies the Integral-Solution Predicate
+------------------------------------------------------------
+-/
+
+/--
+  A local ODE candidate satisfying
+  the closed fixed-point equation
+  becomes a local integral solution
+  in the Banach function space.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CandidateRestriction_isIntegralSolution
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hfixed :
+      ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+        theta xi =
+          laneEmdenN3Operator theta xi) :
+
+    LaneEmdenN3IsLocalIntegralSolution
+      (laneEmdenN3CandidateRestriction
+        theta hlocal.1) := by
+
+  constructor
+
+  · exact
+      laneEmdenN3CandidateRestriction_mem_closedBall
+        theta hlocal
+
+  · exact
+      laneEmdenN3CandidateRestriction_fixedPoint
+        theta hlocal.1 hfixed
+
+/-!
+------------------------------------------------------------
+Section 15.7.53.7:
+Candidate Restriction Equals Canonical Solution
+------------------------------------------------------------
+-/
+
+/--
+  Any local ODE candidate satisfying
+  the closed fixed-point equation
+  has the same restriction as the
+  canonical Banach solution.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3CandidateRestriction_eq_canonical
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hfixed :
+      ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+        theta xi =
+          laneEmdenN3Operator theta xi) :
+
+    laneEmdenN3CandidateRestriction
+      theta hlocal.1 =
+        laneEmdenN3LocalSolution := by
+
+  exact
+    laneEmdenN3LocalIntegralSolution_unique
+      (laneEmdenN3CandidateRestriction
+        theta hlocal.1)
+      (laneEmdenN3CandidateRestriction_isIntegralSolution
+        theta hlocal hfixed)
+
+/-!
+------------------------------------------------------------
+Section 15.7.53.8:
+Pointwise Candidate Uniqueness
+------------------------------------------------------------
+-/
+
+/--
+  A candidate satisfying the
+  closed fixed-point equation
+  equals the canonical real solution
+  throughout [0,r].
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_eq_canonical_of_fixedPoint
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hfixed :
+      ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+        theta xi =
+          laneEmdenN3Operator theta xi) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi =
+        laneEmdenN3RealSolution xi := by
+
+  intro xi hxi
+
+  let x : LaneEmdenN3Interval :=
+    ⟨xi, hxi⟩
+
+  have heq :=
+    laneEmdenN3CandidateRestriction_eq_canonical
+      theta hlocal hfixed
+
+  have hpoint :=
+    congrArg
+      (fun f : LaneEmdenN3FunctionSpace => f x)
+      heq
+
+  have hcanonical :
+      laneEmdenN3RealSolution xi =
+        laneEmdenN3LocalSolution x := by
+
+    exact laneEmdenN3RealSolution_apply x
+
+  calc
+    theta xi =
+      laneEmdenN3CandidateRestriction
+        theta hlocal.1 x := by
+          rfl
+
+    _ = laneEmdenN3LocalSolution x := hpoint
+
+    _ = laneEmdenN3RealSolution xi :=
+      hcanonical.symm
+
+/-!
+------------------------------------------------------------
+Section 15.7.53.9:
+Conditional Local ODE Uniqueness
+------------------------------------------------------------
+-/
+
+/--
+  Every admissible local ODE candidate
+  satisfying the additional bridge,
+  positive differentiability, and
+  negative-radius bound conditions
+  equals the canonical solution
+  throughout the verified interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_eq_canonical_of_regular
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hbridge :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hreg :
+      LaneEmdenN3PositiveDifferentiable theta)
+    (hnegative :
+      LaneEmdenN3NegativeBoundsOn
+        theta laneEmdenN3Radius) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi =
+        laneEmdenN3RealSolution xi := by
+
+  have hfixed :=
+    laneEmdenN3LocalODE_fixedPoint_Icc_of_negativeBounds
+      theta hlocal hbridge hreg hnegative
+
+  exact
+    laneEmdenN3LocalODE_eq_canonical_of_fixedPoint
+      theta hlocal hfixed
+
+/-!
+------------------------------------------------------------
+Section 15.7.53.10:
+Uniqueness of Two Regular Candidates
+------------------------------------------------------------
+-/
+
+/--
+  Two candidates satisfying the
+  same local ODE and additional
+  regularity conditions agree
+  on the verified radial interval.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3LocalODE_unique_of_regular
+    (theta phi : ℝ → ℝ)
+    (hlocalTheta :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hlocalPhi :
+      IsLaneEmdenN3LocalODESolution phi)
+    (hbridgeTheta :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hbridgePhi :
+      LaneEmdenN3InteriorBridgeRegularOn
+        phi laneEmdenN3Radius)
+    (hregTheta :
+      LaneEmdenN3PositiveDifferentiable theta)
+    (hregPhi :
+      LaneEmdenN3PositiveDifferentiable phi)
+    (hnegativeTheta :
+      LaneEmdenN3NegativeBoundsOn
+        theta laneEmdenN3Radius)
+    (hnegativePhi :
+      LaneEmdenN3NegativeBoundsOn
+        phi laneEmdenN3Radius) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi = phi xi := by
+
+  intro xi hxi
+
+  have htheta :=
+    laneEmdenN3LocalODE_eq_canonical_of_regular
+      theta hlocalTheta
+      hbridgeTheta hregTheta hnegativeTheta
+      xi hxi
+
+  have hphi :=
+    laneEmdenN3LocalODE_eq_canonical_of_regular
+      phi hlocalPhi
+      hbridgePhi hregPhi hnegativePhi
+      xi hxi
+
+  exact htheta.trans hphi.symm
+
+/-!
+------------------------------------------------------------
+Section 15.7.53.11:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3OperatorIntegrand_congr
+
+#check laneEmdenN3Operator_eq_of_eqOn_initial
+
+#check laneEmdenN3Operator_eq_of_eqOn_Icc
+
+#check laneEmdenN3CandidateRestriction_operator_eq
+
+#check laneEmdenN3CandidateRestriction_fixedPoint
+
+#check laneEmdenN3CandidateRestriction_isIntegralSolution
+
+#check laneEmdenN3CandidateRestriction_eq_canonical
+
+#check laneEmdenN3LocalODE_eq_canonical_of_fixedPoint
+
+#check laneEmdenN3LocalODE_eq_canonical_of_regular
+
+#check laneEmdenN3LocalODE_unique_of_regular
+
+/-!
+============================================================
+Section 15.7.53: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3OperatorIntegrand_congr
+
+  laneEmdenN3Operator_eq_of_eqOn_initial
+
+  laneEmdenN3Operator_eq_of_eqOn_Icc
+
+  laneEmdenN3CandidateRestriction_operator_eq
+
+  laneEmdenN3CandidateRestriction_fixedPoint
+
+  laneEmdenN3CandidateRestriction_isIntegralSolution
+
+  laneEmdenN3CandidateRestriction_eq_canonical
+
+  laneEmdenN3LocalODE_eq_canonical_of_fixedPoint
+
+  laneEmdenN3LocalODE_eq_canonical_of_regular
+
+  laneEmdenN3LocalODE_unique_of_regular
+
+MATHEMATICAL SCOPE:
+
+  The regularized operator depends
+  only on the initial integration interval.
+
+  Candidate fixed-point equations
+  transfer to continuous restrictions.
+
+  The candidate restriction satisfies
+  the existing integral-solution predicate.
+
+  Banach uniqueness identifies the
+  candidate with the canonical solution.
+
+  Two admissible regular candidates
+  agree throughout [0,r].
+
+FORMAL_OPEN:
+
+  Remove the negative-radius bound
+  using local continuity.
+
+  Remove positive differentiability
+  assumptions where justified.
+
+  Remove remaining bridge regularity
+  assumptions if mathematically valid.
+
+  Broader local ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
