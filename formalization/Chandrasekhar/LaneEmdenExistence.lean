@@ -42616,5 +42616,327 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.94:
+General Central Flux Regularity
+and ODE-to-Integral Bridge Audit
+============================================================
+
+Purpose:
+
+Establish the exact equivalence between:
+
+1. Right continuity of the original
+   radial flux at zero.
+
+2. Convergence of the original
+   radial flux to zero from the right.
+
+The equivalence applies to arbitrary
+functions theta.
+
+It does not establish either
+property from the local ODE alone.
+
+The section also audits the existing
+ODE and flux regularity interfaces.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.94.1:
+Right Continuity Implies Zero Right Limit
+------------------------------------------------------------
+-/
+
+/--
+  For any theta, right continuity
+  of the original radial flux
+  implies convergence to zero
+  from the strictly positive side.
+
+  The flux value at zero is
+  identically zero.
+-/
+theorem laneEmdenN3OriginalFlux_tendsto_zero_of_rightContinuous
+    (theta : ℝ → ℝ)
+    (hcont :
+      LaneEmdenN3OriginalFluxRightContinuous theta) :
+
+    Filter.Tendsto
+      (laneEmdenN3OriginalFlux theta)
+      (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+      (nhds 0) := by
+
+  have hopen :
+      ContinuousWithinAt
+        (laneEmdenN3OriginalFlux theta)
+        (Set.Ioi 0)
+        0 :=
+    (continuousWithinAt_Ioi_iff_Ici).mpr hcont
+
+  change
+    Filter.Tendsto
+      (laneEmdenN3OriginalFlux theta)
+      (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+      (nhds
+        (laneEmdenN3OriginalFlux theta 0))
+    at hopen
+
+  simpa only [laneEmdenN3OriginalFlux_zero] using hopen
+
+/-!
+------------------------------------------------------------
+Section 15.7.94.2:
+Equivalence of Central Flux Conditions
+------------------------------------------------------------
+-/
+
+/--
+  Right continuity of the original
+  radial flux at zero is equivalent
+  to its zero right-hand limit.
+
+  This is valid for arbitrary theta.
+
+  No local ODE assumptions are used.
+-/
+theorem laneEmdenN3OriginalFlux_rightContinuous_iff_tendsto_zero
+    (theta : ℝ → ℝ) :
+
+    LaneEmdenN3OriginalFluxRightContinuous theta ↔
+      Filter.Tendsto
+        (laneEmdenN3OriginalFlux theta)
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        (nhds 0) := by
+
+  constructor
+
+  · intro hcont
+
+    exact
+      laneEmdenN3OriginalFlux_tendsto_zero_of_rightContinuous
+        theta hcont
+
+  · intro hlim
+
+    exact
+      laneEmdenN3OriginalFlux_rightContinuous_of_tendsto_zero
+        theta hlim
+
+/-!
+------------------------------------------------------------
+Section 15.7.94.3:
+Conditional Local ODE Flux Regularity
+------------------------------------------------------------
+-/
+
+/--
+  A local ODE solution satisfying
+  the zero right-hand flux limit
+  also satisfies the existing
+  central flux regularity interface.
+
+  The limit remains an explicit
+  hypothesis.
+
+  This theorem does not claim
+  that the local ODE alone
+  implies the limit.
+-/
+theorem laneEmdenN3LocalODE_originalFlux_rightContinuous_of_limit
+    (theta : ℝ → ℝ)
+    (_hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hlim :
+      Filter.Tendsto
+        (laneEmdenN3OriginalFlux theta)
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        (nhds 0)) :
+
+    LaneEmdenN3OriginalFluxRightContinuous theta := by
+
+  exact
+    (laneEmdenN3OriginalFlux_rightContinuous_iff_tendsto_zero
+      theta).mpr hlim
+
+/-!
+------------------------------------------------------------
+Section 15.7.94.4:
+Conditional Local ODE Zero Right Limit
+------------------------------------------------------------
+-/
+
+/--
+  A local ODE solution with
+  central flux right continuity
+  has zero right-hand flux limit.
+
+  This is the reverse direction
+  of the regularity interface.
+-/
+theorem laneEmdenN3LocalODE_originalFlux_tendsto_zero_of_rightContinuous
+    (theta : ℝ → ℝ)
+    (_hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hcont :
+      LaneEmdenN3OriginalFluxRightContinuous theta) :
+
+    Filter.Tendsto
+      (laneEmdenN3OriginalFlux theta)
+      (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+      (nhds 0) := by
+
+  exact
+    (laneEmdenN3OriginalFlux_rightContinuous_iff_tendsto_zero
+      theta).mp hcont
+
+/-!
+------------------------------------------------------------
+Section 15.7.94.5:
+Canonical Solution Consistency Check
+------------------------------------------------------------
+-/
+
+/--
+  The canonical solution satisfies
+  the general equivalence established
+  above.
+
+  This is a consistency check,
+  not a new canonical limit proof.
+-/
+theorem laneEmdenN3RealSolution_originalFlux_regularity_consistent :
+
+    LaneEmdenN3OriginalFluxRightContinuous
+      laneEmdenN3RealSolution ∧
+    Filter.Tendsto
+      (laneEmdenN3OriginalFlux
+        laneEmdenN3RealSolution)
+      (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+      (nhds 0) := by
+
+  constructor
+
+  · exact
+      laneEmdenN3RealSolution_originalFlux_rightContinuous
+
+  · exact
+      (laneEmdenN3OriginalFlux_rightContinuous_iff_tendsto_zero
+        laneEmdenN3RealSolution).mp
+        laneEmdenN3RealSolution_originalFlux_rightContinuous
+
+/-!
+------------------------------------------------------------
+Section 15.7.94.6:
+Definition and Dependency Audit
+------------------------------------------------------------
+-/
+
+#check IsLaneEmdenN3LocalODESolution
+
+#print IsLaneEmdenN3LocalODESolution
+
+#check LaneEmdenN3PositiveSecondHasDerivAt
+
+#print LaneEmdenN3PositiveSecondHasDerivAt
+
+#check LaneEmdenN3ExpandedEquationOnPositive
+
+#print LaneEmdenN3ExpandedEquationOnPositive
+
+#check LaneEmdenN3OriginalFluxRightContinuous
+
+#print LaneEmdenN3OriginalFluxRightContinuous
+
+#check laneEmdenN3OriginalFlux_rightContinuous_iff_tendsto_zero
+
+#check laneEmdenN3LocalODE_originalFlux_rightContinuous_of_limit
+
+#check laneEmdenN3LocalODE_originalFlux_tendsto_zero_of_rightContinuous
+
+#check laneEmdenN3RealSolution_originalFlux_regularity_consistent
+
+#print axioms
+  laneEmdenN3OriginalFlux_rightContinuous_iff_tendsto_zero
+
+#print axioms
+  laneEmdenN3RealSolution_originalFlux_regularity_consistent
+
+/-!
+============================================================
+Section 15.7.94: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  General right continuity implies
+  zero right-hand flux limit.
+
+  General zero right-hand flux limit
+  implies right continuity.
+
+  Equivalence of both central
+  flux regularity formulations.
+
+  Conditional local ODE
+  regularity interface.
+
+  Canonical solution
+  consistency check.
+
+MATHEMATICAL SCOPE:
+
+  For arbitrary theta:
+
+    RightContinuousFlux theta
+      iff
+    FluxTendsToZeroFromRight theta
+
+  The equivalence uses:
+
+    OriginalFlux theta 0 = 0
+
+IMPORTANT LIMITATION:
+
+  The equivalence does not prove
+  that arbitrary local ODE
+  solutions satisfy either property.
+
+  The local ODE assumptions in
+  the conditional interface
+  are not used to establish
+  the central limit.
+
+  No unrestricted uniqueness
+  theorem is established.
+
+FORMAL_OPEN:
+
+  Audit the actual ODE-to-integral
+  bridge theorem assumptions.
+
+  Determine which regularity
+  assumptions are redundant.
+
+  Prove the central flux limit
+  for arbitrary local ODE solutions
+  under justified conditions.
+
+  Unrestricted local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
+
    
 end Chandrasekhar.LaneEmdenExistence
