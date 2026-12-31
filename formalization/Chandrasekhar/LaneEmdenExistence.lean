@@ -39512,5 +39512,435 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.84:
+From Right-Filter Bounds to Uniform
+Local Derivative Estimates
+============================================================
+
+Purpose:
+
+Convert eventual bounds along the
+positive right-neighborhood filter
+into explicit punctured-neighborhood
+epsilon-delta estimates.
+
+Connect Section 15.7.80 with the
+uniform estimates of Section 15.7.83.
+
+No integrated flux identity is used.
+
+No central flux continuity is assumed.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.84.1:
+General Right-Filter to Local-Interval Conversion
+------------------------------------------------------------
+-/
+
+/--
+  An eventual property on the
+  positive right-neighborhood
+  filter holds throughout some
+  sufficiently small positive
+  interval.
+
+  This is a general topological
+  interface for real-valued radii.
+-/
+theorem laneEmdenN3_eventually_right_implies_local
+    (P : ℝ → Prop)
+    (hevent :
+      ∀ᶠ x : ℝ in
+        nhdsWithin (0 : ℝ) (Set.Ioi 0),
+        P x) :
+
+    ∃ delta : ℝ,
+      0 < delta ∧
+      ∀ x : ℝ,
+        0 < x →
+        x < delta →
+          P x := by
+
+  have hnear :
+      ∀ᶠ x : ℝ in nhds (0 : ℝ),
+        x ∈ Set.Ioi 0 → P x :=
+    eventually_nhdsWithin_iff.mp hevent
+
+  obtain ⟨delta, hdelta, hsmall⟩ :=
+    (Metric.eventually_nhds_iff).mp hnear
+
+  refine ⟨delta, hdelta, ?_⟩
+
+  intro x hx hxdelta
+
+  have hxabs : |x| < delta := by
+    simpa [abs_of_pos hx] using hxdelta
+
+  exact hsmall hxabs hx
+
+/-!
+------------------------------------------------------------
+Section 15.7.84.2:
+Positive Limit Gives Uniform Local Derivative Bound
+------------------------------------------------------------
+-/
+
+/--
+  A positive finite right-hand
+  flux limit gives a quantitative
+  derivative lower bound throughout
+  a sufficiently small positive
+  interval.
+
+  The flux identity is explicit.
+-/
+theorem laneEmdenN3OriginalFlux_positiveLimit_local_deriv_bound
+    (theta : ℝ → ℝ)
+    (L : ℝ)
+    (hL : 0 < L)
+    (hlim :
+      Filter.Tendsto
+        (laneEmdenN3OriginalFlux theta)
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        (nhds L))
+    (hidentity :
+      ∀ x : ℝ,
+        0 < x →
+          laneEmdenN3OriginalFlux theta x =
+            x ^ 2 * deriv theta x) :
+
+    ∃ delta : ℝ,
+      0 < delta ∧
+      ∀ x : ℝ,
+        0 < x →
+        x < delta →
+          L / (2 * x ^ 2) < deriv theta x := by
+
+  have hevent :=
+    laneEmdenN3OriginalFlux_eventually_deriv_lower_bound
+      theta L hL hlim hidentity
+
+  obtain ⟨delta, hdelta, hlocal⟩ :=
+    laneEmdenN3_eventually_right_implies_local
+      (fun x : ℝ =>
+        0 < x →
+          L / (2 * x ^ 2) < deriv theta x)
+      hevent
+
+  refine ⟨delta, hdelta, ?_⟩
+
+  intro x hx hxdelta
+
+  exact hlocal x hx hxdelta hx
+
+/-!
+------------------------------------------------------------
+Section 15.7.84.3:
+Negative Limit Gives Uniform Local Derivative Bound
+------------------------------------------------------------
+-/
+
+/--
+  A negative finite right-hand
+  flux limit gives a quantitative
+  derivative upper bound throughout
+  a sufficiently small positive
+  interval.
+-/
+theorem laneEmdenN3OriginalFlux_negativeLimit_local_deriv_bound
+    (theta : ℝ → ℝ)
+    (L : ℝ)
+    (hL : L < 0)
+    (hlim :
+      Filter.Tendsto
+        (laneEmdenN3OriginalFlux theta)
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        (nhds L))
+    (hidentity :
+      ∀ x : ℝ,
+        0 < x →
+          laneEmdenN3OriginalFlux theta x =
+            x ^ 2 * deriv theta x) :
+
+    ∃ delta : ℝ,
+      0 < delta ∧
+      ∀ x : ℝ,
+        0 < x →
+        x < delta →
+          deriv theta x < L / (2 * x ^ 2) := by
+
+  have hevent :=
+    laneEmdenN3OriginalFlux_eventually_deriv_upper_bound
+      theta L hL hlim hidentity
+
+  obtain ⟨delta, hdelta, hlocal⟩ :=
+    laneEmdenN3_eventually_right_implies_local
+      (fun x : ℝ =>
+        0 < x →
+          deriv theta x < L / (2 * x ^ 2))
+      hevent
+
+  refine ⟨delta, hdelta, ?_⟩
+
+  intro x hx hxdelta
+
+  exact hlocal x hx hxdelta hx
+
+/-!
+------------------------------------------------------------
+Section 15.7.84.4:
+Positive Limit to Uniform Doubling Estimate
+------------------------------------------------------------
+-/
+
+/--
+  Connect the positive-limit
+  derivative bound directly
+  to the uniform doubling estimate.
+
+  Interval regularity remains
+  explicit and must eventually
+  be discharged using the
+  local ODE solution structure.
+-/
+theorem laneEmdenN3OriginalFlux_positiveLimit_doubling
+    (theta : ℝ → ℝ)
+    (L : ℝ)
+    (hL : 0 < L)
+    (hlim :
+      Filter.Tendsto
+        (laneEmdenN3OriginalFlux theta)
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        (nhds L))
+    (hidentity :
+      ∀ x : ℝ,
+        0 < x →
+          laneEmdenN3OriginalFlux theta x =
+            x ^ 2 * deriv theta x)
+    (hregular :
+      ∀ x y : ℝ,
+        0 < x →
+        x < y →
+        y ≤ laneEmdenN3Radius →
+          ContinuousOn theta (Set.Icc x y) ∧
+          DifferentiableOn ℝ theta (Set.Ioo x y)) :
+
+    ∃ delta : ℝ,
+      0 < delta ∧
+      ∀ x : ℝ,
+        0 < x →
+        2 * x < delta →
+        2 * x ≤ laneEmdenN3Radius →
+          L / (8 * x) <
+            theta (2 * x) - theta x := by
+
+  obtain ⟨delta, hdelta, hderiv⟩ :=
+    laneEmdenN3OriginalFlux_positiveLimit_local_deriv_bound
+      theta L hL hlim hidentity
+
+  refine ⟨delta, hdelta, ?_⟩
+
+  intro x hx hxdelta hxradius
+
+  have hxy : x < 2 * x := by
+    linarith
+
+  obtain ⟨hcont, hdiff⟩ :=
+    hregular x (2 * x) hx hxy hxradius
+
+  have hlocal :
+      ∀ z ∈ Set.Ioo x (2 * x),
+        L / (2 * z ^ 2) < deriv theta z := by
+
+    intro z hz
+
+    have hzpos : 0 < z :=
+      lt_trans hx hz.1
+
+    have hzdelta : z < delta :=
+      lt_trans hz.2 hxdelta
+
+    exact hderiv z hzpos hzdelta
+
+  exact
+    laneEmdenN3_theta_positive_doubling_estimate
+      theta x L hx hL
+      hcont hdiff hlocal
+
+/-!
+------------------------------------------------------------
+Section 15.7.84.5:
+Negative Limit to Uniform Doubling Estimate
+------------------------------------------------------------
+-/
+
+/--
+  The corresponding direct
+  connection for a negative
+  finite flux limit.
+-/
+theorem laneEmdenN3OriginalFlux_negativeLimit_doubling
+    (theta : ℝ → ℝ)
+    (L : ℝ)
+    (hL : L < 0)
+    (hlim :
+      Filter.Tendsto
+        (laneEmdenN3OriginalFlux theta)
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        (nhds L))
+    (hidentity :
+      ∀ x : ℝ,
+        0 < x →
+          laneEmdenN3OriginalFlux theta x =
+            x ^ 2 * deriv theta x)
+    (hregular :
+      ∀ x y : ℝ,
+        0 < x →
+        x < y →
+        y ≤ laneEmdenN3Radius →
+          ContinuousOn theta (Set.Icc x y) ∧
+          DifferentiableOn ℝ theta (Set.Ioo x y)) :
+
+    ∃ delta : ℝ,
+      0 < delta ∧
+      ∀ x : ℝ,
+        0 < x →
+        2 * x < delta →
+        2 * x ≤ laneEmdenN3Radius →
+          theta (2 * x) - theta x <
+            L / (8 * x) := by
+
+  obtain ⟨delta, hdelta, hderiv⟩ :=
+    laneEmdenN3OriginalFlux_negativeLimit_local_deriv_bound
+      theta L hL hlim hidentity
+
+  refine ⟨delta, hdelta, ?_⟩
+
+  intro x hx hxdelta hxradius
+
+  have hxy : x < 2 * x := by
+    linarith
+
+  obtain ⟨hcont, hdiff⟩ :=
+    hregular x (2 * x) hx hxy hxradius
+
+  have hlocal :
+      ∀ z ∈ Set.Ioo x (2 * x),
+        deriv theta z < L / (2 * z ^ 2) := by
+
+    intro z hz
+
+    have hzpos : 0 < z :=
+      lt_trans hx hz.1
+
+    have hzdelta : z < delta :=
+      lt_trans hz.2 hxdelta
+
+    exact hderiv z hzpos hzdelta
+
+  exact
+    laneEmdenN3_theta_negative_doubling_estimate
+      theta x L hx hL
+      hcont hdiff hlocal
+
+/-!
+------------------------------------------------------------
+Section 15.7.84.6:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_eventually_right_implies_local
+
+#check laneEmdenN3OriginalFlux_positiveLimit_local_deriv_bound
+
+#check laneEmdenN3OriginalFlux_negativeLimit_local_deriv_bound
+
+#check laneEmdenN3OriginalFlux_positiveLimit_doubling
+
+#check laneEmdenN3OriginalFlux_negativeLimit_doubling
+
+/-!
+============================================================
+Section 15.7.84: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Right-filter to local-interval conversion.
+
+  Positive-limit local derivative bound.
+
+  Negative-limit local derivative bound.
+
+  Positive-limit uniform doubling estimate.
+
+  Negative-limit uniform doubling estimate.
+
+MATHEMATICAL SCOPE:
+
+  Eventual derivative bounds along
+  the positive right-neighborhood
+  filter are converted into
+  explicit local interval bounds.
+
+  These bounds imply uniform
+  doubling-radius estimates.
+
+  No central flux continuity
+  assumption is used.
+
+  No integrated flux identity
+  is used.
+
+IMPORTANT LIMITATION:
+
+  The flux identity and positive
+  interval regularity remain
+  explicit assumptions.
+
+  They must be discharged using
+  the existing Lane-Emden definitions
+  and regularity theorems.
+
+  The contradiction with central
+  continuity is not yet established.
+
+FORMAL_OPEN:
+
+  Extract positive-interval
+  regularity from existing hypotheses.
+
+  Extract theta central continuity.
+
+  Derive contradiction for L > 0.
+
+  Derive contradiction for L < 0.
+
+  Prove L = 0.
+
+  Recover central flux
+  right continuity.
+
+  Remove remaining bridge
+  regularity assumptions.
+
+  Unrestricted local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
