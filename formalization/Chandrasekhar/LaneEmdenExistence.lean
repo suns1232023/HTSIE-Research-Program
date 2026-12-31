@@ -37864,5 +37864,261 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.79:
+Nonzero Central Flux Limit
+and Derivative Sign Control
+============================================================
+
+Purpose:
+
+Establish quantitative sign control
+for a nonzero finite right-hand
+limit of the original radial flux.
+
+The proof uses the finite limit
+established in Section 15.7.78.
+
+No integrated flux identity is used.
+
+No central flux continuity is assumed.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.79.1:
+Positive Limit Implies Positive Flux
+------------------------------------------------------------
+-/
+
+/--
+  If the original flux converges
+  to a strictly positive number L,
+  then it eventually exceeds L/2
+  along the positive right-neighborhood
+  filter at zero.
+-/
+theorem laneEmdenN3OriginalFlux_eventually_gt_half_of_pos_limit
+    (theta : ℝ → ℝ)
+    (L : ℝ)
+    (hL : 0 < L)
+    (hlim :
+      Filter.Tendsto
+        (laneEmdenN3OriginalFlux theta)
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        (nhds L)) :
+
+    ∀ᶠ x : ℝ in
+      nhdsWithin (0 : ℝ) (Set.Ioi 0),
+      L / 2 < laneEmdenN3OriginalFlux theta x := by
+
+  have hhalf : L / 2 < L := by
+    linarith
+
+  have hnear :
+      Set.Ioi (L / 2) ∈ nhds L :=
+    IsOpen.mem_nhds isOpen_Ioi hhalf
+
+  exact hlim.eventually_mem hnear
+
+/-!
+------------------------------------------------------------
+Section 15.7.79.2:
+Negative Limit Implies Negative Flux
+------------------------------------------------------------
+-/
+
+/--
+  If the original flux converges
+  to a strictly negative number L,
+  then it eventually lies below L/2
+  along the positive right-neighborhood
+  filter at zero.
+-/
+theorem laneEmdenN3OriginalFlux_eventually_lt_half_of_neg_limit
+    (theta : ℝ → ℝ)
+    (L : ℝ)
+    (hL : L < 0)
+    (hlim :
+      Filter.Tendsto
+        (laneEmdenN3OriginalFlux theta)
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        (nhds L)) :
+
+    ∀ᶠ x : ℝ in
+      nhdsWithin (0 : ℝ) (Set.Ioi 0),
+      laneEmdenN3OriginalFlux theta x < L / 2 := by
+
+  have hhalf : L < L / 2 := by
+    linarith
+
+  have hnear :
+      Set.Iio (L / 2) ∈ nhds L :=
+    IsOpen.mem_nhds isOpen_Iio hhalf
+
+  exact hlim.eventually_mem hnear
+
+/-!
+------------------------------------------------------------
+Section 15.7.79.3:
+Positive Limit Gives Positive Flux Sign
+------------------------------------------------------------
+-/
+
+/--
+  A positive finite right limit
+  forces the original flux to be
+  eventually strictly positive.
+-/
+theorem laneEmdenN3OriginalFlux_eventually_pos_of_pos_limit
+    (theta : ℝ → ℝ)
+    (L : ℝ)
+    (hL : 0 < L)
+    (hlim :
+      Filter.Tendsto
+        (laneEmdenN3OriginalFlux theta)
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        (nhds L)) :
+
+    ∀ᶠ x : ℝ in
+      nhdsWithin (0 : ℝ) (Set.Ioi 0),
+      0 < laneEmdenN3OriginalFlux theta x := by
+
+  have hbound :=
+    laneEmdenN3OriginalFlux_eventually_gt_half_of_pos_limit
+      theta L hL hlim
+
+  filter_upwards [hbound] with x hx
+
+  have hhalf : 0 < L / 2 := by
+    linarith
+
+  exact lt_trans hhalf hx
+
+/-!
+------------------------------------------------------------
+Section 15.7.79.4:
+Negative Limit Gives Negative Flux Sign
+------------------------------------------------------------
+-/
+
+/--
+  A negative finite right limit
+  forces the original flux to be
+  eventually strictly negative.
+-/
+theorem laneEmdenN3OriginalFlux_eventually_neg_of_neg_limit
+    (theta : ℝ → ℝ)
+    (L : ℝ)
+    (hL : L < 0)
+    (hlim :
+      Filter.Tendsto
+        (laneEmdenN3OriginalFlux theta)
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        (nhds L)) :
+
+    ∀ᶠ x : ℝ in
+      nhdsWithin (0 : ℝ) (Set.Ioi 0),
+      laneEmdenN3OriginalFlux theta x < 0 := by
+
+  have hbound :=
+    laneEmdenN3OriginalFlux_eventually_lt_half_of_neg_limit
+      theta L hL hlim
+
+  filter_upwards [hbound] with x hx
+
+  have hhalf : L / 2 < 0 := by
+    linarith
+
+  exact lt_trans hx hhalf
+
+/-!
+------------------------------------------------------------
+Section 15.7.79.5:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check
+  laneEmdenN3OriginalFlux_eventually_gt_half_of_pos_limit
+
+#check
+  laneEmdenN3OriginalFlux_eventually_lt_half_of_neg_limit
+
+#check
+  laneEmdenN3OriginalFlux_eventually_pos_of_pos_limit
+
+#check
+  laneEmdenN3OriginalFlux_eventually_neg_of_neg_limit
+
+/-!
+============================================================
+Section 15.7.79: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Positive limit implies flux > L/2.
+
+  Negative limit implies flux < L/2.
+
+  Positive limit implies positive flux.
+
+  Negative limit implies negative flux.
+
+MATHEMATICAL SCOPE:
+
+  A nonzero finite right-hand
+  flux limit forces eventual
+  strict sign control.
+
+  No central flux continuity
+  assumption is used.
+
+  No integrated flux identity
+  is used.
+
+IMPORTANT LIMITATION:
+
+  This section does not yet
+  establish a quantitative
+  derivative lower bound.
+
+  It does not prove L = 0.
+
+FORMAL_OPEN:
+
+  Convert flux sign bounds into
+  derivative magnitude bounds.
+
+  Apply the mean value theorem
+  or integral estimates.
+
+  Derive a contradiction with
+  central continuity of theta.
+
+  Prove the finite flux limit
+  equals zero.
+
+  Recover central flux
+  right continuity.
+
+  Remove remaining bridge
+  regularity assumptions.
+
+  Unrestricted local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
