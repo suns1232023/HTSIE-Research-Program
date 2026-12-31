@@ -38120,5 +38120,278 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.80:
+Quantitative Derivative Bounds
+from a Nonzero Central Flux Limit
+============================================================
+
+Purpose:
+
+Convert the eventual flux bounds
+from Section 15.7.79 into
+quantitative derivative bounds.
+
+The central algebraic identity is:
+
+  J(x) = x^2 * theta'(x).
+
+No integrated flux identity is used.
+
+No central flux continuity is assumed.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.80.1:
+Positive Flux-to-Derivative Bound
+------------------------------------------------------------
+-/
+
+/--
+  A positive lower bound on
+  x^2 * d gives a lower bound
+  on d when x is positive.
+-/
+theorem laneEmdenN3_flux_lower_bound_implies_deriv_lower
+    (x d L : ℝ)
+    (hx : 0 < x)
+    (hflux : L / 2 < x ^ 2 * d) :
+
+    L / (2 * x ^ 2) < d := by
+
+  have hx2 : 0 < x ^ 2 := by
+    positivity
+
+  have hden : 0 < 2 * x ^ 2 := by
+    positivity
+
+  apply (div_lt_iff₀ hden).2
+
+  nlinarith [hflux]
+
+/-!
+------------------------------------------------------------
+Section 15.7.80.2:
+Negative Flux-to-Derivative Bound
+------------------------------------------------------------
+-/
+
+/--
+  An upper bound on x^2 * d
+  gives an upper bound on d
+  when x is positive.
+-/
+theorem laneEmdenN3_flux_upper_bound_implies_deriv_upper
+    (x d L : ℝ)
+    (hx : 0 < x)
+    (hflux : x ^ 2 * d < L / 2) :
+
+    d < L / (2 * x ^ 2) := by
+
+  have hx2 : 0 < x ^ 2 := by
+    positivity
+
+  have hden : 0 < 2 * x ^ 2 := by
+    positivity
+
+  apply (lt_div_iff₀ hden).2
+
+  nlinarith [hflux]
+
+/-!
+------------------------------------------------------------
+Section 15.7.80.3:
+Positive Limit Gives Quantitative Derivative Bound
+------------------------------------------------------------
+-/
+
+/--
+  If the original flux converges
+  to a positive L, and the flux
+  agrees with x^2 * deriv theta
+  on positive radii, then the
+  derivative eventually exceeds
+
+    L / (2 * x^2).
+
+  The flux identity is explicit
+  in this interface.
+-/
+theorem laneEmdenN3OriginalFlux_eventually_deriv_lower_bound
+    (theta : ℝ → ℝ)
+    (L : ℝ)
+    (hL : 0 < L)
+    (hlim :
+      Filter.Tendsto
+        (laneEmdenN3OriginalFlux theta)
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        (nhds L))
+    (hidentity :
+      ∀ x : ℝ,
+        0 < x →
+          laneEmdenN3OriginalFlux theta x =
+            x ^ 2 * deriv theta x) :
+
+    ∀ᶠ x : ℝ in
+      nhdsWithin (0 : ℝ) (Set.Ioi 0),
+      0 < x →
+        L / (2 * x ^ 2) < deriv theta x := by
+
+  have hbound :=
+    laneEmdenN3OriginalFlux_eventually_gt_half_of_pos_limit
+      theta L hL hlim
+
+  filter_upwards [hbound] with x hxflux
+
+  intro hx
+
+  have hproduct :
+      L / 2 < x ^ 2 * deriv theta x := by
+
+    rw [hidentity x hx] at hxflux
+
+    exact hxflux
+
+  exact
+    laneEmdenN3_flux_lower_bound_implies_deriv_lower
+      x (deriv theta x) L hx hproduct
+
+/-!
+------------------------------------------------------------
+Section 15.7.80.4:
+Negative Limit Gives Quantitative Derivative Bound
+------------------------------------------------------------
+-/
+
+/--
+  If the original flux converges
+  to a negative L, and the flux
+  agrees with x^2 * deriv theta
+  on positive radii, then the
+  derivative eventually lies below
+
+    L / (2 * x^2).
+-/
+theorem laneEmdenN3OriginalFlux_eventually_deriv_upper_bound
+    (theta : ℝ → ℝ)
+    (L : ℝ)
+    (hL : L < 0)
+    (hlim :
+      Filter.Tendsto
+        (laneEmdenN3OriginalFlux theta)
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        (nhds L))
+    (hidentity :
+      ∀ x : ℝ,
+        0 < x →
+          laneEmdenN3OriginalFlux theta x =
+            x ^ 2 * deriv theta x) :
+
+    ∀ᶠ x : ℝ in
+      nhdsWithin (0 : ℝ) (Set.Ioi 0),
+      0 < x →
+        deriv theta x < L / (2 * x ^ 2) := by
+
+  have hbound :=
+    laneEmdenN3OriginalFlux_eventually_lt_half_of_neg_limit
+      theta L hL hlim
+
+  filter_upwards [hbound] with x hxflux
+
+  intro hx
+
+  have hproduct :
+      x ^ 2 * deriv theta x < L / 2 := by
+
+    rw [hidentity x hx] at hxflux
+
+    exact hxflux
+
+  exact
+    laneEmdenN3_flux_upper_bound_implies_deriv_upper
+      x (deriv theta x) L hx hproduct
+
+/-!
+------------------------------------------------------------
+Section 15.7.80.5:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_flux_lower_bound_implies_deriv_lower
+
+#check laneEmdenN3_flux_upper_bound_implies_deriv_upper
+
+#check laneEmdenN3OriginalFlux_eventually_deriv_lower_bound
+
+#check laneEmdenN3OriginalFlux_eventually_deriv_upper_bound
+
+/-!
+============================================================
+Section 15.7.80: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Positive flux-to-derivative bound.
+
+  Negative flux-to-derivative bound.
+
+  Positive limit derivative bound.
+
+  Negative limit derivative bound.
+
+MATHEMATICAL SCOPE:
+
+  A positive nonzero flux limit
+  gives an eventual derivative
+  lower bound of order 1/x^2.
+
+  A negative nonzero flux limit
+  gives an eventual derivative
+  upper bound of order 1/x^2.
+
+  The flux identity is an
+  explicit theorem assumption.
+
+IMPORTANT LIMITATION:
+
+  The nonzero-limit contradiction
+  has not yet been established.
+
+  The finite right limit has
+  not yet been proved equal to zero.
+
+FORMAL_OPEN:
+
+  Connect the derivative bounds
+  to finite-interval estimates.
+
+  Derive incompatibility with
+  central continuity of theta.
+
+  Prove L = 0.
+
+  Recover central flux
+  right continuity.
+
+  Remove remaining bridge
+  regularity assumptions.
+
+  Unrestricted local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
