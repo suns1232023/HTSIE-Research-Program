@@ -40670,5 +40670,235 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.87:
+Central Flux Right Limit Equals Zero
+============================================================
+
+Purpose:
+
+Combine:
+
+  Section 15.7.78:
+    Existence of a finite right limit.
+
+  Section 15.7.86:
+    Every finite right limit equals zero.
+
+Conclude:
+
+  Tendsto J_theta
+    (nhdsWithin 0 (Ioi 0))
+    (nhds 0).
+
+No integrated flux identity is used.
+
+No central flux continuity is assumed.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.87.1:
+Finite Right Limit Exists and Equals Zero
+------------------------------------------------------------
+-/
+
+/--
+  The original radial flux converges
+  to zero from the positive side.
+
+  The finite limit is obtained
+  from real completeness.
+
+  Its value is identified using
+  the nonzero-limit contradiction.
+
+  The remaining regularity interfaces
+  are stated explicitly.
+-/
+theorem laneEmdenN3OriginalFlux_tendsto_zero_right_of_regular
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hradius :
+      0 < laneEmdenN3Radius)
+    (hcentral :
+      ContinuousAt theta 0)
+    (hidentity :
+      ∀ x : ℝ,
+        0 < x →
+          laneEmdenN3OriginalFlux theta x =
+            x ^ 2 * deriv theta x)
+    (hregular :
+      ∀ x y : ℝ,
+        0 < x →
+        x < y →
+        y ≤ laneEmdenN3Radius →
+          ContinuousOn theta (Set.Icc x y) ∧
+          DifferentiableOn ℝ theta (Set.Ioo x y)) :
+
+    Filter.Tendsto
+      (laneEmdenN3OriginalFlux theta)
+      (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+      (nhds 0) := by
+
+  obtain ⟨L, hlim⟩ :=
+    laneEmdenN3OriginalFlux_exists_finite_right_limit
+      theta hlocal hsecond heq hradius
+
+  have hLzero : L = 0 :=
+    laneEmdenN3OriginalFlux_finite_right_limit_eq_zero
+      theta L hlim
+      hcentral hradius hidentity hregular
+
+  simpa [hLzero] using hlim
+
+/-!
+------------------------------------------------------------
+Section 15.7.87.2:
+Zero Right Limit as an Existential Statement
+------------------------------------------------------------
+-/
+
+/--
+  A convenient interface recording
+  both existence of a finite limit
+  and identification of its value.
+
+  This theorem does not introduce
+  an additional regularity assumption.
+-/
+theorem laneEmdenN3OriginalFlux_exists_zero_right_limit
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hradius :
+      0 < laneEmdenN3Radius)
+    (hcentral :
+      ContinuousAt theta 0)
+    (hidentity :
+      ∀ x : ℝ,
+        0 < x →
+          laneEmdenN3OriginalFlux theta x =
+            x ^ 2 * deriv theta x)
+    (hregular :
+      ∀ x y : ℝ,
+        0 < x →
+        x < y →
+        y ≤ laneEmdenN3Radius →
+          ContinuousOn theta (Set.Icc x y) ∧
+          DifferentiableOn ℝ theta (Set.Ioo x y)) :
+
+    ∃ L : ℝ,
+      L = 0 ∧
+      Filter.Tendsto
+        (laneEmdenN3OriginalFlux theta)
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        (nhds L) := by
+
+  refine ⟨0, rfl, ?_⟩
+
+  exact
+    laneEmdenN3OriginalFlux_tendsto_zero_right_of_regular
+      theta hlocal hsecond heq
+      hradius hcentral hidentity hregular
+
+/-!
+------------------------------------------------------------
+Section 15.7.87.3:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3OriginalFlux_exists_finite_right_limit
+
+#check laneEmdenN3OriginalFlux_finite_right_limit_eq_zero
+
+#check laneEmdenN3OriginalFlux_tendsto_zero_right_of_regular
+
+#check laneEmdenN3OriginalFlux_exists_zero_right_limit
+
+/-!
+============================================================
+Section 15.7.87: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3OriginalFlux_tendsto_zero_right_of_regular
+
+  laneEmdenN3OriginalFlux_exists_zero_right_limit
+
+MATHEMATICAL SCOPE:
+
+  The original radial flux converges
+  to zero from the positive side.
+
+  The proof combines finite limit
+  existence with the exclusion
+  of nonzero finite limits.
+
+  No integrated flux identity
+  is used.
+
+  No central flux continuity
+  assumption is used.
+
+IMPORTANT LIMITATION:
+
+  The result remains conditional on:
+
+    hlocal
+    hsecond
+    heq
+    hradius
+    hcentral
+    hidentity
+    hregular
+
+  These assumptions must be audited
+  against the existing Lane-Emden
+  solution definitions.
+
+FORMAL_OPEN:
+
+  Discharge hidentity.
+
+  Derive hregular from existing
+  positive-radius regularity.
+
+  Derive hcentral from the
+  local ODE solution definition.
+
+  Establish central flux
+  right continuity.
+
+  Remove the corresponding
+  weak-interface assumption.
+
+  Remove remaining bridge regularity.
+
+  Unrestricted local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
