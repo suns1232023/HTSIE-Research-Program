@@ -35645,5 +35645,294 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.71:
+Central Source Control from
+First-Order Regularity
+============================================================
+
+Purpose:
+
+Establish central regularity of
+the Lane-Emden source term
+
+  g_theta(x) = x^2 * theta(x)^3
+
+directly from genuine central
+first-order differentiability.
+
+No integrated flux identity is used.
+
+No central flux continuity is assumed.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.71.1:
+Central Continuity of Theta
+------------------------------------------------------------
+-/
+
+/--
+  A local ODE candidate is
+  continuous at the center.
+-/
+theorem laneEmdenN3LocalODE_continuousAt_zero
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    ContinuousAt theta 0 := by
+
+  exact
+    (laneEmdenN3LocalODE_centralFirstRegular
+      theta hlocal).continuousAt
+
+/-!
+------------------------------------------------------------
+Section 15.7.71.2:
+Central Limit of Theta
+------------------------------------------------------------
+-/
+
+/--
+  A normalized local ODE candidate
+  tends to one at the center.
+-/
+theorem laneEmdenN3LocalODE_tendsto_one
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    Filter.Tendsto theta
+      (nhds (0 : ℝ))
+      (nhds (1 : ℝ)) := by
+
+  have hcont :=
+    laneEmdenN3LocalODE_continuousAt_zero
+      theta hlocal
+
+  have hvalue :=
+    laneEmdenN3LocalODE_central_value
+      theta hlocal
+
+  simpa [hvalue] using hcont
+
+/-!
+------------------------------------------------------------
+Section 15.7.71.3:
+Central Continuity of the Integrand
+------------------------------------------------------------
+-/
+
+/--
+  The Lane-Emden source term
+  is continuous at the center.
+
+  This follows from continuity
+  of theta, independently of
+  any flux identity.
+-/
+theorem laneEmdenN3LocalODE_integrand_continuousAt_zero
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    ContinuousAt
+      (laneEmdenN3Integrand theta)
+      0 := by
+
+  have hcont :=
+    laneEmdenN3LocalODE_continuousAt_zero
+      theta hlocal
+
+  unfold laneEmdenN3Integrand
+
+  fun_prop
+
+/-!
+------------------------------------------------------------
+Section 15.7.71.4:
+Central Source Value
+------------------------------------------------------------
+-/
+
+/--
+  The radial source term
+  vanishes at the center.
+-/
+theorem laneEmdenN3Integrand_zero
+    (theta : ℝ → ℝ) :
+
+    laneEmdenN3Integrand theta 0 = 0 := by
+
+  simp [laneEmdenN3Integrand]
+
+/-!
+------------------------------------------------------------
+Section 15.7.71.5:
+Central Source Limit
+------------------------------------------------------------
+-/
+
+/--
+  The Lane-Emden source term
+  tends to zero at the center.
+-/
+theorem laneEmdenN3LocalODE_integrand_tendsto_zero
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    Filter.Tendsto
+      (laneEmdenN3Integrand theta)
+      (nhds (0 : ℝ))
+      (nhds (0 : ℝ)) := by
+
+  have hcont :=
+    laneEmdenN3LocalODE_integrand_continuousAt_zero
+      theta hlocal
+
+  simpa [laneEmdenN3Integrand_zero] using hcont
+
+/-!
+------------------------------------------------------------
+Section 15.7.71.6:
+Right-Hand Source Limit
+------------------------------------------------------------
+-/
+
+/--
+  The source term also tends
+  to zero from positive radii.
+-/
+theorem laneEmdenN3LocalODE_integrand_tendsto_zero_right
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    Filter.Tendsto
+      (laneEmdenN3Integrand theta)
+      (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+      (nhds (0 : ℝ)) := by
+
+  exact
+    (laneEmdenN3LocalODE_integrand_tendsto_zero
+      theta hlocal).mono_left
+      nhdsWithin_le_nhds
+
+/-!
+------------------------------------------------------------
+Section 15.7.71.7:
+Negative Source Limit
+------------------------------------------------------------
+-/
+
+/--
+  The negative source term
+  appearing in the flux ODE
+  tends to zero at the center.
+-/
+theorem laneEmdenN3LocalODE_negativeSource_tendsto_zero
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    Filter.Tendsto
+      (fun x : ℝ =>
+        -laneEmdenN3Integrand theta x)
+      (nhds (0 : ℝ))
+      (nhds (0 : ℝ)) := by
+
+  have hsource :=
+    laneEmdenN3LocalODE_integrand_tendsto_zero
+      theta hlocal
+
+  simpa using hsource.neg
+
+/-!
+------------------------------------------------------------
+Section 15.7.71.8:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3LocalODE_continuousAt_zero
+
+#check laneEmdenN3LocalODE_tendsto_one
+
+#check laneEmdenN3LocalODE_integrand_continuousAt_zero
+
+#check laneEmdenN3Integrand_zero
+
+#check laneEmdenN3LocalODE_integrand_tendsto_zero
+
+#check laneEmdenN3LocalODE_integrand_tendsto_zero_right
+
+#check laneEmdenN3LocalODE_negativeSource_tendsto_zero
+
+/-!
+============================================================
+Section 15.7.71: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Central continuity of theta.
+
+  Central normalization limit.
+
+  Central source continuity.
+
+  Central source value zero.
+
+  Central source limit zero.
+
+  Right-hand source limit zero.
+
+  Negative source limit zero.
+
+MATHEMATICAL SCOPE:
+
+  The original local ODE predicate
+  implies central source control.
+
+  No central flux continuity
+  assumption is used.
+
+  No integrated flux identity
+  is used.
+
+IMPORTANT LIMITATION:
+
+  Source continuity does not
+  automatically imply central
+  flux continuity.
+
+  The central flux limit remains
+  to be derived.
+
+FORMAL_OPEN:
+
+  Recover the central flux limit
+  using positive-radius ODE data
+  and central boundary conditions.
+
+  Remove interior bridge regularity.
+
+  Unrestricted local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
