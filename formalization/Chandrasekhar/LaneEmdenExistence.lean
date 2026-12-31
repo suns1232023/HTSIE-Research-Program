@@ -37418,5 +37418,287 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.77:
+Cauchy Filter Certificate for
+the Original Radial Flux
+============================================================
+
+Purpose:
+
+Convert the established
+epsilon-delta Cauchy criterion
+into a Cauchy filter statement.
+
+The filter is the image of the
+positive right-neighborhood
+filter under the original flux.
+
+No integrated flux identity
+is used.
+
+No central flux continuity
+is assumed.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.77.1:
+Right-Hand Flux Image Filter
+------------------------------------------------------------
+-/
+
+/--
+  The image filter of the original
+  flux along positive radii
+  approaching zero.
+
+  [FORMAL_DEF]
+-/
+def LaneEmdenN3OriginalFluxRightFilter
+    (theta : ℝ → ℝ) : Filter ℝ :=
+
+  Filter.map
+    (laneEmdenN3OriginalFlux theta)
+    (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+
+/-!
+------------------------------------------------------------
+Section 15.7.77.2:
+Positive Right Neighborhood Is Nontrivial
+------------------------------------------------------------
+-/
+
+/--
+  The positive right-neighborhood
+  filter at zero is nontrivial.
+
+  This is a property of the
+  real number topology.
+-/
+theorem laneEmdenN3_positiveRightFilter_neBot :
+
+    Filter.NeBot
+      (nhdsWithin (0 : ℝ) (Set.Ioi 0)) := by
+
+  infer_instance
+
+/-!
+------------------------------------------------------------
+Section 15.7.77.3:
+Cauchy Filter from Pairwise Control
+------------------------------------------------------------
+-/
+
+/--
+  A general metric-space interface:
+
+  Pairwise Cauchy control near
+  the positive side of zero
+  implies that the image filter
+  is Cauchy.
+
+  This theorem is specialized
+  to real-valued functions.
+-/
+theorem laneEmdenN3_cauchy_rightFilter_of_pairwise
+    (f : ℝ → ℝ)
+    (hpair :
+      ∀ epsilon : ℝ,
+        0 < epsilon →
+        ∃ delta : ℝ,
+          0 < delta ∧
+          ∀ x y : ℝ,
+            0 < x →
+            0 < y →
+            x < delta →
+            y < delta →
+              |f x - f y| < epsilon) :
+
+    Cauchy
+      (Filter.map f
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))) := by
+
+  let l : Filter ℝ :=
+    nhdsWithin (0 : ℝ) (Set.Ioi 0)
+
+  have hl : Filter.NeBot l := by
+    dsimp [l]
+    infer_instance
+
+  apply
+    (cauchy_map_iff).2
+
+  constructor
+
+  · exact hl
+
+  · rw [Metric.uniformity_eq]
+
+    intro epsilon hepsilon
+
+    obtain ⟨delta, hdelta, hbound⟩ :=
+      hpair epsilon hepsilon
+
+    have hevent :
+        ∀ᶠ x : ℝ in l,
+          0 < x ∧ x < delta := by
+
+      dsimp [l]
+
+      have hball :
+          Metric.ball (0 : ℝ) delta ∈
+            nhds (0 : ℝ) :=
+        Metric.ball_mem_nhds hdelta
+
+      have hsmall :
+          ∀ᶠ x : ℝ in
+            nhdsWithin (0 : ℝ) (Set.Ioi 0),
+            |x| < delta := by
+
+        exact
+          (Filter.Eventually.filter_mono
+            nhdsWithin_le_nhds
+            (by
+              simpa [Metric.mem_ball, Real.dist_eq]
+                using hball))
+
+      filter_upwards
+        [self_mem_nhdsWithin, hsmall] with x hx hxsmall
+
+      constructor
+
+      · exact hx
+
+      · simpa [abs_of_pos hx] using hxsmall
+
+    filter_upwards
+      [Filter.Eventually.prod_mk hevent hevent]
+      with p hp
+
+    exact
+      hbound p.1 p.2
+        hp.1.1 hp.2.1
+        hp.1.2 hp.2.2
+
+/-!
+------------------------------------------------------------
+Section 15.7.77.4:
+Cauchy Certificate for Original Flux
+------------------------------------------------------------
+-/
+
+/--
+  The original radial flux image
+  filter is Cauchy under the
+  established local ODE and
+  positive-radius regularity
+  assumptions.
+-/
+theorem laneEmdenN3OriginalFlux_rightFilter_cauchy
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hradius :
+      0 < laneEmdenN3Radius) :
+
+    Cauchy
+      (LaneEmdenN3OriginalFluxRightFilter theta) := by
+
+  have hpair :=
+    laneEmdenN3OriginalFlux_cauchy_right_unrestricted
+      theta hlocal hsecond heq hradius
+
+  exact
+    laneEmdenN3_cauchy_rightFilter_of_pairwise
+      (laneEmdenN3OriginalFlux theta)
+      hpair
+
+/-!
+------------------------------------------------------------
+Section 15.7.77.5:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check LaneEmdenN3OriginalFluxRightFilter
+
+#check laneEmdenN3_positiveRightFilter_neBot
+
+#check laneEmdenN3_cauchy_rightFilter_of_pairwise
+
+#check laneEmdenN3OriginalFlux_rightFilter_cauchy
+
+/-!
+============================================================
+Section 15.7.77: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  LaneEmdenN3OriginalFluxRightFilter
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3_positiveRightFilter_neBot
+
+  laneEmdenN3_cauchy_rightFilter_of_pairwise
+
+  laneEmdenN3OriginalFlux_rightFilter_cauchy
+
+MATHEMATICAL SCOPE:
+
+  The original flux image filter
+  is Cauchy under the established
+  ODE regularity assumptions.
+
+  No central flux continuity
+  assumption is used.
+
+  No integrated flux identity
+  is used.
+
+IMPORTANT LIMITATION:
+
+  This section establishes
+  the Cauchy filter certificate.
+
+  The finite limit is not yet
+  extracted as an explicit
+  Tendsto theorem.
+
+FORMAL_OPEN:
+
+  Apply real completeness to
+  the Cauchy flux image filter.
+
+  Extract the finite right limit.
+
+  Prove that the limit equals zero.
+
+  Recover central flux right
+  continuity.
+
+  Remove interior bridge
+  regularity.
+
+  Unrestricted local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
