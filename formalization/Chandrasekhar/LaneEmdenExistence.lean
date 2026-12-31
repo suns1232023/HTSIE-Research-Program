@@ -36484,5 +36484,391 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.74:
+Mean Value Control of the Original Flux
+============================================================
+
+Purpose:
+
+Apply the mean value theorem
+to the original radial flux
+on positive-radius intervals.
+
+Main result:
+
+  |J(y) - J(x)| <= y - x
+
+for sufficiently small positive
+radii satisfying x < y.
+
+No central flux continuity
+is assumed.
+
+No integrated flux identity
+is used.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.74.1:
+Positive-Interval Flux Continuity
+------------------------------------------------------------
+-/
+
+/--
+  The original flux is continuous
+  on any closed interval [x,y]
+  contained in the positive-radius
+  verified region.
+-/
+theorem laneEmdenN3OriginalFlux_continuousOn_positiveInterval
+    (theta : ℝ → ℝ)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (x y : ℝ)
+    (hx : 0 < x)
+    (hxy : x ≤ y)
+    (hy : y ≤ laneEmdenN3Radius) :
+
+    ContinuousOn
+      (laneEmdenN3OriginalFlux theta)
+      (Set.Icc x y) := by
+
+  intro z hz
+
+  have hzpos : 0 < z :=
+    lt_of_lt_of_le hx hz.1
+
+  have hzradius :
+      z ≤ laneEmdenN3Radius :=
+    le_trans hz.2 hy
+
+  have hzIoc :
+      z ∈ Set.Ioc 0 laneEmdenN3Radius :=
+    ⟨hzpos, hzradius⟩
+
+  have hderiv :=
+    laneEmdenN3OriginalFlux_positive_derivative_equation
+      theta hsecond heq z hzIoc
+
+  exact hderiv.continuousAt.continuousWithinAt
+
+/-!
+------------------------------------------------------------
+Section 15.7.74.2:
+Positive-Interval Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  The original flux is
+  differentiable throughout
+  the interior of every positive
+  interval inside the radius.
+-/
+theorem laneEmdenN3OriginalFlux_differentiableOn_positiveInterval
+    (theta : ℝ → ℝ)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (x y : ℝ)
+    (hx : 0 < x)
+    (hxy : x ≤ y)
+    (hy : y ≤ laneEmdenN3Radius) :
+
+    DifferentiableOn ℝ
+      (laneEmdenN3OriginalFlux theta)
+      (Set.Ioo x y) := by
+
+  intro z hz
+
+  have hzpos : 0 < z :=
+    lt_trans hx hz.1
+
+  have hzradius :
+      z ≤ laneEmdenN3Radius :=
+    le_trans (le_of_lt hz.2) hy
+
+  have hzIoc :
+      z ∈ Set.Ioc 0 laneEmdenN3Radius :=
+    ⟨hzpos, hzradius⟩
+
+  have hderiv :=
+    laneEmdenN3OriginalFlux_positive_derivative_equation
+      theta hsecond heq z hzIoc
+
+  exact hderiv.differentiableAt.differentiableWithinAt
+
+/-!
+------------------------------------------------------------
+Section 15.7.74.3:
+Mean Value Theorem for Original Flux
+------------------------------------------------------------
+-/
+
+/--
+  There exists an interior point
+  where the derivative of the
+  original flux equals its
+  secant slope.
+-/
+theorem laneEmdenN3OriginalFlux_exists_deriv_eq_slope
+    (theta : ℝ → ℝ)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (x y : ℝ)
+    (hx : 0 < x)
+    (hxy : x < y)
+    (hy : y ≤ laneEmdenN3Radius) :
+
+    ∃ c ∈ Set.Ioo x y,
+      deriv (laneEmdenN3OriginalFlux theta) c =
+        (laneEmdenN3OriginalFlux theta y -
+          laneEmdenN3OriginalFlux theta x) /
+          (y - x) := by
+
+  have hcont :=
+    laneEmdenN3OriginalFlux_continuousOn_positiveInterval
+      theta hsecond heq
+      x y hx (le_of_lt hxy) hy
+
+  have hdiff :=
+    laneEmdenN3OriginalFlux_differentiableOn_positiveInterval
+      theta hsecond heq
+      x y hx (le_of_lt hxy) hy
+
+  exact
+    exists_deriv_eq_slope
+      (laneEmdenN3OriginalFlux theta)
+      hxy hcont hdiff
+
+/-!
+------------------------------------------------------------
+Section 15.7.74.4:
+Mean Value Bound from a Derivative Bound
+------------------------------------------------------------
+-/
+
+/--
+  A uniform derivative bound
+  on a positive interval
+  controls the difference
+  of the original flux values.
+-/
+theorem laneEmdenN3OriginalFlux_sub_abs_le_of_derivBound
+    (theta : ℝ → ℝ)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (x y M : ℝ)
+    (hx : 0 < x)
+    (hxy : x < y)
+    (hy : y ≤ laneEmdenN3Radius)
+    (hM : 0 ≤ M)
+    (hbound :
+      ∀ z ∈ Set.Ioo x y,
+        |deriv
+          (laneEmdenN3OriginalFlux theta) z| ≤ M) :
+
+    |laneEmdenN3OriginalFlux theta y -
+      laneEmdenN3OriginalFlux theta x|
+      ≤ M * (y - x) := by
+
+  obtain ⟨c, hc, hcderiv⟩ :=
+    laneEmdenN3OriginalFlux_exists_deriv_eq_slope
+      theta hsecond heq x y hx hxy hy
+
+  have hcBound :
+      |deriv
+        (laneEmdenN3OriginalFlux theta) c| ≤ M :=
+    hbound c hc
+
+  rw [hcderiv] at hcBound
+
+  have hdiffpos : 0 < y - x :=
+    sub_pos.mpr hxy
+
+  have hquot :
+      |laneEmdenN3OriginalFlux theta y -
+        laneEmdenN3OriginalFlux theta x| /
+        (y - x) ≤ M := by
+
+    simpa [
+      abs_div,
+      abs_of_pos hdiffpos
+    ] using hcBound
+
+  exact (div_le_iff₀ hdiffpos).mp hquot
+
+/-!
+------------------------------------------------------------
+Section 15.7.74.5:
+Local Unit Lipschitz Estimate
+------------------------------------------------------------
+-/
+
+/--
+  The original flux satisfies
+  a unit Lipschitz estimate
+  on a sufficiently small
+  positive-radius interval.
+
+  The estimate does not include
+  the singular center itself.
+-/
+theorem laneEmdenN3OriginalFlux_local_unitLipschitz_positive
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta) :
+
+    ∃ delta : ℝ,
+      0 < delta ∧
+      ∀ x y : ℝ,
+        0 < x →
+        x < y →
+        y ≤ laneEmdenN3Radius →
+        y < delta →
+          |laneEmdenN3OriginalFlux theta y -
+            laneEmdenN3OriginalFlux theta x|
+            ≤ y - x := by
+
+  obtain ⟨delta, hdelta, hderiv⟩ :=
+    laneEmdenN3OriginalFlux_deriv_le_one_near_zero
+      theta hlocal hsecond heq
+
+  refine ⟨delta, hdelta, ?_⟩
+
+  intro x y hx hxy hy hydelta
+
+  have hbound :
+      ∀ z ∈ Set.Ioo x y,
+        |deriv
+          (laneEmdenN3OriginalFlux theta) z| ≤ 1 := by
+
+    intro z hz
+
+    have hzpos : 0 < z :=
+      lt_trans hx hz.1
+
+    have hzradius :
+        z ≤ laneEmdenN3Radius :=
+      le_trans (le_of_lt hz.2) hy
+
+    have hzdelta : z < delta :=
+      lt_trans hz.2 hydelta
+
+    have hzabs : |z| < delta := by
+      simpa [abs_of_pos hzpos] using hzdelta
+
+    exact
+      hderiv z ⟨hzpos, hzradius⟩ hzabs
+
+  have hresult :=
+    laneEmdenN3OriginalFlux_sub_abs_le_of_derivBound
+      theta hsecond heq
+      x y 1 hx hxy hy (by norm_num) hbound
+
+  simpa using hresult
+
+/-!
+------------------------------------------------------------
+Section 15.7.74.6:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3OriginalFlux_continuousOn_positiveInterval
+
+#check laneEmdenN3OriginalFlux_differentiableOn_positiveInterval
+
+#check laneEmdenN3OriginalFlux_exists_deriv_eq_slope
+
+#check laneEmdenN3OriginalFlux_sub_abs_le_of_derivBound
+
+#check laneEmdenN3OriginalFlux_local_unitLipschitz_positive
+
+/-!
+============================================================
+Section 15.7.74: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Positive-interval flux continuity.
+
+  Positive-interval differentiability.
+
+  Mean value theorem for the flux.
+
+  Flux difference bound from
+  a derivative bound.
+
+  Local unit Lipschitz estimate.
+
+MATHEMATICAL SCOPE:
+
+  The original flux satisfies
+
+    |J(y) - J(x)| <= y - x
+
+  on sufficiently small positive
+  intervals.
+
+  The result uses the actual
+  positive-radius derivative
+  equation.
+
+  No central flux continuity
+  assumption is used.
+
+  No integrated flux identity
+  is used.
+
+IMPORTANT LIMITATION:
+
+  The estimate currently applies
+  only to positive radii.
+
+  The finite central flux limit
+  has not yet been constructed.
+
+FORMAL_OPEN:
+
+  Establish the Cauchy criterion
+  at the singular center.
+
+  Construct the finite right limit.
+
+  Prove the limit equals zero.
+
+  Recover central right continuity.
+
+  Remove interior bridge regularity.
+
+  Unrestricted local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
