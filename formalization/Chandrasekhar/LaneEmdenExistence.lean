@@ -36870,5 +36870,311 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.75:
+Cauchy Control of the Original Flux
+at the Singular Center
+============================================================
+
+Purpose:
+
+Establish a punctured right-hand
+Cauchy criterion for the original
+radial flux.
+
+The proof uses the positive-radius
+Lipschitz estimate from Section
+15.7.74.
+
+No central flux continuity is assumed.
+
+No integrated flux identity is used.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.75.1:
+Symmetric Positive Flux Difference Bound
+------------------------------------------------------------
+-/
+
+/--
+  Extend the ordered positive-radius
+  Lipschitz estimate to arbitrary
+  pairs of positive radii.
+
+  The two radii remain inside
+  the verified interval.
+-/
+theorem laneEmdenN3OriginalFlux_local_abs_sub_le_abs_sub
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta) :
+
+    ∃ delta : ℝ,
+      0 < delta ∧
+      ∀ x y : ℝ,
+        0 < x →
+        0 < y →
+        x ≤ laneEmdenN3Radius →
+        y ≤ laneEmdenN3Radius →
+        x < delta →
+        y < delta →
+          |laneEmdenN3OriginalFlux theta x -
+            laneEmdenN3OriginalFlux theta y|
+            ≤ |x - y| := by
+
+  obtain ⟨delta, hdelta, hbound⟩ :=
+    laneEmdenN3OriginalFlux_local_unitLipschitz_positive
+      theta hlocal hsecond heq
+
+  refine ⟨delta, hdelta, ?_⟩
+
+  intro x y hx hy hxradius hyradius hxdelta hydelta
+
+  rcases lt_trichotomy x y with hxy | hxy | hxy
+
+  · have h :=
+      hbound x y hx hxy hyradius hydelta
+
+    have hleft :
+        |laneEmdenN3OriginalFlux theta x -
+          laneEmdenN3OriginalFlux theta y|
+          =
+        |laneEmdenN3OriginalFlux theta y -
+          laneEmdenN3OriginalFlux theta x| := by
+
+      rw [abs_sub_comm]
+
+    rw [hleft]
+
+    simpa [abs_of_nonpos (sub_nonpos.mpr (le_of_lt hxy))]
+      using h
+
+  · subst y
+    simp
+
+  · have h :=
+      hbound y x hy hxy hxradius hxdelta
+
+    simpa [abs_of_nonneg (sub_nonneg.mpr (le_of_lt hxy))]
+      using h
+
+/-!
+------------------------------------------------------------
+Section 15.7.75.2:
+Punctured Right-Hand Cauchy Criterion
+------------------------------------------------------------
+-/
+
+/--
+  The original flux satisfies
+  the Cauchy criterion as two
+  positive radii approach zero.
+
+  Both radii are restricted to
+  the verified positive interval.
+
+  This is the main result of
+  Section 15.7.75.
+-/
+theorem laneEmdenN3OriginalFlux_cauchy_right
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta) :
+
+    ∀ epsilon : ℝ,
+      0 < epsilon →
+      ∃ delta : ℝ,
+        0 < delta ∧
+        ∀ x y : ℝ,
+          0 < x →
+          0 < y →
+          x ≤ laneEmdenN3Radius →
+          y ≤ laneEmdenN3Radius →
+          x < delta →
+          y < delta →
+            |laneEmdenN3OriginalFlux theta x -
+              laneEmdenN3OriginalFlux theta y|
+              < epsilon := by
+
+  intro epsilon hepsilon
+
+  obtain ⟨delta0, hdelta0, hbound⟩ :=
+    laneEmdenN3OriginalFlux_local_abs_sub_le_abs_sub
+      theta hlocal hsecond heq
+
+  let delta : ℝ := min delta0 epsilon
+
+  have hdelta : 0 < delta := by
+    dsimp [delta]
+    exact lt_min hdelta0 hepsilon
+
+  refine ⟨delta, hdelta, ?_⟩
+
+  intro x y hx hy hxradius hyradius hxdelta hydelta
+
+  have hxdelta0 : x < delta0 := by
+    exact lt_of_lt_of_le hxdelta (min_le_left _ _)
+
+  have hydelta0 : y < delta0 := by
+    exact lt_of_lt_of_le hydelta (min_le_left _ _)
+
+  have hxeps : x < epsilon := by
+    exact lt_of_lt_of_le hxdelta (min_le_right _ _)
+
+  have hyeps : y < epsilon := by
+    exact lt_of_lt_of_le hydelta (min_le_right _ _)
+
+  have hflux :
+      |laneEmdenN3OriginalFlux theta x -
+        laneEmdenN3OriginalFlux theta y|
+        ≤ |x - y| :=
+    hbound x y hx hy
+      hxradius hyradius
+      hxdelta0 hydelta0
+
+  have hxy :
+      |x - y| < epsilon := by
+
+    rcases le_total x y with hxy | hyx
+
+    · rw [abs_of_nonpos (sub_nonpos.mpr hxy)]
+      linarith
+
+    · rw [abs_of_nonneg (sub_nonneg.mpr hyx)]
+      linarith
+
+  exact lt_of_le_of_lt hflux hxy
+
+/-!
+------------------------------------------------------------
+Section 15.7.75.3:
+Cauchy Criterion with Unit Tolerance
+------------------------------------------------------------
+-/
+
+/--
+  A convenient special case
+  of the Cauchy criterion.
+-/
+theorem laneEmdenN3OriginalFlux_cauchy_right_unit
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta) :
+
+    ∃ delta : ℝ,
+      0 < delta ∧
+      ∀ x y : ℝ,
+        0 < x →
+        0 < y →
+        x ≤ laneEmdenN3Radius →
+        y ≤ laneEmdenN3Radius →
+        x < delta →
+        y < delta →
+          |laneEmdenN3OriginalFlux theta x -
+            laneEmdenN3OriginalFlux theta y|
+            < 1 := by
+
+  exact
+    laneEmdenN3OriginalFlux_cauchy_right
+      theta hlocal hsecond heq
+      1 (by norm_num)
+
+/-!
+------------------------------------------------------------
+Section 15.7.75.4:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3OriginalFlux_local_abs_sub_le_abs_sub
+
+#check laneEmdenN3OriginalFlux_cauchy_right
+
+#check laneEmdenN3OriginalFlux_cauchy_right_unit
+
+/-!
+============================================================
+Section 15.7.75: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3OriginalFlux_local_abs_sub_le_abs_sub
+
+  laneEmdenN3OriginalFlux_cauchy_right
+
+  laneEmdenN3OriginalFlux_cauchy_right_unit
+
+MATHEMATICAL SCOPE:
+
+  The original radial flux
+  satisfies a punctured
+  right-hand Cauchy criterion.
+
+  The proof uses the positive
+  interval Lipschitz estimate.
+
+  No central flux continuity
+  assumption is used.
+
+  No integrated flux identity
+  is used.
+
+IMPORTANT LIMITATION:
+
+  The Cauchy criterion has
+  been established only on
+  the verified positive interval.
+
+  A finite right-hand limit
+  has not yet been constructed.
+
+  The value of that limit
+  remains unknown.
+
+FORMAL_OPEN:
+
+  Construct the finite right
+  limit using real completeness.
+
+  Prove that the limit is zero.
+
+  Recover central flux right
+  continuity.
+
+  Remove the corresponding
+  weak-interface assumption.
+
+  Remove interior bridge
+  regularity.
+
+  Unrestricted local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
