@@ -38699,5 +38699,416 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.82:
+Doubling-Radius Function Difference Estimates
+============================================================
+
+Purpose:
+
+Convert inverse-square derivative
+bounds into quantitative
+doubling-radius estimates.
+
+Main targets:
+
+  L > 0:
+    theta (2*x) - theta x > L/(8*x)
+
+  L < 0:
+    theta (2*x) - theta x < L/(8*x)
+
+The estimates are conditional
+on derivative bounds throughout
+the positive doubling interval.
+
+No integrated flux identity is used.
+
+No central flux continuity is assumed.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.82.1:
+Doubling Interval Geometry
+------------------------------------------------------------
+-/
+
+/--
+  Every point strictly between
+  x and 2*x is positive and
+  lies below 2*x.
+-/
+theorem laneEmdenN3_doubling_interval_geometry
+    (x z : ℝ)
+    (hx : 0 < x)
+    (hz : z ∈ Set.Ioo x (2 * x)) :
+
+    0 < z ∧ z < 2 * x := by
+
+  constructor
+
+  · linarith [hz.1]
+
+  · exact hz.2
+
+/-!
+------------------------------------------------------------
+Section 15.7.82.2:
+Positive Inverse-Square Comparison
+------------------------------------------------------------
+-/
+
+/--
+  On the doubling interval,
+  a positive inverse-square
+  lower bound implies a
+  uniform constant lower bound.
+-/
+theorem laneEmdenN3_positive_inverseSquare_doubling_bound
+    (x z L d : ℝ)
+    (hx : 0 < x)
+    (hz : z ∈ Set.Ioo x (2 * x))
+    (hL : 0 < L)
+    (hderiv : L / (2 * z ^ 2) < d) :
+
+    L / (8 * x ^ 2) < d := by
+
+  have hzpos : 0 < z :=
+    (laneEmdenN3_doubling_interval_geometry
+      x z hx hz).1
+
+  have hzlt : z < 2 * x := hz.2
+
+  have hx2 : 0 < x ^ 2 := by
+    positivity
+
+  have hz2 : 0 < z ^ 2 := by
+    positivity
+
+  have hdenx : 0 < 8 * x ^ 2 := by
+    positivity
+
+  have hdenz : 0 < 2 * z ^ 2 := by
+    positivity
+
+  have hsquare : z ^ 2 < 4 * x ^ 2 := by
+    nlinarith [sq_nonneg (2 * x - z)]
+
+  have hcompare :
+      L / (8 * x ^ 2) <
+        L / (2 * z ^ 2) := by
+
+    apply (div_lt_iff₀ hdenz).2
+
+    have hpositive :
+        0 < L * (4 * x ^ 2 - z ^ 2) := by
+      apply mul_pos hL
+      linarith
+
+    have hscaled :
+        L * z ^ 2 < L * (4 * x ^ 2) := by
+      nlinarith
+
+    have hquot :
+        L / (8 * x ^ 2) * (2 * z ^ 2)
+          < L := by
+
+      apply (div_lt_iff₀ hdenx).2
+
+      nlinarith [hscaled]
+
+    exact hquot
+
+  exact lt_trans hcompare hderiv
+
+/-!
+------------------------------------------------------------
+Section 15.7.82.3:
+Negative Inverse-Square Comparison
+------------------------------------------------------------
+-/
+
+/--
+  On the doubling interval,
+  a negative inverse-square
+  upper bound implies a
+  uniform constant upper bound.
+-/
+theorem laneEmdenN3_negative_inverseSquare_doubling_bound
+    (x z L d : ℝ)
+    (hx : 0 < x)
+    (hz : z ∈ Set.Ioo x (2 * x))
+    (hL : L < 0)
+    (hderiv : d < L / (2 * z ^ 2)) :
+
+    d < L / (8 * x ^ 2) := by
+
+  have hzpos : 0 < z :=
+    (laneEmdenN3_doubling_interval_geometry
+      x z hx hz).1
+
+  have hzlt : z < 2 * x := hz.2
+
+  have hx2 : 0 < x ^ 2 := by
+    positivity
+
+  have hz2 : 0 < z ^ 2 := by
+    positivity
+
+  have hdenx : 0 < 8 * x ^ 2 := by
+    positivity
+
+  have hdenz : 0 < 2 * z ^ 2 := by
+    positivity
+
+  have hsquare : z ^ 2 < 4 * x ^ 2 := by
+    nlinarith [sq_nonneg (2 * x - z)]
+
+  have hcompare :
+      L / (2 * z ^ 2) <
+        L / (8 * x ^ 2) := by
+
+    apply (div_lt_iff₀ hdenx).2
+
+    have hpositive :
+        0 < (-L) * (4 * x ^ 2 - z ^ 2) := by
+      apply mul_pos
+      · linarith
+      · linarith
+
+    have hscaled :
+        L * (4 * x ^ 2) < L * z ^ 2 := by
+      nlinarith
+
+    have hquot :
+        L / (2 * z ^ 2) * (8 * x ^ 2)
+          < L := by
+
+      apply (div_lt_iff₀ hdenz).2
+
+      nlinarith [hscaled]
+
+    exact hquot
+
+  exact lt_trans hderiv hcompare
+
+/-!
+------------------------------------------------------------
+Section 15.7.82.4:
+Positive Doubling-Radius Estimate
+------------------------------------------------------------
+-/
+
+/--
+  A positive inverse-square
+  derivative lower bound on
+  (x,2*x) implies a quantitative
+  function-value difference.
+-/
+theorem laneEmdenN3_theta_positive_doubling_estimate
+    (theta : ℝ → ℝ)
+    (x L : ℝ)
+    (hx : 0 < x)
+    (hL : 0 < L)
+    (hcont :
+      ContinuousOn theta (Set.Icc x (2 * x)))
+    (hdiff :
+      DifferentiableOn ℝ theta (Set.Ioo x (2 * x)))
+    (hbound :
+      ∀ z ∈ Set.Ioo x (2 * x),
+        L / (2 * z ^ 2) < deriv theta z) :
+
+    L / (8 * x) <
+      theta (2 * x) - theta x := by
+
+  have hxy : x < 2 * x := by
+    linarith
+
+  have hconstant :
+      ∀ z ∈ Set.Ioo x (2 * x),
+        L / (8 * x ^ 2) < deriv theta z := by
+
+    intro z hz
+
+    exact
+      laneEmdenN3_positive_inverseSquare_doubling_bound
+        x z L (deriv theta z)
+        hx hz hL (hbound z hz)
+
+  have hestimate :=
+    laneEmdenN3_theta_sub_gt_of_deriv_gt
+      theta x (2 * x)
+      (L / (8 * x ^ 2))
+      hxy hcont hdiff hconstant
+
+  have hxne : x ≠ 0 := ne_of_gt hx
+
+  have hsimplify :
+      (L / (8 * x ^ 2)) * (2 * x - x)
+        = L / (8 * x) := by
+
+    field_simp
+    ring
+
+  rw [hsimplify] at hestimate
+
+  exact hestimate
+
+/-!
+------------------------------------------------------------
+Section 15.7.82.5:
+Negative Doubling-Radius Estimate
+------------------------------------------------------------
+-/
+
+/--
+  A negative inverse-square
+  derivative upper bound on
+  (x,2*x) implies the
+  corresponding upper estimate
+  for the function-value difference.
+-/
+theorem laneEmdenN3_theta_negative_doubling_estimate
+    (theta : ℝ → ℝ)
+    (x L : ℝ)
+    (hx : 0 < x)
+    (hL : L < 0)
+    (hcont :
+      ContinuousOn theta (Set.Icc x (2 * x)))
+    (hdiff :
+      DifferentiableOn ℝ theta (Set.Ioo x (2 * x)))
+    (hbound :
+      ∀ z ∈ Set.Ioo x (2 * x),
+        deriv theta z < L / (2 * z ^ 2)) :
+
+    theta (2 * x) - theta x <
+      L / (8 * x) := by
+
+  have hxy : x < 2 * x := by
+    linarith
+
+  have hconstant :
+      ∀ z ∈ Set.Ioo x (2 * x),
+        deriv theta z < L / (8 * x ^ 2) := by
+
+    intro z hz
+
+    exact
+      laneEmdenN3_negative_inverseSquare_doubling_bound
+        x z L (deriv theta z)
+        hx hz hL (hbound z hz)
+
+  have hestimate :=
+    laneEmdenN3_theta_sub_lt_of_deriv_lt
+      theta x (2 * x)
+      (L / (8 * x ^ 2))
+      hxy hcont hdiff hconstant
+
+  have hxne : x ≠ 0 := ne_of_gt hx
+
+  have hsimplify :
+      (L / (8 * x ^ 2)) * (2 * x - x)
+        = L / (8 * x) := by
+
+    field_simp
+    ring
+
+  rw [hsimplify] at hestimate
+
+  exact hestimate
+
+/-!
+------------------------------------------------------------
+Section 15.7.82.6:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_doubling_interval_geometry
+
+#check laneEmdenN3_positive_inverseSquare_doubling_bound
+
+#check laneEmdenN3_negative_inverseSquare_doubling_bound
+
+#check laneEmdenN3_theta_positive_doubling_estimate
+
+#check laneEmdenN3_theta_negative_doubling_estimate
+
+/-!
+============================================================
+Section 15.7.82: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Doubling interval geometry.
+
+  Positive inverse-square comparison.
+
+  Negative inverse-square comparison.
+
+  Positive doubling-radius estimate.
+
+  Negative doubling-radius estimate.
+
+MATHEMATICAL SCOPE:
+
+  Positive nonzero flux-limit
+  derivative bounds imply
+
+    theta(2*x) - theta(x) > L/(8*x).
+
+  Negative nonzero flux-limit
+  derivative bounds imply
+
+    theta(2*x) - theta(x) < L/(8*x).
+
+  The results are conditional
+  on the required derivative
+  bounds and interval regularity.
+
+IMPORTANT LIMITATION:
+
+  This section does not yet
+  connect the eventual derivative
+  bounds from Section 15.7.80
+  to every point of a sufficiently
+  small doubling interval.
+
+  The contradiction with central
+  continuity remains open.
+
+FORMAL_OPEN:
+
+  Obtain a uniform doubling
+  interval from eventual bounds.
+
+  Extract theta continuity
+  from the local ODE solution.
+
+  Prove the finite flux limit
+  equals zero.
+
+  Recover central flux
+  right continuity.
+
+  Remove remaining bridge
+  regularity assumptions.
+
+  Unrestricted local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
