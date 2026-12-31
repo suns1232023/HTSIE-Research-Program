@@ -36183,5 +36183,306 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.73:
+Quantitative Positive Flux Derivative Control
+============================================================
+
+Purpose:
+
+Convert the previously established
+central source limit into explicit
+positive-radius derivative bounds.
+
+These bounds prepare the application
+of the mean value theorem and the
+Cauchy criterion at the singular center.
+
+No integrated flux identity is used.
+
+No central flux continuity is assumed.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.73.1:
+Local Source Bound
+------------------------------------------------------------
+-/
+
+/--
+  The Lane-Emden source is
+  arbitrarily small near zero.
+
+  This is a quantitative consequence
+  of the central source limit.
+-/
+theorem laneEmdenN3LocalODE_integrand_small_near_zero
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (M : ℝ)
+    (hM : 0 < M) :
+
+    ∃ delta : ℝ,
+      0 < delta ∧
+      ∀ x : ℝ,
+        |x| < delta →
+          |laneEmdenN3Integrand theta x| < M := by
+
+  have hcont :
+      ContinuousAt
+        (laneEmdenN3Integrand theta)
+        0 :=
+    laneEmdenN3LocalODE_integrand_continuousAt_zero
+      theta hlocal
+
+  have hzero :
+      laneEmdenN3Integrand theta 0 = 0 :=
+    laneEmdenN3Integrand_zero theta
+
+  have hevent :
+      ∀ᶠ x : ℝ in nhds (0 : ℝ),
+        |laneEmdenN3Integrand theta x| < M := by
+
+    have hopen :
+        Metric.ball (0 : ℝ) M ∈
+          nhds (0 : ℝ) :=
+      Metric.ball_mem_nhds hM
+
+    have h :=
+      hcont.eventually hopen
+
+    filter_upwards [h] with x hx
+
+    simpa [
+      Metric.mem_ball,
+      Real.dist_eq
+    ] using hx
+
+  obtain ⟨delta, hdelta, hsmall⟩ :=
+    (Metric.eventually_nhds_iff).mp hevent
+
+  refine ⟨delta, hdelta, ?_⟩
+
+  intro x hx
+
+  exact hsmall hx
+
+/-!
+------------------------------------------------------------
+Section 15.7.73.2:
+Positive Flux Derivative Bound
+------------------------------------------------------------
+-/
+
+/--
+  The actual derivative of the
+  original flux is arbitrarily
+  small at sufficiently small
+  positive radii.
+
+  Positive second-order regularity
+  and the expanded ODE remain
+  explicit assumptions.
+-/
+theorem laneEmdenN3OriginalFlux_deriv_small_near_zero
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (M : ℝ)
+    (hM : 0 < M) :
+
+    ∃ delta : ℝ,
+      0 < delta ∧
+      ∀ x : ℝ,
+        x ∈ Set.Ioc 0 laneEmdenN3Radius →
+        |x| < delta →
+          |deriv
+            (laneEmdenN3OriginalFlux theta) x| < M := by
+
+  obtain ⟨delta, hdelta, hsmall⟩ :=
+    laneEmdenN3LocalODE_integrand_small_near_zero
+      theta hlocal M hM
+
+  refine ⟨delta, hdelta, ?_⟩
+
+  intro x hx hxsmall
+
+  have hderiv :
+      deriv
+        (laneEmdenN3OriginalFlux theta) x =
+          -laneEmdenN3Integrand theta x :=
+
+    (laneEmdenN3OriginalFlux_positive_derivative_equation
+      theta hsecond heq x hx).deriv
+
+  rw [hderiv, abs_neg]
+
+  exact hsmall x hxsmall
+
+/-!
+------------------------------------------------------------
+Section 15.7.73.3:
+Fixed Unit Derivative Bound
+------------------------------------------------------------
+-/
+
+/--
+  In particular, the flux derivative
+  is bounded by one on a sufficiently
+  small positive interval.
+
+  This provides a convenient bound
+  for a later mean value argument.
+-/
+theorem laneEmdenN3OriginalFlux_deriv_lt_one_near_zero
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta) :
+
+    ∃ delta : ℝ,
+      0 < delta ∧
+      ∀ x : ℝ,
+        x ∈ Set.Ioc 0 laneEmdenN3Radius →
+        |x| < delta →
+          |deriv
+            (laneEmdenN3OriginalFlux theta) x| < 1 := by
+
+  exact
+    laneEmdenN3OriginalFlux_deriv_small_near_zero
+      theta hlocal hsecond heq
+      1 (by norm_num)
+
+/-!
+------------------------------------------------------------
+Section 15.7.73.4:
+Nonnegative Derivative Bound
+------------------------------------------------------------
+-/
+
+/--
+  Convert the strict derivative
+  estimate into a non-strict bound
+  suitable for later inequalities.
+-/
+theorem laneEmdenN3OriginalFlux_deriv_le_one_near_zero
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta) :
+
+    ∃ delta : ℝ,
+      0 < delta ∧
+      ∀ x : ℝ,
+        x ∈ Set.Ioc 0 laneEmdenN3Radius →
+        |x| < delta →
+          |deriv
+            (laneEmdenN3OriginalFlux theta) x| ≤ 1 := by
+
+  obtain ⟨delta, hdelta, hbound⟩ :=
+    laneEmdenN3OriginalFlux_deriv_lt_one_near_zero
+      theta hlocal hsecond heq
+
+  refine ⟨delta, hdelta, ?_⟩
+
+  intro x hx hxsmall
+
+  exact le_of_lt (hbound x hx hxsmall)
+
+/-!
+------------------------------------------------------------
+Section 15.7.73.5:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3LocalODE_integrand_small_near_zero
+
+#check laneEmdenN3OriginalFlux_deriv_small_near_zero
+
+#check laneEmdenN3OriginalFlux_deriv_lt_one_near_zero
+
+#check laneEmdenN3OriginalFlux_deriv_le_one_near_zero
+
+/-!
+============================================================
+Section 15.7.73: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3LocalODE_integrand_small_near_zero
+
+  laneEmdenN3OriginalFlux_deriv_small_near_zero
+
+  laneEmdenN3OriginalFlux_deriv_lt_one_near_zero
+
+  laneEmdenN3OriginalFlux_deriv_le_one_near_zero
+
+MATHEMATICAL SCOPE:
+
+  The Lane-Emden source is
+  arbitrarily small near zero.
+
+  Positive-radius flux derivatives
+  are arbitrarily small near zero.
+
+  A fixed local derivative bound
+  is available for the mean value
+  theorem.
+
+IMPORTANT LIMITATION:
+
+  The central flux limit is not
+  yet established.
+
+  This section provides the
+  quantitative derivative estimate
+  needed for that proof.
+
+FORMAL_OPEN:
+
+  Apply the mean value theorem
+  on positive-radius intervals.
+
+  Establish the Cauchy criterion
+  for the original flux.
+
+  Prove existence of the finite
+  central right limit.
+
+  Prove that the limit equals zero.
+
+  Remove central right continuity
+  from the weak flux assumptions.
+
+  Remove interior bridge regularity.
+
+  Unrestricted local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
