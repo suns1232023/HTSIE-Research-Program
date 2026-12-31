@@ -34489,5 +34489,489 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.68:
+Central Flux Limit from
+Positive-Radius Regularity
+============================================================
+
+Purpose:
+
+Separate central flux continuity
+from central flux differentiability.
+
+Main results:
+
+1. Define right-continuity of
+   the original flux at zero.
+2. Recover right-continuity from
+   local derivative boundedness.
+3. Recover right-continuity from
+   quadratic flux control.
+4. Recover right-continuity from
+   central derivative continuity.
+5. Recover right-continuity from
+   central second-order regularity.
+6. Establish the corresponding
+   right-hand flux limit.
+
+This section does not derive
+central flux continuity solely
+from the original ODE predicate.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.68.1:
+Right-Continuous Original Flux
+------------------------------------------------------------
+-/
+
+/--
+  The original flux is continuous
+  at zero from the nonnegative
+  radial direction.
+
+  [FORMAL_DEF]
+-/
+def LaneEmdenN3OriginalFluxRightContinuous
+    (theta : ℝ → ℝ) : Prop :=
+
+  ContinuousWithinAt
+    (laneEmdenN3OriginalFlux theta)
+    (Set.Ici 0)
+    0
+
+/-!
+------------------------------------------------------------
+Section 15.7.68.2:
+Central Flux Derivative Implies Right Continuity
+------------------------------------------------------------
+-/
+
+/--
+  A genuine central flux derivative
+  certificate implies right
+  continuity of the original flux.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3OriginalFlux_rightContinuous_of_hasDerivAtZero
+    (theta : ℝ → ℝ)
+    (hzero :
+      LaneEmdenN3OriginalFluxHasDerivAtZero theta) :
+
+    LaneEmdenN3OriginalFluxRightContinuous theta := by
+
+  exact hzero.continuousAt.continuousWithinAt
+
+/-!
+------------------------------------------------------------
+Section 15.7.68.3:
+Local Derivative Boundedness Implies Right Continuity
+------------------------------------------------------------
+-/
+
+/--
+  Local boundedness of deriv theta
+  implies right continuity of
+  the original flux at zero.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3OriginalFlux_rightContinuous_of_locallyBounded
+    (theta : ℝ → ℝ)
+    (hbounded :
+      LaneEmdenN3DerivLocallyBoundedAtZero theta) :
+
+    LaneEmdenN3OriginalFluxRightContinuous theta := by
+
+  have hzero :=
+    laneEmdenN3OriginalFlux_hasDerivAt_zero_of_locallyBounded
+      theta hbounded
+
+  exact
+    laneEmdenN3OriginalFlux_rightContinuous_of_hasDerivAtZero
+      theta hzero
+
+/-!
+------------------------------------------------------------
+Section 15.7.68.4:
+Quadratic Flux Control Implies Right Continuity
+------------------------------------------------------------
+-/
+
+/--
+  Quadratic flux control implies
+  right continuity of the
+  original flux at zero.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3OriginalFlux_rightContinuous_of_quadraticBound
+    (theta : ℝ → ℝ)
+    (hquadratic :
+      LaneEmdenN3OriginalFluxQuadraticBoundAtZero theta) :
+
+    LaneEmdenN3OriginalFluxRightContinuous theta := by
+
+  have hbounded :=
+    laneEmdenN3_fluxQuadratic_implies_derivLocallyBounded
+      theta hquadratic
+
+  exact
+    laneEmdenN3OriginalFlux_rightContinuous_of_locallyBounded
+      theta hbounded
+
+/-!
+------------------------------------------------------------
+Section 15.7.68.5:
+Central Derivative Continuity Implies Flux Right Continuity
+------------------------------------------------------------
+-/
+
+/--
+  Continuity of deriv theta at
+  zero implies right continuity
+  of the original flux.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3OriginalFlux_rightContinuous_of_derivContinuous
+    (theta : ℝ → ℝ)
+    (hcont :
+      LaneEmdenN3CentralDerivContinuous theta) :
+
+    LaneEmdenN3OriginalFluxRightContinuous theta := by
+
+  have hbounded :=
+    laneEmdenN3CentralDerivContinuous_implies_locallyBounded
+      theta hcont
+
+  exact
+    laneEmdenN3OriginalFlux_rightContinuous_of_locallyBounded
+      theta hbounded
+
+/-!
+------------------------------------------------------------
+Section 15.7.68.6:
+Central Second Regularity Implies Flux Right Continuity
+------------------------------------------------------------
+-/
+
+/--
+  Central second-order regularity
+  implies right continuity of
+  the original flux.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3OriginalFlux_rightContinuous_of_secondRegular
+    (theta : ℝ → ℝ)
+    (hsecond :
+      LaneEmdenN3CentralSecondRegular theta) :
+
+    LaneEmdenN3OriginalFluxRightContinuous theta := by
+
+  have hcont :=
+    laneEmdenN3CentralSecondRegular_implies_derivContinuous
+      theta hsecond
+
+  exact
+    laneEmdenN3OriginalFlux_rightContinuous_of_derivContinuous
+      theta hcont
+
+/-!
+------------------------------------------------------------
+Section 15.7.68.7:
+Right-Hand Flux Limit
+------------------------------------------------------------
+-/
+
+/--
+  Right continuity implies that
+  the original flux tends to zero
+  as the radius approaches zero
+  from the positive side.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3OriginalFlux_tendsto_zero_right
+    (theta : ℝ → ℝ)
+    (hcont :
+      LaneEmdenN3OriginalFluxRightContinuous theta) :
+
+    Filter.Tendsto
+      (laneEmdenN3OriginalFlux theta)
+      (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+      (nhds (0 : ℝ)) := by
+
+  have hlimit :
+      Filter.Tendsto
+        (laneEmdenN3OriginalFlux theta)
+        (nhdsWithin (0 : ℝ) (Set.Ici 0))
+        (nhds (laneEmdenN3OriginalFlux theta 0)) :=
+    hcont
+
+  have hsub :
+      Set.Ioi (0 : ℝ) ⊆ Set.Ici 0 := by
+
+    intro x hx
+    exact le_of_lt hx
+
+  have hrestricted :=
+    hlimit.mono_left
+      (nhdsWithin_mono (0 : ℝ) hsub)
+
+  simpa [laneEmdenN3OriginalFlux_zero] using hrestricted
+
+/-!
+------------------------------------------------------------
+Section 15.7.68.8:
+Right-Hand Flux Limit from Local Boundedness
+------------------------------------------------------------
+-/
+
+/--
+  Local boundedness of deriv theta
+  provides the right-hand
+  zero-flux limit.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3OriginalFlux_tendsto_zero_right_of_locallyBounded
+    (theta : ℝ → ℝ)
+    (hbounded :
+      LaneEmdenN3DerivLocallyBoundedAtZero theta) :
+
+    Filter.Tendsto
+      (laneEmdenN3OriginalFlux theta)
+      (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+      (nhds (0 : ℝ)) := by
+
+  have hcont :=
+    laneEmdenN3OriginalFlux_rightContinuous_of_locallyBounded
+      theta hbounded
+
+  exact
+    laneEmdenN3OriginalFlux_tendsto_zero_right
+      theta hcont
+
+/-!
+------------------------------------------------------------
+Section 15.7.68.9:
+Right-Hand Flux Limit from Quadratic Control
+------------------------------------------------------------
+-/
+
+/--
+  Quadratic flux control provides
+  the right-hand zero-flux limit.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3OriginalFlux_tendsto_zero_right_of_quadraticBound
+    (theta : ℝ → ℝ)
+    (hquadratic :
+      LaneEmdenN3OriginalFluxQuadraticBoundAtZero theta) :
+
+    Filter.Tendsto
+      (laneEmdenN3OriginalFlux theta)
+      (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+      (nhds (0 : ℝ)) := by
+
+  have hcont :=
+    laneEmdenN3OriginalFlux_rightContinuous_of_quadraticBound
+      theta hquadratic
+
+  exact
+    laneEmdenN3OriginalFlux_tendsto_zero_right
+      theta hcont
+
+/-!
+------------------------------------------------------------
+Section 15.7.68.10:
+Positive Flux Derivative with Central Right Continuity
+------------------------------------------------------------
+-/
+
+/--
+  A weaker flux regularity
+  interface for future integration
+  arguments.
+
+  It requires:
+
+  1. Genuine flux derivative
+     certificates at positive radii.
+  2. Right continuity of the flux
+     at the singular center.
+
+  No central two-sided derivative
+  certificate is required.
+
+  [FORMAL_DEF]
+-/
+def LaneEmdenN3PositiveFluxRegularWithCentralLimit
+    (theta : ℝ → ℝ) : Prop :=
+
+  (∀ xi ∈ Set.Ioc 0 laneEmdenN3Radius,
+    HasDerivAt
+      (laneEmdenN3OriginalFlux theta)
+      (-laneEmdenN3Integrand theta xi)
+      xi) ∧
+
+  LaneEmdenN3OriginalFluxRightContinuous theta
+
+/-!
+------------------------------------------------------------
+Section 15.7.68.11:
+Construct the Weaker Flux Regularity Interface
+------------------------------------------------------------
+-/
+
+/--
+  Positive second-derivative
+  certificates, the expanded ODE,
+  and central right continuity
+  provide the weaker flux
+  regularity interface.
+
+  [FORMAL_PENDING_CI]
+-/
+theorem laneEmdenN3PositiveFluxRegularWithCentralLimit_of_secondRegular
+    (theta : ℝ → ℝ)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hcentral :
+      LaneEmdenN3OriginalFluxRightContinuous theta) :
+
+    LaneEmdenN3PositiveFluxRegularWithCentralLimit theta := by
+
+  constructor
+
+  · exact
+      laneEmdenN3OriginalFlux_hasDerivAt_positive
+        theta hsecond heq
+
+  · exact hcentral
+
+/-!
+------------------------------------------------------------
+Section 15.7.68.12:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check LaneEmdenN3OriginalFluxRightContinuous
+
+#check laneEmdenN3OriginalFlux_rightContinuous_of_hasDerivAtZero
+
+#check laneEmdenN3OriginalFlux_rightContinuous_of_locallyBounded
+
+#check laneEmdenN3OriginalFlux_rightContinuous_of_quadraticBound
+
+#check laneEmdenN3OriginalFlux_rightContinuous_of_derivContinuous
+
+#check laneEmdenN3OriginalFlux_rightContinuous_of_secondRegular
+
+#check laneEmdenN3OriginalFlux_tendsto_zero_right
+
+#check laneEmdenN3OriginalFlux_tendsto_zero_right_of_locallyBounded
+
+#check laneEmdenN3OriginalFlux_tendsto_zero_right_of_quadraticBound
+
+#check LaneEmdenN3PositiveFluxRegularWithCentralLimit
+
+#check laneEmdenN3PositiveFluxRegularWithCentralLimit_of_secondRegular
+
+/-!
+============================================================
+Section 15.7.68: Evidence Summary
+============================================================
+
+FORMAL_DEF:
+
+  LaneEmdenN3OriginalFluxRightContinuous
+
+  LaneEmdenN3PositiveFluxRegularWithCentralLimit
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3OriginalFlux_rightContinuous_of_hasDerivAtZero
+
+  laneEmdenN3OriginalFlux_rightContinuous_of_locallyBounded
+
+  laneEmdenN3OriginalFlux_rightContinuous_of_quadraticBound
+
+  laneEmdenN3OriginalFlux_rightContinuous_of_derivContinuous
+
+  laneEmdenN3OriginalFlux_rightContinuous_of_secondRegular
+
+  laneEmdenN3OriginalFlux_tendsto_zero_right
+
+  laneEmdenN3OriginalFlux_tendsto_zero_right_of_locallyBounded
+
+  laneEmdenN3OriginalFlux_tendsto_zero_right_of_quadraticBound
+
+  laneEmdenN3PositiveFluxRegularWithCentralLimit_of_secondRegular
+
+MATHEMATICAL SCOPE:
+
+  Central flux right continuity
+  is separated from central
+  flux differentiability.
+
+  Existing central regularity
+  conditions imply right
+  continuity of the flux.
+
+  Right continuity provides
+  the zero-flux right-hand limit.
+
+  A weaker flux regularity
+  interface is established.
+
+IMPORTANT LIMITATION:
+
+  Central flux right continuity
+  is not derived solely from
+  the original local ODE predicate.
+
+  The integrated flux identity
+  is not yet derived from this
+  weaker interface.
+
+  Unrestricted local ODE
+  uniqueness remains open.
+
+FORMAL_OPEN:
+
+  Integrate the positive-radius
+  flux equation using central
+  right continuity.
+
+  Derive central flux continuity
+  directly from weaker ODE data.
+
+  Remove remaining bridge
+  regularity assumptions.
+
+  Unrestricted local ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
