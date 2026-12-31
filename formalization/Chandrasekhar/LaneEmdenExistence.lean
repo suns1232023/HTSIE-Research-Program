@@ -37700,5 +37700,169 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.78:
+Existence of the Finite Central Flux Right Limit
+============================================================
+
+Purpose:
+
+Apply completeness of the real numbers
+to the Cauchy image filter established
+in Section 15.7.77.
+
+Main result:
+
+  There exists L : Real such that
+
+    Tendsto J_theta
+      (nhdsWithin 0 (Ioi 0))
+      (nhds L).
+
+No central flux continuity is assumed.
+
+No integrated flux identity is used.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.78.1:
+Finite Right-Hand Limit from Cauchy Filter
+------------------------------------------------------------
+-/
+
+/--
+  The original radial flux admits
+  a finite right-hand limit at zero.
+
+  The proof uses:
+
+  1. The Cauchy filter certificate
+     from Section 15.7.77.
+
+  2. Nontriviality of the positive
+     right-neighborhood filter.
+
+  3. Completeness of the real numbers.
+
+  The value of the limit is not
+  identified in this theorem.
+-/
+theorem laneEmdenN3OriginalFlux_exists_finite_right_limit
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hradius :
+      0 < laneEmdenN3Radius) :
+
+    ∃ L : ℝ,
+      Filter.Tendsto
+        (laneEmdenN3OriginalFlux theta)
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        (nhds L) := by
+
+  letI :
+      Filter.NeBot
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0)) :=
+    laneEmdenN3_positiveRightFilter_neBot
+
+  have hcauchy :
+      Cauchy
+        (LaneEmdenN3OriginalFluxRightFilter theta) :=
+    laneEmdenN3OriginalFlux_rightFilter_cauchy
+      theta hlocal hsecond heq hradius
+
+  change
+    Cauchy
+      (Filter.map
+        (laneEmdenN3OriginalFlux theta)
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0)))
+    at hcauchy
+
+  exact
+    (cauchy_map_iff_exists_tendsto).mp hcauchy
+
+/-!
+------------------------------------------------------------
+Section 15.7.78.2:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_positiveRightFilter_neBot
+
+#check laneEmdenN3OriginalFlux_rightFilter_cauchy
+
+#check cauchy_map_iff_exists_tendsto
+
+#check laneEmdenN3OriginalFlux_exists_finite_right_limit
+
+/-!
+============================================================
+Section 15.7.78: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3OriginalFlux_exists_finite_right_limit
+
+MATHEMATICAL SCOPE:
+
+  The original radial flux has
+  a finite right-hand limit
+  at the singular center.
+
+  The proof uses real completeness
+  and the established Cauchy
+  image filter.
+
+  No central flux continuity
+  assumption is used.
+
+  No integrated flux identity
+  is used.
+
+IMPORTANT LIMITATION:
+
+  The finite limit is established
+  only as an existential statement.
+
+  Its numerical value has not
+  yet been identified.
+
+  In particular, this section
+  does not prove that L = 0.
+
+FORMAL_OPEN:
+
+  Prove the finite right limit
+  equals zero.
+
+  Establish central right
+  continuity of the original flux.
+
+  Remove central flux continuity
+  from the weak-interface assumptions.
+
+  Remove interior bridge regularity.
+
+  Unrestricted local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
