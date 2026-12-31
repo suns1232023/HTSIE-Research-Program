@@ -37176,5 +37176,247 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.76:
+Unrestricted Local Cauchy Control
+for the Original Flux
+============================================================
+
+Purpose:
+
+Remove the explicit radius
+restriction from the local
+Cauchy criterion.
+
+The result is intended for
+the standard right-neighborhood
+filter at zero.
+
+The verified radius must be
+strictly positive.
+
+No integrated flux identity
+is used.
+
+No central flux continuity
+is assumed.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.76.1:
+Unrestricted Local Cauchy Criterion
+------------------------------------------------------------
+-/
+
+/--
+  The original flux satisfies
+  the local Cauchy criterion
+  for all sufficiently small
+  positive real radii.
+
+  The radius restriction is
+  absorbed into delta.
+-/
+theorem laneEmdenN3OriginalFlux_cauchy_right_unrestricted
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hradius :
+      0 < laneEmdenN3Radius) :
+
+    ∀ epsilon : ℝ,
+      0 < epsilon →
+      ∃ delta : ℝ,
+        0 < delta ∧
+        ∀ x y : ℝ,
+          0 < x →
+          0 < y →
+          x < delta →
+          y < delta →
+            |laneEmdenN3OriginalFlux theta x -
+              laneEmdenN3OriginalFlux theta y|
+              < epsilon := by
+
+  intro epsilon hepsilon
+
+  obtain ⟨delta0, hdelta0, hbound⟩ :=
+    laneEmdenN3OriginalFlux_cauchy_right
+      theta hlocal hsecond heq
+      epsilon hepsilon
+
+  let delta : ℝ :=
+    min delta0 laneEmdenN3Radius
+
+  have hdelta : 0 < delta := by
+    dsimp [delta]
+    exact lt_min hdelta0 hradius
+
+  refine ⟨delta, hdelta, ?_⟩
+
+  intro x y hx hy hxdelta hydelta
+
+  have hxdelta0 : x < delta0 := by
+    exact
+      lt_of_lt_of_le
+        hxdelta (min_le_left _ _)
+
+  have hydelta0 : y < delta0 := by
+    exact
+      lt_of_lt_of_le
+        hydelta (min_le_left _ _)
+
+  have hxradius :
+      x ≤ laneEmdenN3Radius := by
+
+    exact
+      le_of_lt
+        (lt_of_lt_of_le
+          hxdelta (min_le_right _ _))
+
+  have hyradius :
+      y ≤ laneEmdenN3Radius := by
+
+    exact
+      le_of_lt
+        (lt_of_lt_of_le
+          hydelta (min_le_right _ _))
+
+  exact
+    hbound x y hx hy
+      hxradius hyradius
+      hxdelta0 hydelta0
+
+/-!
+------------------------------------------------------------
+Section 15.7.76.2:
+Standard Right-Hand Cauchy Property
+------------------------------------------------------------
+-/
+
+/--
+  A convenient epsilon-delta
+  formulation of the Cauchy
+  property for the standard
+  positive right neighborhood.
+
+  This is the precise input
+  for the subsequent
+  completeness argument.
+-/
+theorem laneEmdenN3OriginalFlux_cauchy_right_standard
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hradius :
+      0 < laneEmdenN3Radius) :
+
+    ∀ epsilon : ℝ,
+      0 < epsilon →
+      ∃ delta : ℝ,
+        0 < delta ∧
+        ∀ x y : ℝ,
+          x ∈ Set.Ioo 0 delta →
+          y ∈ Set.Ioo 0 delta →
+            |laneEmdenN3OriginalFlux theta x -
+              laneEmdenN3OriginalFlux theta y|
+              < epsilon := by
+
+  intro epsilon hepsilon
+
+  obtain ⟨delta, hdelta, hbound⟩ :=
+    laneEmdenN3OriginalFlux_cauchy_right_unrestricted
+      theta hlocal hsecond heq
+      hradius epsilon hepsilon
+
+  refine ⟨delta, hdelta, ?_⟩
+
+  intro x y hx hy
+
+  exact
+    hbound x y
+      hx.1 hy.1
+      hx.2 hy.2
+
+/-!
+------------------------------------------------------------
+Section 15.7.76.3:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3OriginalFlux_cauchy_right_unrestricted
+
+#check laneEmdenN3OriginalFlux_cauchy_right_standard
+
+/-!
+============================================================
+Section 15.7.76: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3OriginalFlux_cauchy_right_unrestricted
+
+  laneEmdenN3OriginalFlux_cauchy_right_standard
+
+MATHEMATICAL SCOPE:
+
+  The original flux satisfies
+  the standard punctured
+  right-hand Cauchy criterion.
+
+  The explicit radius restriction
+  has been absorbed into delta.
+
+  The verified radius is
+  required to be positive.
+
+IMPORTANT LIMITATION:
+
+  The finite right-hand limit
+  has not yet been constructed
+  as a Lean Tendsto theorem.
+
+  The completeness step remains
+  to be formalized.
+
+FORMAL_OPEN:
+
+  Convert the epsilon-delta
+  criterion into a Cauchy filter.
+
+  Apply completeness of real numbers.
+
+  Construct the finite right limit.
+
+  Prove the limit equals zero.
+
+  Recover central right continuity.
+
+  Remove interior bridge regularity.
+
+  Unrestricted local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
