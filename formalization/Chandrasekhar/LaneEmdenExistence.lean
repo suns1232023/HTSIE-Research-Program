@@ -39110,5 +39110,407 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.83:
+Uniform Doubling-Radius Estimates
+Near the Singular Center
+============================================================
+
+Purpose:
+
+Extend the doubling-radius estimates
+from Section 15.7.82 to every
+sufficiently small positive radius.
+
+The derivative bounds are assumed
+uniformly on a punctured interval.
+
+The proof does not assume central
+flux continuity or an integrated
+flux identity.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.83.1:
+Doubling Interval Inclusion
+------------------------------------------------------------
+-/
+
+/--
+  If 0 < 2*x < delta, then every
+  point in (x,2*x) belongs to
+  the punctured interval (0,delta).
+-/
+theorem laneEmdenN3_doubling_interval_within_delta
+    (x z delta : ℝ)
+    (hx : 0 < x)
+    (hdelta : 2 * x < delta)
+    (hz : z ∈ Set.Ioo x (2 * x)) :
+
+    0 < z ∧ z < delta := by
+
+  constructor
+
+  · exact lt_trans hx hz.1
+
+  · exact lt_trans hz.2 hdelta
+
+/-!
+------------------------------------------------------------
+Section 15.7.83.2:
+Positive Uniform Doubling Estimate
+------------------------------------------------------------
+-/
+
+/--
+  A uniform positive inverse-square
+  derivative lower bound near zero
+  implies the doubling estimate
+  for every sufficiently small x.
+
+  Regularity is supplied on each
+  relevant closed and open interval.
+-/
+theorem laneEmdenN3_theta_uniform_positive_doubling
+    (theta : ℝ → ℝ)
+    (L delta : ℝ)
+    (hL : 0 < L)
+    (hdelta : 0 < delta)
+    (hderiv :
+      ∀ z : ℝ,
+        0 < z →
+        z < delta →
+          L / (2 * z ^ 2) < deriv theta z)
+    (hcont :
+      ∀ x : ℝ,
+        0 < x →
+        2 * x < delta →
+          ContinuousOn theta
+            (Set.Icc x (2 * x)))
+    (hdiff :
+      ∀ x : ℝ,
+        0 < x →
+        2 * x < delta →
+          DifferentiableOn ℝ theta
+            (Set.Ioo x (2 * x))) :
+
+    ∀ x : ℝ,
+      0 < x →
+      2 * x < delta →
+        L / (8 * x) <
+          theta (2 * x) - theta x := by
+
+  intro x hx hxdelta
+
+  have hlocal :
+      ∀ z ∈ Set.Ioo x (2 * x),
+        L / (2 * z ^ 2) < deriv theta z := by
+
+    intro z hz
+
+    obtain ⟨hzpos, hzdelta⟩ :=
+      laneEmdenN3_doubling_interval_within_delta
+        x z delta hx hxdelta hz
+
+    exact hderiv z hzpos hzdelta
+
+  exact
+    laneEmdenN3_theta_positive_doubling_estimate
+      theta x L
+      hx hL
+      (hcont x hx hxdelta)
+      (hdiff x hx hxdelta)
+      hlocal
+
+/-!
+------------------------------------------------------------
+Section 15.7.83.3:
+Negative Uniform Doubling Estimate
+------------------------------------------------------------
+-/
+
+/--
+  A uniform negative inverse-square
+  derivative upper bound near zero
+  implies the corresponding
+  doubling estimate.
+-/
+theorem laneEmdenN3_theta_uniform_negative_doubling
+    (theta : ℝ → ℝ)
+    (L delta : ℝ)
+    (hL : L < 0)
+    (hdelta : 0 < delta)
+    (hderiv :
+      ∀ z : ℝ,
+        0 < z →
+        z < delta →
+          deriv theta z < L / (2 * z ^ 2))
+    (hcont :
+      ∀ x : ℝ,
+        0 < x →
+        2 * x < delta →
+          ContinuousOn theta
+            (Set.Icc x (2 * x)))
+    (hdiff :
+      ∀ x : ℝ,
+        0 < x →
+        2 * x < delta →
+          DifferentiableOn ℝ theta
+            (Set.Ioo x (2 * x))) :
+
+    ∀ x : ℝ,
+      0 < x →
+      2 * x < delta →
+        theta (2 * x) - theta x <
+          L / (8 * x) := by
+
+  intro x hx hxdelta
+
+  have hlocal :
+      ∀ z ∈ Set.Ioo x (2 * x),
+        deriv theta z < L / (2 * z ^ 2) := by
+
+    intro z hz
+
+    obtain ⟨hzpos, hzdelta⟩ :=
+      laneEmdenN3_doubling_interval_within_delta
+        x z delta hx hxdelta hz
+
+    exact hderiv z hzpos hzdelta
+
+  exact
+    laneEmdenN3_theta_negative_doubling_estimate
+      theta x L
+      hx hL
+      (hcont x hx hxdelta)
+      (hdiff x hx hxdelta)
+      hlocal
+
+/-!
+------------------------------------------------------------
+Section 15.7.83.4:
+Positive Estimate with Radius Restriction
+------------------------------------------------------------
+-/
+
+/--
+  A radius-restricted form of the
+  positive doubling estimate.
+
+  The interval is required to lie
+  inside the verified positive
+  Lane-Emden radius.
+-/
+theorem laneEmdenN3_theta_uniform_positive_doubling_on_radius
+    (theta : ℝ → ℝ)
+    (L delta : ℝ)
+    (hL : 0 < L)
+    (hdelta : 0 < delta)
+    (hderiv :
+      ∀ z : ℝ,
+        0 < z →
+        z < delta →
+          L / (2 * z ^ 2) < deriv theta z)
+    (hcont :
+      ∀ x : ℝ,
+        0 < x →
+        2 * x < delta →
+        2 * x ≤ laneEmdenN3Radius →
+          ContinuousOn theta
+            (Set.Icc x (2 * x)))
+    (hdiff :
+      ∀ x : ℝ,
+        0 < x →
+        2 * x < delta →
+        2 * x ≤ laneEmdenN3Radius →
+          DifferentiableOn ℝ theta
+            (Set.Ioo x (2 * x))) :
+
+    ∀ x : ℝ,
+      0 < x →
+      2 * x < delta →
+      2 * x ≤ laneEmdenN3Radius →
+        L / (8 * x) <
+          theta (2 * x) - theta x := by
+
+  intro x hx hxdelta hxradius
+
+  have hlocal :
+      ∀ z ∈ Set.Ioo x (2 * x),
+        L / (2 * z ^ 2) < deriv theta z := by
+
+    intro z hz
+
+    obtain ⟨hzpos, hzdelta⟩ :=
+      laneEmdenN3_doubling_interval_within_delta
+        x z delta hx hxdelta hz
+
+    exact hderiv z hzpos hzdelta
+
+  exact
+    laneEmdenN3_theta_positive_doubling_estimate
+      theta x L hx hL
+      (hcont x hx hxdelta hxradius)
+      (hdiff x hx hxdelta hxradius)
+      hlocal
+
+/-!
+------------------------------------------------------------
+Section 15.7.83.5:
+Negative Estimate with Radius Restriction
+------------------------------------------------------------
+-/
+
+/--
+  The corresponding radius-restricted
+  negative doubling estimate.
+-/
+theorem laneEmdenN3_theta_uniform_negative_doubling_on_radius
+    (theta : ℝ → ℝ)
+    (L delta : ℝ)
+    (hL : L < 0)
+    (hdelta : 0 < delta)
+    (hderiv :
+      ∀ z : ℝ,
+        0 < z →
+        z < delta →
+          deriv theta z < L / (2 * z ^ 2))
+    (hcont :
+      ∀ x : ℝ,
+        0 < x →
+        2 * x < delta →
+        2 * x ≤ laneEmdenN3Radius →
+          ContinuousOn theta
+            (Set.Icc x (2 * x)))
+    (hdiff :
+      ∀ x : ℝ,
+        0 < x →
+        2 * x < delta →
+        2 * x ≤ laneEmdenN3Radius →
+          DifferentiableOn ℝ theta
+            (Set.Ioo x (2 * x))) :
+
+    ∀ x : ℝ,
+      0 < x →
+      2 * x < delta →
+      2 * x ≤ laneEmdenN3Radius →
+        theta (2 * x) - theta x <
+          L / (8 * x) := by
+
+  intro x hx hxdelta hxradius
+
+  have hlocal :
+      ∀ z ∈ Set.Ioo x (2 * x),
+        deriv theta z < L / (2 * z ^ 2) := by
+
+    intro z hz
+
+    obtain ⟨hzpos, hzdelta⟩ :=
+      laneEmdenN3_doubling_interval_within_delta
+        x z delta hx hxdelta hz
+
+    exact hderiv z hzpos hzdelta
+
+  exact
+    laneEmdenN3_theta_negative_doubling_estimate
+      theta x L hx hL
+      (hcont x hx hxdelta hxradius)
+      (hdiff x hx hxdelta hxradius)
+      hlocal
+
+/-!
+------------------------------------------------------------
+Section 15.7.83.6:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_doubling_interval_within_delta
+
+#check laneEmdenN3_theta_uniform_positive_doubling
+
+#check laneEmdenN3_theta_uniform_negative_doubling
+
+#check laneEmdenN3_theta_uniform_positive_doubling_on_radius
+
+#check laneEmdenN3_theta_uniform_negative_doubling_on_radius
+
+/-!
+============================================================
+Section 15.7.83: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Doubling interval inclusion.
+
+  Uniform positive doubling estimate.
+
+  Uniform negative doubling estimate.
+
+  Radius-restricted positive estimate.
+
+  Radius-restricted negative estimate.
+
+MATHEMATICAL SCOPE:
+
+  Uniform inverse-square derivative
+  bounds near zero imply doubling
+  estimates for all sufficiently
+  small positive radii.
+
+  The radius-restricted versions
+  remain inside the verified
+  Lane-Emden interval.
+
+IMPORTANT LIMITATION:
+
+  The uniform derivative bounds
+  remain explicit assumptions.
+
+  They have not yet been derived
+  from the eventual filter bounds
+  of Section 15.7.80.
+
+  Central continuity of theta
+  has not yet been connected.
+
+  The finite flux limit has not
+  yet been proved equal to zero.
+
+FORMAL_OPEN:
+
+  Extract local derivative bounds
+  from the right-neighborhood filter.
+
+  Connect positive-radius
+  differentiability and continuity.
+
+  Derive the contradiction with
+  central continuity.
+
+  Prove L = 0.
+
+  Recover central flux
+  right continuity.
+
+  Remove remaining bridge
+  regularity assumptions.
+
+  Unrestricted local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
