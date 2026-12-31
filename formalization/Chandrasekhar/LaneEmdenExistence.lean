@@ -42361,5 +42361,260 @@ FORMAL_OP*N:
 *No sorry or additional axioms.
 -/
 *
+
+/-!
+============================================================
+Section 15.7.93:
+Canonical Central Flux Right Continuity
+============================================================
+
+Purpose:
+
+Convert the previously established
+right-hand central flux limit into
+right continuity at the center.
+
+The proof uses:
+
+1. The original flux vanishes at zero.
+
+2. The original flux tends to zero
+   from the strictly positive side.
+
+3. The Mathlib equivalence between
+   right continuity on Ioi and Ici.
+
+No additional regularity assumptions.
+
+No right-endpoint differentiability
+assumption.
+
+No integrated flux identity
+for arbitrary ODE solutions.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.93.1:
+General Right-Limit-to-Continuity Bridge
+------------------------------------------------------------
+-/
+
+/--
+  If the original radial flux tends
+  to zero from the positive side,
+  then it is right-continuous at zero.
+
+  This uses the already established
+  identity that the original flux
+  vanishes at zero.
+-/
+theorem laneEmdenN3OriginalFlux_rightContinuous_of_tendsto_zero
+    (theta : ℝ → ℝ)
+    (hlim :
+      Filter.Tendsto
+        (laneEmdenN3OriginalFlux theta)
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        (nhds 0)) :
+
+    LaneEmdenN3OriginalFluxRightContinuous theta := by
+
+  have hrightOpen :
+      ContinuousWithinAt
+        (laneEmdenN3OriginalFlux theta)
+        (Set.Ioi 0)
+        0 := by
+
+    change
+      Filter.Tendsto
+        (laneEmdenN3OriginalFlux theta)
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        (nhds
+          (laneEmdenN3OriginalFlux theta 0))
+
+    simpa only [laneEmdenN3OriginalFlux_zero] using hlim
+
+  have hrightClosed :
+      ContinuousWithinAt
+        (laneEmdenN3OriginalFlux theta)
+        (Set.Ici 0)
+        0 :=
+    (continuousWithinAt_Ioi_iff_Ici).mp hrightOpen
+
+  exact hrightClosed
+
+/-!
+------------------------------------------------------------
+Section 15.7.93.2:
+Canonical Central Flux Right Continuity
+------------------------------------------------------------
+-/
+
+/--
+  The original radial flux of the
+  canonical Lane-Emden solution is
+  right-continuous at the center.
+
+  This conclusion is obtained
+  directly from the canonical
+  right-limit theorem established
+  in Section 15.7.92.
+-/
+theorem laneEmdenN3RealSolution_originalFlux_rightContinuous :
+
+    LaneEmdenN3OriginalFluxRightContinuous
+      laneEmdenN3RealSolution := by
+
+  exact
+    laneEmdenN3OriginalFlux_rightContinuous_of_tendsto_zero
+      laneEmdenN3RealSolution
+      laneEmdenN3RealSolution_originalFlux_tendsto_zero_right
+
+/-!
+------------------------------------------------------------
+Section 15.7.93.3:
+Explicit Canonical Right Continuity
+------------------------------------------------------------
+-/
+
+/--
+  Expanded statement of canonical
+  central flux right continuity.
+
+  The original flux is continuous
+  at zero relative to the closed
+  nonnegative half-line.
+-/
+theorem laneEmdenN3RealSolution_originalFlux_continuousWithinAt_zero :
+
+    ContinuousWithinAt
+      (laneEmdenN3OriginalFlux
+        laneEmdenN3RealSolution)
+      (Set.Ici 0)
+      0 := by
+
+  exact
+    laneEmdenN3RealSolution_originalFlux_rightContinuous
+
+/-!
+------------------------------------------------------------
+Section 15.7.93.4:
+Canonical Right Continuity on the Open Side
+------------------------------------------------------------
+-/
+
+/--
+  The canonical original flux is
+  also continuous at zero relative
+  to the strictly positive half-line.
+
+  This is the equivalent open-side
+  formulation of right continuity.
+-/
+theorem laneEmdenN3RealSolution_originalFlux_continuousWithinAt_positive :
+
+    ContinuousWithinAt
+      (laneEmdenN3OriginalFlux
+        laneEmdenN3RealSolution)
+      (Set.Ioi 0)
+      0 := by
+
+  exact
+    (continuousWithinAt_Ioi_iff_Ici).mpr
+      laneEmdenN3RealSolution_originalFlux_continuousWithinAt_zero
+
+/-!
+------------------------------------------------------------
+Section 15.7.93.5:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3OriginalFlux_zero
+
+#check continuousWithinAt_Ioi_iff_Ici
+
+#check laneEmdenN3RealSolution_originalFlux_tendsto_zero_right
+
+#check laneEmdenN3OriginalFlux_rightContinuous_of_tendsto_zero
+
+#check laneEmdenN3RealSolution_originalFlux_rightContinuous
+
+#check laneEmdenN3RealSolution_originalFlux_continuousWithinAt_zero
+
+#check laneEmdenN3RealSolution_originalFlux_continuousWithinAt_positive
+
+#print axioms
+  laneEmdenN3RealSolution_originalFlux_rightContinuous
+
+/-!
+============================================================
+Section 15.7.93: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  General bridge from a zero
+  right-hand flux limit to
+  right continuity.
+
+  Canonical original flux
+  right continuity at zero.
+
+  Explicit continuity on Ici.
+
+  Equivalent continuity on Ioi.
+
+MATHEMATICAL SCOPE:
+
+  For the canonical solution,
+  the original radial flux
+  satisfies:
+
+    J_theta(0) = 0
+
+    lim x -> 0+ J_theta(x) = 0
+
+  Therefore:
+
+    ContinuousWithinAt
+      J_theta (Set.Ici 0) 0
+
+IMPORTANT LIMITATION:
+
+  The general bridge requires
+  a right-hand limit hypothesis.
+
+  It does not prove that every
+  local ODE solution satisfies
+  that hypothesis.
+
+  The canonical conclusion
+  applies to the constructed
+  Lane-Emden solution.
+
+FORMAL_OPEN:
+
+  Extend central flux regularity
+  to arbitrary local ODE solutions.
+
+  Audit remaining assumptions
+  in the ODE-to-integral bridge.
+
+  Remove redundant bridge
+  regularity assumptions.
+
+  Unrestricted local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
