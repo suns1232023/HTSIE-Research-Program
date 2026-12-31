@@ -41227,5 +41227,293 @@ FORMAL_OPEN:
 No sorry or additional axioms.
 -/
 
+/-!
+============================================================
+Section 15.7.89:
+Positive First-Order Regularity
+and Central Flux Right Limit
+============================================================
+
+Purpose:
+
+Connect positive-radius HasDerivAt
+regularity to differentiability.
+
+Reuse the reduced-assumption
+central flux limit theorem.
+
+This section does not assume
+central flux continuity.
+
+No integrated flux identity is used.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.89.1:
+Positive HasDerivAt Implies DifferentiableAt
+------------------------------------------------------------
+-/
+
+/--
+  If theta has its stated derivative
+  at every positive radius in the
+  verified interval, then theta
+  is differentiable there.
+-/
+theorem laneEmdenN3_theta_positiveDifferentiable_of_hasDerivAt
+    (theta : ℝ → ℝ)
+    (hfirst :
+      ∀ z ∈ Set.Ioc 0 laneEmdenN3Radius,
+        HasDerivAt theta (deriv theta z) z) :
+
+    ∀ z ∈ Set.Ioc 0 laneEmdenN3Radius,
+      DifferentiableAt ℝ theta z := by
+
+  intro z hz
+
+  exact (hfirst z hz).differentiableAt
+
+/-!
+------------------------------------------------------------
+Section 15.7.89.2:
+Positive HasDerivAt Gives Interval Regularity
+------------------------------------------------------------
+-/
+
+/--
+  Positive-radius HasDerivAt
+  regularity supplies continuity
+  and differentiability on every
+  verified positive interval.
+-/
+theorem laneEmdenN3_theta_intervalRegular_of_hasDerivAt
+    (theta : ℝ → ℝ)
+    (hfirst :
+      ∀ z ∈ Set.Ioc 0 laneEmdenN3Radius,
+        HasDerivAt theta (deriv theta z) z) :
+
+    ∀ x y : ℝ,
+      0 < x →
+      x < y →
+      y ≤ laneEmdenN3Radius →
+        ContinuousOn theta (Set.Icc x y) ∧
+        DifferentiableOn ℝ theta (Set.Ioo x y) := by
+
+  have hderiv :
+      ∀ z ∈ Set.Ioc 0 laneEmdenN3Radius,
+        DifferentiableAt ℝ theta z :=
+    laneEmdenN3_theta_positiveDifferentiable_of_hasDerivAt
+      theta hfirst
+
+  exact
+    laneEmdenN3_theta_intervalRegular_of_positiveDifferentiable
+      theta hderiv
+
+/-!
+------------------------------------------------------------
+Section 15.7.89.3:
+Central Flux Right Limit from First-Order Regularity
+------------------------------------------------------------
+-/
+
+/--
+  The original radial flux
+  converges to zero from the
+  positive side.
+
+  Positive interval regularity
+  is derived from HasDerivAt.
+
+  The central continuity and
+  first-order regularity assumptions
+  remain explicit.
+-/
+theorem laneEmdenN3OriginalFlux_tendsto_zero_right_of_hasDerivAt
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hradius :
+      0 < laneEmdenN3Radius)
+    (hcentral :
+      ContinuousAt theta 0)
+    (hfirst :
+      ∀ z ∈ Set.Ioc 0 laneEmdenN3Radius,
+        HasDerivAt theta (deriv theta z) z) :
+
+    Filter.Tendsto
+      (laneEmdenN3OriginalFlux theta)
+      (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+      (nhds 0) := by
+
+  have hderiv :
+      ∀ z ∈ Set.Ioc 0 laneEmdenN3Radius,
+        DifferentiableAt ℝ theta z :=
+    laneEmdenN3_theta_positiveDifferentiable_of_hasDerivAt
+      theta hfirst
+
+  exact
+    laneEmdenN3OriginalFlux_tendsto_zero_right_reduced
+      theta hlocal hsecond heq
+      hradius hcentral hderiv
+
+/-!
+------------------------------------------------------------
+Section 15.7.89.4:
+Combined First-Order Regularity Interface
+------------------------------------------------------------
+-/
+
+/--
+  Package the two remaining
+  regularity requirements into
+  one explicit proposition.
+
+  This is an interface definition,
+  not a proof that the requirements
+  follow from the local ODE.
+-/
+def LaneEmdenN3CenterAndPositiveFirstRegular
+    (theta : ℝ → ℝ) : Prop :=
+
+  ContinuousAt theta 0 ∧
+    ∀ z ∈ Set.Ioc 0 laneEmdenN3Radius,
+      HasDerivAt theta (deriv theta z) z
+
+/-!
+------------------------------------------------------------
+Section 15.7.89.5:
+Central Flux Limit Using Combined Interface
+------------------------------------------------------------
+-/
+
+/--
+  A convenient form of the
+  central flux right-limit theorem.
+
+  The remaining first-order
+  regularity requirements are
+  collected into one interface.
+-/
+theorem laneEmdenN3OriginalFlux_tendsto_zero_right_of_firstRegular
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hradius :
+      0 < laneEmdenN3Radius)
+    (hregular :
+      LaneEmdenN3CenterAndPositiveFirstRegular theta) :
+
+    Filter.Tendsto
+      (laneEmdenN3OriginalFlux theta)
+      (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+      (nhds 0) := by
+
+  exact
+    laneEmdenN3OriginalFlux_tendsto_zero_right_of_hasDerivAt
+      theta hlocal hsecond heq
+      hradius hregular.1 hregular.2
+
+/-!
+------------------------------------------------------------
+Section 15.7.89.6:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_theta_positiveDifferentiable_of_hasDerivAt
+
+#check laneEmdenN3_theta_intervalRegular_of_hasDerivAt
+
+#check laneEmdenN3OriginalFlux_tendsto_zero_right_of_hasDerivAt
+
+#check LaneEmdenN3CenterAndPositiveFirstRegular
+
+#check laneEmdenN3OriginalFlux_tendsto_zero_right_of_firstRegular
+
+/-!
+============================================================
+Section 15.7.89: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Positive HasDerivAt implies
+  DifferentiableAt.
+
+  Positive HasDerivAt implies
+  interval regularity.
+
+  Central flux right limit
+  under explicit first-order
+  regularity.
+
+  Combined first-order
+  regularity interface.
+
+MATHEMATICAL SCOPE:
+
+  Positive-radius HasDerivAt
+  regularity is sufficient for
+  the interval regularity needed
+  by the central flux limit proof.
+
+  The original flux converges
+  to zero from the positive side
+  under the stated assumptions.
+
+IMPORTANT LIMITATION:
+
+  The new combined interface
+  is not a weaker mathematical
+  assumption by itself.
+
+  The section does not prove
+  that hfirst follows from hsecond.
+
+  The section does not prove
+  that hcentral follows from hlocal.
+
+FORMAL_OPEN:
+
+  Audit the exact definition of
+  LaneEmdenN3PositiveSecondHasDerivAt.
+
+  Audit the exact definition of
+  IsLaneEmdenN3LocalODESolution.
+
+  Discharge first-order regularity
+  from existing hypotheses.
+
+  Discharge central continuity
+  from existing hypotheses.
+
+  Recover central flux
+  right continuity.
+
+  Remove remaining bridge
+  regularity assumptions.
+
+  Unrestricted local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
+
    
 end Chandrasekhar.LaneEmdenExistence
