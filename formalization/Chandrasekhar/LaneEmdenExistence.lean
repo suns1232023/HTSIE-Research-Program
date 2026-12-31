@@ -34973,5 +34973,316 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.69:
+Continuous Flux Bridge for FTC-2
+============================================================
+
+Purpose:
+
+Prepare the integrated flux identity
+using positive-radius derivatives
+and central right continuity.
+
+The central two-sided derivative
+is NOT assumed.
+
+This section establishes:
+
+1. Positive-radius flux continuity.
+2. Closed-interval flux continuity.
+3. The positive-radius derivative
+   interface needed by FTC-2.
+4. A precise statement of the
+   remaining integration objective.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.69.1:
+Positive-Radius Flux Continuity
+------------------------------------------------------------
+-/
+
+/--
+  Positive-radius derivative certificates
+  imply continuity at positive radii.
+-/
+theorem laneEmdenN3OriginalFlux_continuousAt_positive
+    (theta : ℝ → ℝ)
+    (hweak :
+      LaneEmdenN3PositiveFluxRegularWithCentralLimit theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioc 0 laneEmdenN3Radius) :
+
+    ContinuousAt
+      (laneEmdenN3OriginalFlux theta) x := by
+
+  exact (hweak.1 x hx).continuousAt
+
+/-!
+------------------------------------------------------------
+Section 15.7.69.2:
+Closed-Interval Flux Continuity
+------------------------------------------------------------
+-/
+
+/--
+  Positive-radius differentiability
+  and central right continuity
+  imply continuity of the original
+  flux throughout [0,r].
+
+  No central HasDerivAt certificate
+  is required.
+-/
+theorem laneEmdenN3OriginalFlux_continuousOn_Icc_of_weak
+    (theta : ℝ → ℝ)
+    (hweak :
+      LaneEmdenN3PositiveFluxRegularWithCentralLimit theta) :
+
+    ContinuousOn
+      (laneEmdenN3OriginalFlux theta)
+      (Set.Icc 0 laneEmdenN3Radius) := by
+
+  intro x hx
+
+  by_cases hxzero : x = 0
+
+  · subst x
+
+    have hsubset :
+        Set.Icc (0 : ℝ) laneEmdenN3Radius
+          ⊆ Set.Ici 0 := by
+
+      intro y hy
+      exact hy.1
+
+    exact
+      hweak.2.mono hsubset
+
+  · have hxpos : 0 < x := by
+      exact lt_of_le_of_ne hx.1 (Ne.symm hxzero)
+
+    have hxIoc :
+        x ∈ Set.Ioc 0 laneEmdenN3Radius :=
+      ⟨hxpos, hx.2⟩
+
+    have hcont :
+        ContinuousAt
+          (laneEmdenN3OriginalFlux theta) x :=
+      laneEmdenN3OriginalFlux_continuousAt_positive
+        theta hweak x hxIoc
+
+    exact hcont.continuousWithinAt
+
+/-!
+------------------------------------------------------------
+Section 15.7.69.3:
+Continuity on a Smaller Interval
+------------------------------------------------------------
+-/
+
+/--
+  The original flux is continuous
+  on every [0,xi] contained in
+  the verified radius.
+-/
+theorem laneEmdenN3OriginalFlux_continuousOn_initialInterval
+    (theta : ℝ → ℝ)
+    (hweak :
+      LaneEmdenN3PositiveFluxRegularWithCentralLimit theta)
+    (xi : ℝ)
+    (hxi :
+      xi ∈ Set.Icc 0 laneEmdenN3Radius) :
+
+    ContinuousOn
+      (laneEmdenN3OriginalFlux theta)
+      (Set.Icc 0 xi) := by
+
+  have hcont :=
+    laneEmdenN3OriginalFlux_continuousOn_Icc_of_weak
+      theta hweak
+
+  apply hcont.mono
+
+  intro x hx
+
+  exact ⟨hx.1, le_trans hx.2 hxi.2⟩
+
+/-!
+------------------------------------------------------------
+Section 15.7.69.4:
+Interior Flux Derivative
+------------------------------------------------------------
+-/
+
+/--
+  The weak flux interface supplies
+  the derivative equation on the
+  open interval (0,xi).
+-/
+theorem laneEmdenN3OriginalFlux_hasDerivAt_interior_of_weak
+    (theta : ℝ → ℝ)
+    (hweak :
+      LaneEmdenN3PositiveFluxRegularWithCentralLimit theta)
+    (xi x : ℝ)
+    (hxi :
+      xi ∈ Set.Icc 0 laneEmdenN3Radius)
+    (hx :
+      x ∈ Set.Ioo 0 xi) :
+
+    HasDerivAt
+      (laneEmdenN3OriginalFlux theta)
+      (-laneEmdenN3Integrand theta x)
+      x := by
+
+  have hxIoc :
+      x ∈ Set.Ioc 0 laneEmdenN3Radius := by
+
+    exact ⟨hx.1, le_trans (le_of_lt hx.2) hxi.2⟩
+
+  exact hweak.1 x hxIoc
+
+/-!
+------------------------------------------------------------
+Section 15.7.69.5:
+FTC-2 Hypothesis Package
+------------------------------------------------------------
+-/
+
+/--
+  Collect the two flux conditions
+  needed for the next FTC-2 step.
+
+  The source-term integrability
+  certificate is already available
+  from the earlier local ODE work.
+-/
+theorem laneEmdenN3OriginalFlux_FTC2_hypotheses
+    (theta : ℝ → ℝ)
+    (hweak :
+      LaneEmdenN3PositiveFluxRegularWithCentralLimit theta)
+    (xi : ℝ)
+    (hxi :
+      xi ∈ Set.Icc 0 laneEmdenN3Radius) :
+
+    ContinuousOn
+        (laneEmdenN3OriginalFlux theta)
+        (Set.Icc 0 xi)
+    ∧
+    (∀ x ∈ Set.Ioo 0 xi,
+      HasDerivAt
+        (laneEmdenN3OriginalFlux theta)
+        (-laneEmdenN3Integrand theta x)
+        x) := by
+
+  constructor
+
+  · exact
+      laneEmdenN3OriginalFlux_continuousOn_initialInterval
+        theta hweak xi hxi
+
+  · intro x hx
+
+    exact
+      laneEmdenN3OriginalFlux_hasDerivAt_interior_of_weak
+        theta hweak xi x hxi hx
+
+/-!
+------------------------------------------------------------
+Section 15.7.69.6:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3OriginalFlux_continuousAt_positive
+
+#check laneEmdenN3OriginalFlux_continuousOn_Icc_of_weak
+
+#check laneEmdenN3OriginalFlux_continuousOn_initialInterval
+
+#check laneEmdenN3OriginalFlux_hasDerivAt_interior_of_weak
+
+#check laneEmdenN3OriginalFlux_FTC2_hypotheses
+
+#check laneEmdenN3LocalODE_integrand_intervalIntegrable
+
+#check laneEmdenN3LocalODE_negativeSource_intervalIntegrable
+
+#check laneEmdenN3OriginalFlux_zero
+
+/-!
+============================================================
+Section 15.7.69: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Positive-radius flux continuity.
+
+  Closed-interval flux continuity.
+
+  Continuity on initial intervals.
+
+  Interior flux derivative.
+
+  FTC-2 hypothesis package.
+
+MATHEMATICAL SCOPE:
+
+  The original flux is continuous
+  on [0,r] under the weaker
+  regularity interface.
+
+  No two-sided central derivative
+  is required.
+
+  Positive-radius derivative
+  certificates remain available.
+
+  This prepares a direct FTC-2
+  proof of the flux identity.
+
+IMPORTANT LIMITATION:
+
+  The integrated flux identity
+  itself is not proved in this
+  section.
+
+  The FTC-2 application remains
+  an explicit next step.
+
+  Central right continuity is
+  still an assumption of the
+  weak regularity interface.
+
+FORMAL_OPEN:
+
+  Apply FTC-2 to the flux.
+
+  Derive the integrated flux identity.
+
+  Recover conditional uniqueness
+  from the weaker flux interface.
+
+  Derive central flux continuity
+  directly from the original ODE.
+
+  Unrestricted local ODE uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
