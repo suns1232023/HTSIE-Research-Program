@@ -41515,5 +41515,215 @@ FORMAL_OPEN:
 No sorry or additional axioms.
 -/
 
+/-!
+============================================================
+Section 15.7.90:
+Removing Redundant Central Continuity
+and Radius Positivity Assumptions
+============================================================
+
+Purpose:
+
+Derive central continuity directly
+from the existing local ODE predicate.
+
+Use the previously proved positive
+radius theorem.
+
+Reduce explicit assumptions in the
+central flux right-limit result.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.90.1:
+Central Continuity from Local ODE
+------------------------------------------------------------
+-/
+
+/--
+  The local ODE solution predicate
+  already includes global continuity.
+
+  Therefore central continuity
+  is not an independent assumption.
+-/
+theorem laneEmdenN3LocalODE_continuousAt_zero
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    ContinuousAt theta 0 := by
+
+  exact hlocal.1.continuousAt 0
+
+/-!
+------------------------------------------------------------
+Section 15.7.90.2:
+Central Flux Limit without hcentral or hradius
+------------------------------------------------------------
+-/
+
+/--
+  The original radial flux converges
+  to zero from the positive side.
+
+  Central continuity is derived
+  from the local ODE predicate.
+
+  Radius positivity is supplied
+  by the existing radius theorem.
+
+  Positive first-order regularity
+  remains explicit.
+-/
+theorem laneEmdenN3OriginalFlux_tendsto_zero_right_noCentralAssumption
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hfirst :
+      ∀ z ∈ Set.Ioc 0 laneEmdenN3Radius,
+        HasDerivAt theta (deriv theta z) z) :
+
+    Filter.Tendsto
+      (laneEmdenN3OriginalFlux theta)
+      (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+      (nhds 0) := by
+
+  have hcentral : ContinuousAt theta 0 :=
+    laneEmdenN3LocalODE_continuousAt_zero
+      theta hlocal
+
+  exact
+    laneEmdenN3OriginalFlux_tendsto_zero_right_of_hasDerivAt
+      theta
+      hlocal
+      hsecond
+      heq
+      laneEmdenN3Radius_pos
+      hcentral
+      hfirst
+
+/-!
+------------------------------------------------------------
+Section 15.7.90.3:
+Reduced First-Order Regularity Interface
+------------------------------------------------------------
+-/
+
+/--
+  Central continuity and radius
+  positivity are no longer part
+  of the theorem assumptions.
+
+  The remaining first-order
+  regularity is explicitly stated.
+-/
+theorem laneEmdenN3OriginalFlux_tendsto_zero_right_firstOrder
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hfirst :
+      ∀ z ∈ Set.Ioc 0 laneEmdenN3Radius,
+        HasDerivAt theta (deriv theta z) z) :
+
+    Filter.Tendsto
+      (laneEmdenN3OriginalFlux theta)
+      (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+      (nhds 0) := by
+
+  exact
+    laneEmdenN3OriginalFlux_tendsto_zero_right_noCentralAssumption
+      theta hlocal hsecond heq hfirst
+
+/-!
+------------------------------------------------------------
+Section 15.7.90.4:
+Dependency Audit
+------------------------------------------------------------
+-/
+
+#check IsLaneEmdenN3LocalODESolution
+
+#check laneEmdenN3Radius_pos
+
+#check laneEmdenN3LocalODE_continuousAt_zero
+
+#check laneEmdenN3OriginalFlux_tendsto_zero_right_noCentralAssumption
+
+#check laneEmdenN3OriginalFlux_tendsto_zero_right_firstOrder
+
+#check LaneEmdenN3PositiveSecondHasDerivAt
+
+#print LaneEmdenN3PositiveSecondHasDerivAt
+
+#print axioms
+  laneEmdenN3OriginalFlux_tendsto_zero_right_firstOrder
+
+/-!
+============================================================
+Section 15.7.90: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Central continuity from local ODE.
+
+  Right flux limit without an
+  independent central continuity
+  assumption.
+
+  Right flux limit without an
+  independent radius positivity
+  assumption.
+
+MATHEMATICAL SCOPE:
+
+  The original flux converges
+  to zero from the positive side
+  under the remaining explicit
+  positive-radius assumptions.
+
+IMPORTANT LIMITATION:
+
+  hfirst remains explicit.
+
+  The relationship between
+  hfirst and hsecond has not
+  yet been established.
+
+FORMAL_OPEN:
+
+  Discharge hfirst from existing
+  positive-radius regularity.
+
+  Establish central flux
+  right continuity.
+
+  Remove the corresponding
+  weak-interface assumption.
+
+  Remove remaining bridge regularity.
+
+  Unrestricted local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
