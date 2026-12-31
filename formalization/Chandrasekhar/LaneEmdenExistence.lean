@@ -38393,5 +38393,311 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.81:
+Derivative Bounds to Finite-Interval
+Function Estimates
+============================================================
+
+Purpose:
+
+Establish the mean value theorem
+for theta on positive intervals.
+
+Convert strict derivative bounds
+into strict function-value
+difference estimates.
+
+These results prepare the
+nonzero central flux limit
+contradiction.
+
+No integrated flux identity
+is used.
+
+No central flux continuity
+is assumed.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.81.1:
+Mean Value Theorem for Theta
+------------------------------------------------------------
+-/
+
+/--
+  A general mean value theorem
+  interface for theta.
+
+  The required continuity and
+  differentiability assumptions
+  are explicit.
+-/
+theorem laneEmdenN3_theta_exists_deriv_eq_slope
+    (theta : ℝ → ℝ)
+    (x y : ℝ)
+    (hxy : x < y)
+    (hcont :
+      ContinuousOn theta (Set.Icc x y))
+    (hdiff :
+      DifferentiableOn ℝ theta (Set.Ioo x y)) :
+
+    ∃ c ∈ Set.Ioo x y,
+      deriv theta c =
+        (theta y - theta x) / (y - x) := by
+
+  exact
+    exists_deriv_eq_slope
+      theta hxy hcont hdiff
+
+/-!
+------------------------------------------------------------
+Section 15.7.81.2:
+Strict Lower Derivative Bound
+------------------------------------------------------------
+-/
+
+/--
+  If theta' is strictly greater
+  than a constant m throughout
+  (x,y), then the function-value
+  difference is strictly greater
+  than m * (y-x).
+-/
+theorem laneEmdenN3_theta_sub_gt_of_deriv_gt
+    (theta : ℝ → ℝ)
+    (x y m : ℝ)
+    (hxy : x < y)
+    (hcont :
+      ContinuousOn theta (Set.Icc x y))
+    (hdiff :
+      DifferentiableOn ℝ theta (Set.Ioo x y))
+    (hbound :
+      ∀ z ∈ Set.Ioo x y,
+        m < deriv theta z) :
+
+    m * (y - x) < theta y - theta x := by
+
+  obtain ⟨c, hc, hcderiv⟩ :=
+    laneEmdenN3_theta_exists_deriv_eq_slope
+      theta x y hxy hcont hdiff
+
+  have hcBound :
+      m < deriv theta c :=
+    hbound c hc
+
+  rw [hcderiv] at hcBound
+
+  have hpos : 0 < y - x :=
+    sub_pos.mpr hxy
+
+  exact
+    (lt_div_iff₀ hpos).mp hcBound
+
+/-!
+------------------------------------------------------------
+Section 15.7.81.3:
+Strict Upper Derivative Bound
+------------------------------------------------------------
+-/
+
+/--
+  If theta' is strictly less
+  than a constant m throughout
+  (x,y), then the function-value
+  difference is strictly less
+  than m * (y-x).
+-/
+theorem laneEmdenN3_theta_sub_lt_of_deriv_lt
+    (theta : ℝ → ℝ)
+    (x y m : ℝ)
+    (hxy : x < y)
+    (hcont :
+      ContinuousOn theta (Set.Icc x y))
+    (hdiff :
+      DifferentiableOn ℝ theta (Set.Ioo x y))
+    (hbound :
+      ∀ z ∈ Set.Ioo x y,
+        deriv theta z < m) :
+
+    theta y - theta x < m * (y - x) := by
+
+  obtain ⟨c, hc, hcderiv⟩ :=
+    laneEmdenN3_theta_exists_deriv_eq_slope
+      theta x y hxy hcont hdiff
+
+  have hcBound :
+      deriv theta c < m :=
+    hbound c hc
+
+  rw [hcderiv] at hcBound
+
+  have hpos : 0 < y - x :=
+    sub_pos.mpr hxy
+
+  exact
+    (div_lt_iff₀ hpos).mp hcBound
+
+/-!
+------------------------------------------------------------
+Section 15.7.81.4:
+Positive-Interval Function Difference Control
+------------------------------------------------------------
+-/
+
+/--
+  A convenient positive-radius
+  specialization of the strict
+  lower derivative estimate.
+
+  The assumptions remain explicit
+  so that later sections can use
+  previously established ODE
+  regularity results.
+-/
+theorem laneEmdenN3_theta_positiveInterval_lower_estimate
+    (theta : ℝ → ℝ)
+    (x y m : ℝ)
+    (hx : 0 < x)
+    (hxy : x < y)
+    (hy : y ≤ laneEmdenN3Radius)
+    (hcont :
+      ContinuousOn theta (Set.Icc x y))
+    (hdiff :
+      DifferentiableOn ℝ theta (Set.Ioo x y))
+    (hbound :
+      ∀ z ∈ Set.Ioo x y,
+        m < deriv theta z) :
+
+    m * (y - x) < theta y - theta x := by
+
+  exact
+    laneEmdenN3_theta_sub_gt_of_deriv_gt
+      theta x y m hxy hcont hdiff hbound
+
+/-!
+------------------------------------------------------------
+Section 15.7.81.5:
+Positive-Interval Upper Estimate
+------------------------------------------------------------
+-/
+
+/--
+  A convenient positive-radius
+  specialization of the strict
+  upper derivative estimate.
+-/
+theorem laneEmdenN3_theta_positiveInterval_upper_estimate
+    (theta : ℝ → ℝ)
+    (x y m : ℝ)
+    (hx : 0 < x)
+    (hxy : x < y)
+    (hy : y ≤ laneEmdenN3Radius)
+    (hcont :
+      ContinuousOn theta (Set.Icc x y))
+    (hdiff :
+      DifferentiableOn ℝ theta (Set.Ioo x y))
+    (hbound :
+      ∀ z ∈ Set.Ioo x y,
+        deriv theta z < m) :
+
+    theta y - theta x < m * (y - x) := by
+
+  exact
+    laneEmdenN3_theta_sub_lt_of_deriv_lt
+      theta x y m hxy hcont hdiff hbound
+
+/-!
+------------------------------------------------------------
+Section 15.7.81.6:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_theta_exists_deriv_eq_slope
+
+#check laneEmdenN3_theta_sub_gt_of_deriv_gt
+
+#check laneEmdenN3_theta_sub_lt_of_deriv_lt
+
+#check laneEmdenN3_theta_positiveInterval_lower_estimate
+
+#check laneEmdenN3_theta_positiveInterval_upper_estimate
+
+/-!
+============================================================
+Section 15.7.81: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Mean value theorem for theta.
+
+  Strict lower derivative estimate.
+
+  Strict upper derivative estimate.
+
+  Positive-interval lower estimate.
+
+  Positive-interval upper estimate.
+
+MATHEMATICAL SCOPE:
+
+  Strict derivative bounds imply
+  strict finite-interval
+  function-value estimates.
+
+  No central flux continuity
+  assumption is used.
+
+  No integrated flux identity
+  is used.
+
+IMPORTANT LIMITATION:
+
+  The estimates currently use
+  constant derivative bounds.
+
+  The inverse-square derivative
+  estimates from Section 15.7.80
+  have not yet been substituted.
+
+  The contradiction with central
+  continuity is not yet established.
+
+FORMAL_OPEN:
+
+  Convert inverse-square derivative
+  bounds into interval estimates.
+
+  Establish the doubling-radius
+  inequality.
+
+  Derive contradiction with
+  central continuity.
+
+  Prove the finite flux limit
+  equals zero.
+
+  Recover central right continuity.
+
+  Remove remaining bridge
+  regularity assumptions.
+
+  Unrestricted local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
