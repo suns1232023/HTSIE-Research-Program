@@ -35284,5 +35284,366 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.70:
+Integrated Flux Identity from the
+Weak Central Flux Interface
+============================================================
+
+Purpose:
+
+Derive the integrated radial flux
+identity from:
+
+1. Positive-radius flux derivatives.
+2. Central right continuity.
+3. Integrability of the source term.
+
+No two-sided central flux derivative
+certificate is assumed.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.70.1:
+FTC-2 for the Original Flux
+------------------------------------------------------------
+-/
+
+/--
+  The integral of the negative
+  Lane-Emden source equals the
+  change in original flux.
+
+  The proof uses only continuity
+  on the closed interval and
+  derivatives in its interior.
+-/
+theorem laneEmdenN3OriginalFlux_integral_eq_sub_of_weak
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hweak :
+      LaneEmdenN3PositiveFluxRegularWithCentralLimit theta)
+    (xi : ℝ)
+    (hxi :
+      xi ∈ Set.Icc 0 laneEmdenN3Radius) :
+
+    (∫ s in (0 : ℝ)..xi,
+      -laneEmdenN3Integrand theta s)
+      =
+    laneEmdenN3OriginalFlux theta xi -
+      laneEmdenN3OriginalFlux theta 0 := by
+
+  have hle : (0 : ℝ) ≤ xi :=
+    hxi.1
+
+  have hcont :
+      ContinuousOn
+        (laneEmdenN3OriginalFlux theta)
+        (Set.Icc 0 xi) :=
+    laneEmdenN3OriginalFlux_continuousOn_initialInterval
+      theta hweak xi hxi
+
+  have hderiv :
+      ∀ x ∈ Set.Ioo (0 : ℝ) xi,
+        HasDerivAt
+          (laneEmdenN3OriginalFlux theta)
+          (-laneEmdenN3Integrand theta x)
+          x := by
+
+    intro x hx
+
+    exact
+      laneEmdenN3OriginalFlux_hasDerivAt_interior_of_weak
+        theta hweak xi x hxi hx
+
+  have hint :
+      IntervalIntegrable
+        (fun s : ℝ =>
+          -laneEmdenN3Integrand theta s)
+        MeasureTheory.volume 0 xi :=
+    laneEmdenN3LocalODE_negativeSource_intervalIntegrable
+      theta hlocal xi hxi
+
+  exact
+    intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le
+      hle hcont hderiv hint
+
+/-!
+------------------------------------------------------------
+Section 15.7.70.2:
+Remove the Central Flux Value
+------------------------------------------------------------
+-/
+
+/--
+  Since the original radial flux
+  vanishes algebraically at zero,
+  FTC-2 yields the flux identity
+  with the negative source.
+-/
+theorem laneEmdenN3OriginalFlux_eq_integral_negative_of_weak
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hweak :
+      LaneEmdenN3PositiveFluxRegularWithCentralLimit theta)
+    (xi : ℝ)
+    (hxi :
+      xi ∈ Set.Icc 0 laneEmdenN3Radius) :
+
+    laneEmdenN3OriginalFlux theta xi =
+      ∫ s in (0 : ℝ)..xi,
+        -laneEmdenN3Integrand theta s := by
+
+  have hFTC :=
+    laneEmdenN3OriginalFlux_integral_eq_sub_of_weak
+      theta hlocal hweak xi hxi
+
+  rw [laneEmdenN3OriginalFlux_zero] at hFTC
+
+  simpa using hFTC.symm
+
+/-!
+------------------------------------------------------------
+Section 15.7.70.3:
+Integrated Flux Identity
+------------------------------------------------------------
+-/
+
+/--
+  The original flux equals the
+  negative integral of the
+  Lane-Emden source.
+
+  No central two-sided flux
+  derivative is required.
+-/
+theorem laneEmdenN3OriginalFlux_eq_neg_integral_of_weak
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hweak :
+      LaneEmdenN3PositiveFluxRegularWithCentralLimit theta)
+    (xi : ℝ)
+    (hxi :
+      xi ∈ Set.Icc 0 laneEmdenN3Radius) :
+
+    laneEmdenN3OriginalFlux theta xi =
+      -(∫ s in (0 : ℝ)..xi,
+          laneEmdenN3Integrand theta s) := by
+
+  have hflux :=
+    laneEmdenN3OriginalFlux_eq_integral_negative_of_weak
+      theta hlocal hweak xi hxi
+
+  rw [intervalIntegral.integral_neg] at hflux
+
+  exact hflux
+
+/-!
+------------------------------------------------------------
+Section 15.7.70.4:
+Positive Flux Identity Predicate
+------------------------------------------------------------
+-/
+
+/--
+  The weak flux regularity
+  interface implies the existing
+  positive flux identity predicate.
+-/
+theorem laneEmdenN3LocalODE_fluxIdentity_of_weakCentralLimit
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hweak :
+      LaneEmdenN3PositiveFluxRegularWithCentralLimit theta) :
+
+    LaneEmdenN3PositiveFluxIdentity theta := by
+
+  intro xi hxi
+
+  exact
+    laneEmdenN3OriginalFlux_eq_neg_integral_of_weak
+      theta hlocal hweak xi hxi
+
+/-!
+------------------------------------------------------------
+Section 15.7.70.5:
+Conditional Canonical Uniqueness
+------------------------------------------------------------
+-/
+
+/--
+  A local ODE candidate satisfying
+  the interior bridge and the weak
+  central flux interface agrees
+  with the canonical solution.
+
+  The central two-sided flux
+  derivative is not assumed.
+-/
+theorem laneEmdenN3LocalODE_eq_canonical_of_weakCentralLimit
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hbridge :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hweak :
+      LaneEmdenN3PositiveFluxRegularWithCentralLimit theta) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi =
+        laneEmdenN3RealSolution xi := by
+
+  have hflux :
+      LaneEmdenN3PositiveFluxIdentity theta :=
+    laneEmdenN3LocalODE_fluxIdentity_of_weakCentralLimit
+      theta hlocal hweak
+
+  exact
+    laneEmdenN3LocalODE_eq_canonical_of_fluxIdentity
+      theta hlocal hbridge hflux
+
+/-!
+------------------------------------------------------------
+Section 15.7.70.6:
+Uniqueness of Two Candidates
+------------------------------------------------------------
+-/
+
+/--
+  Two candidates satisfying
+  the same weak flux and
+  interior bridge conditions
+  agree on the verified interval.
+-/
+theorem laneEmdenN3LocalODE_unique_of_weakCentralLimit
+    (theta phi : ℝ → ℝ)
+    (hlocalTheta :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hlocalPhi :
+      IsLaneEmdenN3LocalODESolution phi)
+    (hbridgeTheta :
+      LaneEmdenN3InteriorBridgeRegularOn
+        theta laneEmdenN3Radius)
+    (hbridgePhi :
+      LaneEmdenN3InteriorBridgeRegularOn
+        phi laneEmdenN3Radius)
+    (hweakTheta :
+      LaneEmdenN3PositiveFluxRegularWithCentralLimit theta)
+    (hweakPhi :
+      LaneEmdenN3PositiveFluxRegularWithCentralLimit phi) :
+
+    ∀ xi ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta xi = phi xi := by
+
+  intro xi hxi
+
+  have htheta :=
+    laneEmdenN3LocalODE_eq_canonical_of_weakCentralLimit
+      theta hlocalTheta hbridgeTheta hweakTheta
+      xi hxi
+
+  have hphi :=
+    laneEmdenN3LocalODE_eq_canonical_of_weakCentralLimit
+      phi hlocalPhi hbridgePhi hweakPhi
+      xi hxi
+
+  exact htheta.trans hphi.symm
+
+/-!
+------------------------------------------------------------
+Section 15.7.70.7:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3OriginalFlux_integral_eq_sub_of_weak
+
+#check laneEmdenN3OriginalFlux_eq_integral_negative_of_weak
+
+#check laneEmdenN3OriginalFlux_eq_neg_integral_of_weak
+
+#check laneEmdenN3LocalODE_fluxIdentity_of_weakCentralLimit
+
+#check laneEmdenN3LocalODE_eq_canonical_of_weakCentralLimit
+
+#check laneEmdenN3LocalODE_unique_of_weakCentralLimit
+
+/-!
+============================================================
+Section 15.7.70: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  laneEmdenN3OriginalFlux_integral_eq_sub_of_weak
+
+  laneEmdenN3OriginalFlux_eq_integral_negative_of_weak
+
+  laneEmdenN3OriginalFlux_eq_neg_integral_of_weak
+
+  laneEmdenN3LocalODE_fluxIdentity_of_weakCentralLimit
+
+  laneEmdenN3LocalODE_eq_canonical_of_weakCentralLimit
+
+  laneEmdenN3LocalODE_unique_of_weakCentralLimit
+
+MATHEMATICAL SCOPE:
+
+  The integrated flux identity
+  follows from positive-radius
+  flux derivatives and central
+  right continuity.
+
+  No two-sided central flux
+  derivative certificate is
+  required.
+
+  Conditional canonical
+  uniqueness follows under
+  the remaining interior bridge
+  assumptions.
+
+IMPORTANT LIMITATION:
+
+  Central right continuity
+  remains an explicit assumption
+  within the weak flux interface.
+
+  The original local ODE predicate
+  has not yet been shown to imply
+  this interface automatically.
+
+  Interior bridge regularity
+  remains an explicit assumption.
+
+FORMAL_OPEN:
+
+  Derive central right continuity
+  from the original local ODE.
+
+  Remove interior bridge
+  regularity.
+
+  Unrestricted local ODE
+  uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
