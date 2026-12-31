@@ -40900,5 +40900,332 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.88:
+Discharging Flux Identity and
+Positive-Interval Regularity
+============================================================
+
+Purpose:
+
+Reduce explicit assumptions in the
+central flux right-limit theorem.
+
+1. Recover the original flux identity
+   from its definition.
+
+2. Derive interval continuity and
+   differentiability from positive-
+   radius differentiability.
+
+3. Reuse Section 15.7.87.
+
+No integrated flux identity is used.
+
+No central flux continuity is assumed.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.88.1:
+Original Flux Definition Identity
+------------------------------------------------------------
+-/
+
+/--
+  The original radial flux agrees
+  with x^2 times the derivative
+  of theta.
+
+  This is a definitional identity,
+  not an additional ODE assumption.
+-/
+theorem laneEmdenN3OriginalFlux_eq_radiusSq_mul_deriv
+    (theta : ℝ → ℝ)
+    (x : ℝ) :
+
+    laneEmdenN3OriginalFlux theta x =
+      x ^ 2 * deriv theta x := by
+
+  rfl
+
+/-!
+------------------------------------------------------------
+Section 15.7.88.2:
+Positive-Interval Continuity
+------------------------------------------------------------
+-/
+
+/--
+  Differentiability at every positive
+  radius implies continuity on any
+  closed interval contained in the
+  verified positive-radius region.
+-/
+theorem laneEmdenN3_theta_continuousOn_of_positiveDifferentiable
+    (theta : ℝ → ℝ)
+    (hderiv :
+      ∀ z ∈ Set.Ioc 0 laneEmdenN3Radius,
+        DifferentiableAt ℝ theta z)
+    (x y : ℝ)
+    (hx : 0 < x)
+    (hxy : x < y)
+    (hy : y ≤ laneEmdenN3Radius) :
+
+    ContinuousOn theta (Set.Icc x y) := by
+
+  intro z hz
+
+  have hzpos : 0 < z :=
+    lt_of_lt_of_le hx hz.1
+
+  have hzradius :
+      z ≤ laneEmdenN3Radius :=
+    le_trans hz.2 hy
+
+  have hzIoc :
+      z ∈ Set.Ioc 0 laneEmdenN3Radius :=
+    ⟨hzpos, hzradius⟩
+
+  exact
+    (hderiv z hzIoc).continuousAt.continuousWithinAt
+
+/-!
+------------------------------------------------------------
+Section 15.7.88.3:
+Positive-Interval Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  Positive-radius differentiability
+  also gives differentiability
+  throughout the open interval.
+-/
+theorem laneEmdenN3_theta_differentiableOn_of_positiveDifferentiable
+    (theta : ℝ → ℝ)
+    (hderiv :
+      ∀ z ∈ Set.Ioc 0 laneEmdenN3Radius,
+        DifferentiableAt ℝ theta z)
+    (x y : ℝ)
+    (hx : 0 < x)
+    (hxy : x < y)
+    (hy : y ≤ laneEmdenN3Radius) :
+
+    DifferentiableOn ℝ theta (Set.Ioo x y) := by
+
+  intro z hz
+
+  have hzpos : 0 < z :=
+    lt_trans hx hz.1
+
+  have hzradius :
+      z ≤ laneEmdenN3Radius :=
+    le_trans (le_of_lt hz.2) hy
+
+  have hzIoc :
+      z ∈ Set.Ioc 0 laneEmdenN3Radius :=
+    ⟨hzpos, hzradius⟩
+
+  exact
+    (hderiv z hzIoc).differentiableWithinAt
+
+/-!
+------------------------------------------------------------
+Section 15.7.88.4:
+Combined Positive-Interval Regularity
+------------------------------------------------------------
+-/
+
+/--
+  Package positive-radius
+  differentiability into the
+  interval regularity required
+  by Section 15.7.87.
+-/
+theorem laneEmdenN3_theta_intervalRegular_of_positiveDifferentiable
+    (theta : ℝ → ℝ)
+    (hderiv :
+      ∀ z ∈ Set.Ioc 0 laneEmdenN3Radius,
+        DifferentiableAt ℝ theta z) :
+
+    ∀ x y : ℝ,
+      0 < x →
+      x < y →
+      y ≤ laneEmdenN3Radius →
+        ContinuousOn theta (Set.Icc x y) ∧
+        DifferentiableOn ℝ theta (Set.Ioo x y) := by
+
+  intro x y hx hxy hy
+
+  constructor
+
+  · exact
+      laneEmdenN3_theta_continuousOn_of_positiveDifferentiable
+        theta hderiv x y hx hxy hy
+
+  · exact
+      laneEmdenN3_theta_differentiableOn_of_positiveDifferentiable
+        theta hderiv x y hx hxy hy
+
+/-!
+------------------------------------------------------------
+Section 15.7.88.5:
+Reduced-Assumption Central Flux Limit
+------------------------------------------------------------
+-/
+
+/--
+  The original flux converges to
+  zero from the positive side.
+
+  The flux identity and interval
+  regularity are no longer
+  independent theorem assumptions.
+
+  Positive-radius differentiability
+  and central continuity remain
+  explicit pending further audit.
+-/
+theorem laneEmdenN3OriginalFlux_tendsto_zero_right_reduced
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (hradius :
+      0 < laneEmdenN3Radius)
+    (hcentral :
+      ContinuousAt theta 0)
+    (hderiv :
+      ∀ z ∈ Set.Ioc 0 laneEmdenN3Radius,
+        DifferentiableAt ℝ theta z) :
+
+    Filter.Tendsto
+      (laneEmdenN3OriginalFlux theta)
+      (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+      (nhds 0) := by
+
+  have hidentity :
+      ∀ x : ℝ,
+        0 < x →
+          laneEmdenN3OriginalFlux theta x =
+            x ^ 2 * deriv theta x := by
+
+    intro x hx
+
+    exact
+      laneEmdenN3OriginalFlux_eq_radiusSq_mul_deriv
+        theta x
+
+  have hregular :
+      ∀ x y : ℝ,
+        0 < x →
+        x < y →
+        y ≤ laneEmdenN3Radius →
+          ContinuousOn theta (Set.Icc x y) ∧
+          DifferentiableOn ℝ theta (Set.Ioo x y) :=
+
+    laneEmdenN3_theta_intervalRegular_of_positiveDifferentiable
+      theta hderiv
+
+  exact
+    laneEmdenN3OriginalFlux_tendsto_zero_right_of_regular
+      theta hlocal hsecond heq
+      hradius hcentral hidentity hregular
+
+/-!
+------------------------------------------------------------
+Section 15.7.88.6:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3OriginalFlux_eq_radiusSq_mul_deriv
+
+#check laneEmdenN3_theta_continuousOn_of_positiveDifferentiable
+
+#check laneEmdenN3_theta_differentiableOn_of_positiveDifferentiable
+
+#check laneEmdenN3_theta_intervalRegular_of_positiveDifferentiable
+
+#check laneEmdenN3OriginalFlux_tendsto_zero_right_reduced
+
+/-!
+============================================================
+Section 15.7.88: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Original flux definition identity.
+
+  Positive-interval continuity.
+
+  Positive-interval differentiability.
+
+  Combined interval regularity.
+
+  Reduced-assumption right-limit theorem.
+
+MATHEMATICAL SCOPE:
+
+  The original flux identity is
+  discharged by definition.
+
+  Interval regularity is derived
+  from positive-radius
+  differentiability.
+
+  The original flux converges
+  to zero from the positive side.
+
+IMPORTANT LIMITATION:
+
+  The theorem still assumes:
+
+    hlocal
+    hsecond
+    heq
+    hradius
+    hcentral
+    hderiv
+
+  In particular, hderiv has not
+  yet been discharged from the
+  existing second-order regularity.
+
+FORMAL_OPEN:
+
+  Derive hderiv from hsecond.
+
+  Derive hcentral from hlocal.
+
+  Discharge radius positivity
+  using existing results.
+
+  Recover central flux
+  right continuity.
+
+  Remove remaining bridge
+  regularity assumptions.
+
+  Unrestricted local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
+
    
 end Chandrasekhar.LaneEmdenExistence
