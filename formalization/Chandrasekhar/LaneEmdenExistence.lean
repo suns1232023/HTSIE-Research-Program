@@ -39942,5 +39942,346 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.85:
+Central Continuity and
+Bounded Doubling Differences
+============================================================
+
+Purpose:
+
+Extract a quantitative local bound
+from continuity of theta at zero.
+
+Establish bounded differences
+between theta(x) and theta(2*x)
+for sufficiently small positive x.
+
+These estimates prepare the
+contradiction with a nonzero
+central flux limit.
+
+No integrated flux identity is used.
+
+No central flux continuity is assumed.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.85.1:
+Central Continuity Gives a Unit Bound
+------------------------------------------------------------
+-/
+
+/--
+  Continuity of theta at zero
+  implies that theta(x) remains
+  within one unit of theta(0)
+  on a sufficiently small
+  neighborhood.
+-/
+theorem laneEmdenN3_theta_continuousAt_zero_unit_bound
+    (theta : ℝ → ℝ)
+    (hcont : ContinuousAt theta 0) :
+
+    ∃ delta : ℝ,
+      0 < delta ∧
+      ∀ x : ℝ,
+        |x| < delta →
+          |theta x - theta 0| < 1 := by
+
+  have hopen :
+      Metric.ball (theta 0) 1 ∈
+        nhds (theta 0) :=
+    Metric.ball_mem_nhds (by norm_num)
+
+  have hevent :
+      ∀ᶠ x : ℝ in nhds (0 : ℝ),
+        |theta x - theta 0| < 1 := by
+
+    have h := hcont.eventually hopen
+
+    filter_upwards [h] with x hx
+
+    simpa [
+      Metric.mem_ball,
+      Real.dist_eq
+    ] using hx
+
+  obtain ⟨delta, hdelta, hsmall⟩ :=
+    (Metric.eventually_nhds_iff).mp hevent
+
+  exact ⟨delta, hdelta, hsmall⟩
+
+/-!
+------------------------------------------------------------
+Section 15.7.85.2:
+Positive-Radius Central Unit Bound
+------------------------------------------------------------
+-/
+
+/--
+  Specialize the central unit
+  bound to positive radii.
+-/
+theorem laneEmdenN3_theta_positive_unit_bound_near_zero
+    (theta : ℝ → ℝ)
+    (hcont : ContinuousAt theta 0) :
+
+    ∃ delta : ℝ,
+      0 < delta ∧
+      ∀ x : ℝ,
+        0 < x →
+        x < delta →
+          |theta x - theta 0| < 1 := by
+
+  obtain ⟨delta, hdelta, hbound⟩ :=
+    laneEmdenN3_theta_continuousAt_zero_unit_bound
+      theta hcont
+
+  refine ⟨delta, hdelta, ?_⟩
+
+  intro x hx hxdelta
+
+  have hxabs : |x| < delta := by
+    simpa [abs_of_pos hx] using hxdelta
+
+  exact hbound x hxabs
+
+/-!
+------------------------------------------------------------
+Section 15.7.85.3:
+Bounded Doubling-Radius Difference
+------------------------------------------------------------
+-/
+
+/--
+  Continuity of theta at zero
+  implies a uniform bound on
+  theta(2*x) - theta(x)
+  for sufficiently small
+  positive radii.
+
+  The bound is independent
+  of the flux limit.
+-/
+theorem laneEmdenN3_theta_doubling_difference_bounded
+    (theta : ℝ → ℝ)
+    (hcont : ContinuousAt theta 0) :
+
+    ∃ delta : ℝ,
+      0 < delta ∧
+      ∀ x : ℝ,
+        0 < x →
+        2 * x < delta →
+          |theta (2 * x) - theta x| < 2 := by
+
+  obtain ⟨delta, hdelta, hbound⟩ :=
+    laneEmdenN3_theta_positive_unit_bound_near_zero
+      theta hcont
+
+  refine ⟨delta, hdelta, ?_⟩
+
+  intro x hx hxdelta
+
+  have hxsmall : x < delta := by
+    linarith
+
+  have h2xpos : 0 < 2 * x := by
+    linarith
+
+  have hxbound :
+      |theta x - theta 0| < 1 :=
+    hbound x hx hxsmall
+
+  have h2xbound :
+      |theta (2 * x) - theta 0| < 1 :=
+    hbound (2 * x) h2xpos hxdelta
+
+  have htriangle :
+      |theta (2 * x) - theta x|
+        ≤
+      |theta (2 * x) - theta 0| +
+        |theta 0 - theta x| := by
+
+    exact
+      abs_sub_le
+        (theta (2 * x))
+        (theta 0)
+        (theta x)
+
+  have hreverse :
+      |theta 0 - theta x| < 1 := by
+
+    rw [abs_sub_comm]
+
+    exact hxbound
+
+  linarith
+
+/-!
+------------------------------------------------------------
+Section 15.7.85.4:
+Strict Upper Doubling Bound
+------------------------------------------------------------
+-/
+
+/--
+  The doubling difference is
+  strictly less than two.
+-/
+theorem laneEmdenN3_theta_doubling_difference_lt_two
+    (theta : ℝ → ℝ)
+    (hcont : ContinuousAt theta 0) :
+
+    ∃ delta : ℝ,
+      0 < delta ∧
+      ∀ x : ℝ,
+        0 < x →
+        2 * x < delta →
+          theta (2 * x) - theta x < 2 := by
+
+  obtain ⟨delta, hdelta, hbound⟩ :=
+    laneEmdenN3_theta_doubling_difference_bounded
+      theta hcont
+
+  refine ⟨delta, hdelta, ?_⟩
+
+  intro x hx hxdelta
+
+  have h :=
+    hbound x hx hxdelta
+
+  exact (abs_lt.mp h).2
+
+/-!
+------------------------------------------------------------
+Section 15.7.85.5:
+Strict Lower Doubling Bound
+------------------------------------------------------------
+-/
+
+/--
+  The doubling difference is
+  strictly greater than minus two.
+-/
+theorem laneEmdenN3_theta_doubling_difference_gt_neg_two
+    (theta : ℝ → ℝ)
+    (hcont : ContinuousAt theta 0) :
+
+    ∃ delta : ℝ,
+      0 < delta ∧
+      ∀ x : ℝ,
+        0 < x →
+        2 * x < delta →
+          -2 < theta (2 * x) - theta x := by
+
+  obtain ⟨delta, hdelta, hbound⟩ :=
+    laneEmdenN3_theta_doubling_difference_bounded
+      theta hcont
+
+  refine ⟨delta, hdelta, ?_⟩
+
+  intro x hx hxdelta
+
+  have h :=
+    hbound x hx hxdelta
+
+  exact (abs_lt.mp h).1
+
+/-!
+------------------------------------------------------------
+Section 15.7.85.6:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_theta_continuousAt_zero_unit_bound
+
+#check laneEmdenN3_theta_positive_unit_bound_near_zero
+
+#check laneEmdenN3_theta_doubling_difference_bounded
+
+#check laneEmdenN3_theta_doubling_difference_lt_two
+
+#check laneEmdenN3_theta_doubling_difference_gt_neg_two
+
+/-!
+============================================================
+Section 15.7.85: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Central continuity unit bound.
+
+  Positive-radius central bound.
+
+  Bounded doubling difference.
+
+  Strict upper doubling bound.
+
+  Strict lower doubling bound.
+
+MATHEMATICAL SCOPE:
+
+  Continuity of theta at zero
+  implies bounded doubling-radius
+  function differences.
+
+  For sufficiently small x > 0:
+
+    |theta(2*x) - theta(x)| < 2.
+
+  This estimate is independent
+  of the central flux limit.
+
+IMPORTANT LIMITATION:
+
+  ContinuousAt theta 0 remains
+  an explicit hypothesis.
+
+  It must be obtained from the
+  existing local ODE solution
+  definition in the final theorem.
+
+  The contradiction with
+  nonzero L has not yet
+  been formally established.
+
+FORMAL_OPEN:
+
+  Combine bounded doubling
+  differences with the
+  positive-limit estimate.
+
+  Combine bounded doubling
+  differences with the
+  negative-limit estimate.
+
+  Prove the finite flux
+  right limit equals zero.
+
+  Recover central flux
+  right continuity.
+
+  Remove remaining bridge
+  regularity assumptions.
+
+  Unrestricted local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
+
    
 end Chandrasekhar.LaneEmdenExistence
