@@ -41725,5 +41725,336 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.91:
+Canonical Solution First-Order Regularity
+on the Positive Interior
+============================================================
+
+Purpose:
+
+Recover first-order differentiability
+of the canonical Lane-Emden solution
+from the previously established
+positive-radius HasDerivAt theorem.
+
+The verified domain is:
+
+  0 < xi < laneEmdenN3Radius
+
+No endpoint differentiability
+at xi = laneEmdenN3Radius is asserted.
+
+No attempt is made to derive
+first-order regularity from
+LaneEmdenN3PositiveSecondHasDerivAt.
+
+No central flux continuity is assumed.
+
+No integrated flux identity is used.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.91.1:
+Canonical Positive First Derivative
+------------------------------------------------------------
+-/
+
+/--
+  The canonical local solution has
+  its actual derivative at every
+  strictly positive interior radius.
+
+  This is obtained from the
+  previously established explicit
+  first-derivative theorem.
+-/
+theorem laneEmdenN3RealSolution_positiveInterior_hasDerivAt :
+
+    ∀ xi ∈ Set.Ioo 0 laneEmdenN3Radius,
+      HasDerivAt
+        laneEmdenN3RealSolution
+        (deriv laneEmdenN3RealSolution xi)
+        xi := by
+
+  intro xi hxi
+
+  have hfirst :=
+    laneEmdenN3RealSolution_hasDerivAt_positive
+      xi hxi.1 hxi.2
+
+  simpa only [hfirst.deriv] using hfirst
+
+/-!
+------------------------------------------------------------
+Section 15.7.91.2:
+Canonical Positive Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  The canonical local solution is
+  differentiable at every positive
+  interior radius.
+-/
+theorem laneEmdenN3RealSolution_positiveInterior_differentiable :
+
+    ∀ xi ∈ Set.Ioo 0 laneEmdenN3Radius,
+      DifferentiableAt ℝ
+        laneEmdenN3RealSolution xi := by
+
+  intro xi hxi
+
+  exact
+    (laneEmdenN3RealSolution_positiveInterior_hasDerivAt
+      xi hxi).differentiableAt
+
+/-!
+------------------------------------------------------------
+Section 15.7.91.3:
+Canonical Interior Interval Continuity
+------------------------------------------------------------
+-/
+
+/--
+  The canonical solution is
+  continuous on every closed
+  interval strictly contained
+  in the positive interior.
+-/
+theorem laneEmdenN3RealSolution_positiveInterior_continuousOn
+    (x y : ℝ)
+    (hx : 0 < x)
+    (hxy : x < y)
+    (hy : y < laneEmdenN3Radius) :
+
+    ContinuousOn
+      laneEmdenN3RealSolution
+      (Set.Icc x y) := by
+
+  intro z hz
+
+  have hzpos : 0 < z :=
+    lt_of_lt_of_le hx hz.1
+
+  have hzradius :
+      z < laneEmdenN3Radius :=
+    lt_of_le_of_lt hz.2 hy
+
+  have hdiff :
+      DifferentiableAt ℝ
+        laneEmdenN3RealSolution z :=
+    laneEmdenN3RealSolution_positiveInterior_differentiable
+      z ⟨hzpos, hzradius⟩
+
+  exact hdiff.continuousAt.continuousWithinAt
+
+/-!
+------------------------------------------------------------
+Section 15.7.91.4:
+Canonical Interior Interval Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  The canonical solution is
+  differentiable throughout
+  every positive interior
+  open interval.
+-/
+theorem laneEmdenN3RealSolution_positiveInterior_differentiableOn
+    (x y : ℝ)
+    (hx : 0 < x)
+    (hxy : x < y)
+    (hy : y < laneEmdenN3Radius) :
+
+    DifferentiableOn ℝ
+      laneEmdenN3RealSolution
+      (Set.Ioo x y) := by
+
+  intro z hz
+
+  have hzpos : 0 < z :=
+    lt_trans hx hz.1
+
+  have hzradius :
+      z < laneEmdenN3Radius :=
+    lt_trans hz.2 hy
+
+  have hdiff :
+      DifferentiableAt ℝ
+        laneEmdenN3RealSolution z :=
+    laneEmdenN3RealSolution_positiveInterior_differentiable
+      z ⟨hzpos, hzradius⟩
+
+  exact hdiff.differentiableWithinAt
+
+/-!
+------------------------------------------------------------
+Section 15.7.91.5:
+Combined Canonical Interior Regularity
+------------------------------------------------------------
+-/
+
+/--
+  Package continuity and
+  differentiability of the
+  canonical solution on positive
+  interior intervals.
+
+  The upper endpoint must remain
+  strictly below the verified radius.
+-/
+theorem laneEmdenN3RealSolution_positiveInterior_intervalRegular :
+
+    ∀ x y : ℝ,
+      0 < x →
+      x < y →
+      y < laneEmdenN3Radius →
+        ContinuousOn
+          laneEmdenN3RealSolution
+          (Set.Icc x y) ∧
+        DifferentiableOn ℝ
+          laneEmdenN3RealSolution
+          (Set.Ioo x y) := by
+
+  intro x y hx hxy hy
+
+  constructor
+
+  · exact
+      laneEmdenN3RealSolution_positiveInterior_continuousOn
+        x y hx hxy hy
+
+  · exact
+      laneEmdenN3RealSolution_positiveInterior_differentiableOn
+        x y hx hxy hy
+
+/-!
+------------------------------------------------------------
+Section 15.7.91.6:
+Canonical Central Continuity
+------------------------------------------------------------
+-/
+
+/--
+  The canonical solution is
+  continuous at the singular
+  center.
+
+  This follows from its existing
+  global continuity theorem.
+-/
+theorem laneEmdenN3RealSolution_continuousAt_zero :
+
+    ContinuousAt laneEmdenN3RealSolution 0 := by
+
+  exact
+    laneEmdenN3RealSolution_continuous.continuousAt 0
+
+/-!
+------------------------------------------------------------
+Section 15.7.91.7:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3RealSolution_hasDerivAt_positive
+
+#check laneEmdenN3RealSolution_continuous
+
+#check laneEmdenN3RealSolution_positiveInterior_hasDerivAt
+
+#check laneEmdenN3RealSolution_positiveInterior_differentiable
+
+#check laneEmdenN3RealSolution_positiveInterior_continuousOn
+
+#check laneEmdenN3RealSolution_positiveInterior_differentiableOn
+
+#check laneEmdenN3RealSolution_positiveInterior_intervalRegular
+
+#check laneEmdenN3RealSolution_continuousAt_zero
+
+#print axioms
+  laneEmdenN3RealSolution_positiveInterior_intervalRegular
+
+/-!
+============================================================
+Section 15.7.91: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Canonical positive interior HasDerivAt.
+
+  Canonical positive interior
+  differentiability.
+
+  Canonical positive interior
+  interval continuity.
+
+  Canonical positive interior
+  interval differentiability.
+
+  Combined interior regularity.
+
+  Canonical central continuity.
+
+MATHEMATICAL SCOPE:
+
+  The canonical Lane-Emden solution
+  has first-order regularity on:
+
+    (0, laneEmdenN3Radius)
+
+  It is continuous at zero.
+
+  These conclusions use previously
+  established canonical solution
+  theorems.
+
+IMPORTANT LIMITATION:
+
+  No differentiability at the
+  right endpoint is asserted.
+
+  The result applies to the
+  canonical solution only.
+
+  It does not establish first-order
+  regularity for arbitrary local
+  ODE solutions.
+
+FORMAL_OPEN:
+
+  Connect canonical interior
+  regularity to the central
+  flux limit theorem.
+
+  Adapt the regularity interface
+  to avoid unnecessary endpoint
+  differentiability.
+
+  Prove canonical central flux
+  right continuity.
+
+  Remove remaining bridge
+  regularity assumptions.
+
+  Unrestricted local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
