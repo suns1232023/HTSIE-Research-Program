@@ -35934,5 +35934,254 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.72:
+Positive Flux Derivative Limit
+at the Singular Center
+============================================================
+
+Purpose:
+
+Establish that the prescribed
+positive-radius flux derivative
+tends to zero at the center.
+
+The source term is controlled
+using the original local ODE
+predicate and the previously
+proved central first-order
+regularity.
+
+No central flux continuity
+assumption is used.
+
+No integrated flux identity
+is used.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.72.1:
+Positive Flux Derivative Equation
+------------------------------------------------------------
+-/
+
+/--
+  Under the positive-radius
+  second-derivative certificates
+  and expanded ODE, the original
+  flux satisfies its differential
+  equation at positive radii.
+-/
+theorem laneEmdenN3OriginalFlux_positive_derivative_equation
+    (theta : ℝ → ℝ)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioc 0 laneEmdenN3Radius) :
+
+    HasDerivAt
+      (laneEmdenN3OriginalFlux theta)
+      (-laneEmdenN3Integrand theta x)
+      x := by
+
+  exact
+    laneEmdenN3OriginalFlux_hasDerivAt_positive
+      theta hsecond heq x hx
+
+/-!
+------------------------------------------------------------
+Section 15.7.72.2:
+Negative Source Right-Hand Limit
+------------------------------------------------------------
+-/
+
+/--
+  The negative source term tends
+  to zero from positive radii.
+-/
+theorem laneEmdenN3LocalODE_negativeSource_tendsto_zero_right
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    Filter.Tendsto
+      (fun x : ℝ =>
+        -laneEmdenN3Integrand theta x)
+      (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+      (nhds (0 : ℝ)) := by
+
+  have hsource :=
+    laneEmdenN3LocalODE_integrand_tendsto_zero_right
+      theta hlocal
+
+  simpa using hsource.neg
+
+/-!
+------------------------------------------------------------
+Section 15.7.72.3:
+Positive Flux Derivative Tends to Zero
+------------------------------------------------------------
+-/
+
+/--
+  The actual derivative of the
+  original flux tends to zero
+  along positive radii inside
+  the verified interval.
+
+  The positive radius assumption
+  is retained explicitly.
+-/
+theorem laneEmdenN3OriginalFlux_deriv_tendsto_zero_right
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hsecond :
+      LaneEmdenN3PositiveSecondHasDerivAt theta)
+    (heq :
+      LaneEmdenN3ExpandedEquationOnPositive theta) :
+
+    Filter.Tendsto
+      (deriv (laneEmdenN3OriginalFlux theta))
+      (nhdsWithin (0 : ℝ)
+        (Set.Ioc 0 laneEmdenN3Radius))
+      (nhds (0 : ℝ)) := by
+
+  have hsource :=
+    laneEmdenN3LocalODE_negativeSource_tendsto_zero_right
+      theta hlocal
+
+  have hsubset :
+      Set.Ioc (0 : ℝ) laneEmdenN3Radius
+        ⊆ Set.Ioi 0 := by
+
+    intro x hx
+    exact hx.1
+
+  have hsource' :
+      Filter.Tendsto
+        (fun x : ℝ =>
+          -laneEmdenN3Integrand theta x)
+        (nhdsWithin (0 : ℝ)
+          (Set.Ioc 0 laneEmdenN3Radius))
+        (nhds (0 : ℝ)) :=
+
+    hsource.mono_left
+      (nhdsWithin_mono (0 : ℝ) hsubset)
+
+  have hderiv :
+      ∀ x ∈ Set.Ioc 0 laneEmdenN3Radius,
+        deriv (laneEmdenN3OriginalFlux theta) x =
+          -laneEmdenN3Integrand theta x := by
+
+    intro x hx
+
+    exact
+      (laneEmdenN3OriginalFlux_positive_derivative_equation
+        theta hsecond heq x hx).deriv
+
+  have heq_eventually :
+      (∀ᶠ x : ℝ in
+        nhdsWithin (0 : ℝ)
+          (Set.Ioc 0 laneEmdenN3Radius),
+        deriv (laneEmdenN3OriginalFlux theta) x =
+          -laneEmdenN3Integrand theta x) := by
+
+    filter_upwards
+      [self_mem_nhdsWithin] with x hx
+
+    exact hderiv x hx
+
+  exact
+    Filter.Tendsto.congr'
+      heq_eventually.symm
+      hsource'
+
+/-!
+------------------------------------------------------------
+Section 15.7.72.4:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3OriginalFlux_positive_derivative_equation
+
+#check laneEmdenN3LocalODE_negativeSource_tendsto_zero_right
+
+#check laneEmdenN3OriginalFlux_deriv_tendsto_zero_right
+
+/-!
+============================================================
+Section 15.7.72: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Positive flux derivative equation.
+
+  Negative source right-hand limit.
+
+  Positive flux derivative tends
+  to zero at the center.
+
+MATHEMATICAL SCOPE:
+
+  The prescribed flux derivative
+  tends to zero as the radius
+  approaches the singular center
+  from the positive side.
+
+  The result uses the original
+  local ODE normalization and
+  positive-radius regularity.
+
+  No central flux continuity
+  assumption is used.
+
+  No integrated flux identity
+  is used.
+
+IMPORTANT LIMITATION:
+
+  The limit of the derivative
+  does not determine the limit
+  of the flux itself.
+
+  The existence and value of
+  the central flux limit remain
+  to be proved.
+
+FORMAL_OPEN:
+
+  Prove existence of a finite
+  right-hand flux limit.
+
+  Prove that this limit is zero
+  using continuity of theta.
+
+  Derive central flux right
+  continuity from ODE data.
+
+  Remove interior bridge
+  regularity.
+
+  Unrestricted local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
