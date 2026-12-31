@@ -40283,5 +40283,392 @@ FORMAL_OPEN:
 No sorry or additional axioms.
 -/
 
+/-!
+============================================================
+Section 15.7.86:
+Exclusion of Nonzero Central Flux Limits
+============================================================
+
+Purpose:
+
+Combine the nonzero-limit doubling
+estimates with bounded doubling
+differences from central continuity.
+
+Prove that a finite right-hand
+limit of the original flux must
+equal zero under explicit
+regularity assumptions.
+
+No integrated flux identity is used.
+
+No central flux continuity is assumed.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.86.1:
+Positive Central Flux Limit Is Impossible
+------------------------------------------------------------
+-/
+
+/--
+  A strictly positive finite
+  right-hand flux limit contradicts
+  central continuity of theta.
+
+  The positive-radius regularity
+  and flux identity are explicit.
+-/
+theorem laneEmdenN3OriginalFlux_positiveLimit_impossible
+    (theta : ℝ → ℝ)
+    (L : ℝ)
+    (hL : 0 < L)
+    (hlim :
+      Filter.Tendsto
+        (laneEmdenN3OriginalFlux theta)
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        (nhds L))
+    (hcentral : ContinuousAt theta 0)
+    (hradius : 0 < laneEmdenN3Radius)
+    (hidentity :
+      ∀ x : ℝ,
+        0 < x →
+          laneEmdenN3OriginalFlux theta x =
+            x ^ 2 * deriv theta x)
+    (hregular :
+      ∀ x y : ℝ,
+        0 < x →
+        x < y →
+        y ≤ laneEmdenN3Radius →
+          ContinuousOn theta (Set.Icc x y) ∧
+          DifferentiableOn ℝ theta (Set.Ioo x y)) :
+
+    False := by
+
+  obtain ⟨deltaFlux, hdeltaFlux, hflux⟩ :=
+    laneEmdenN3OriginalFlux_positiveLimit_doubling
+      theta L hL hlim hidentity hregular
+
+  obtain ⟨deltaCont, hdeltaCont, hcont⟩ :=
+    laneEmdenN3_theta_doubling_difference_lt_two
+      theta hcentral
+
+  let t : ℝ :=
+    min (min deltaFlux deltaCont)
+      (min laneEmdenN3Radius (L / 16))
+
+  have htpos : 0 < t := by
+    dsimp [t]
+    apply lt_min
+    · exact lt_min hdeltaFlux hdeltaCont
+    · exact lt_min hradius (by positivity)
+
+  let x : ℝ := t / 4
+
+  have hx : 0 < x := by
+    dsimp [x]
+    positivity
+
+  have htFlux : t ≤ deltaFlux := by
+    dsimp [t]
+    exact le_trans (min_le_left _ _) (min_le_left _ _)
+
+  have htCont : t ≤ deltaCont := by
+    dsimp [t]
+    exact le_trans (min_le_left _ _) (min_le_right _ _)
+
+  have htRadius : t ≤ laneEmdenN3Radius := by
+    dsimp [t]
+    exact le_trans (min_le_right _ _) (min_le_left _ _)
+
+  have htL : t ≤ L / 16 := by
+    dsimp [t]
+    exact le_trans (min_le_right _ _) (min_le_right _ _)
+
+  have hxFlux : 2 * x < deltaFlux := by
+    dsimp [x]
+    linarith
+
+  have hxCont : 2 * x < deltaCont := by
+    dsimp [x]
+    linarith
+
+  have hxRadius : 2 * x ≤ laneEmdenN3Radius := by
+    dsimp [x]
+    linarith
+
+  have hxL : x < L / 16 := by
+    dsimp [x]
+    linarith
+
+  have hlarge : 2 < L / (8 * x) := by
+    have hden : 0 < 8 * x := by
+      positivity
+    apply (lt_div_iff₀ hden).2
+    nlinarith
+
+  have hfluxBound :
+      L / (8 * x) <
+        theta (2 * x) - theta x :=
+    hflux x hx hxFlux hxRadius
+
+  have hcontBound :
+      theta (2 * x) - theta x < 2 :=
+    hcont x hx hxCont
+
+  linarith
+
+/-!
+------------------------------------------------------------
+Section 15.7.86.2:
+Negative Central Flux Limit Is Impossible
+------------------------------------------------------------
+-/
+
+/--
+  A strictly negative finite
+  right-hand flux limit also
+  contradicts central continuity.
+-/
+theorem laneEmdenN3OriginalFlux_negativeLimit_impossible
+    (theta : ℝ → ℝ)
+    (L : ℝ)
+    (hL : L < 0)
+    (hlim :
+      Filter.Tendsto
+        (laneEmdenN3OriginalFlux theta)
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        (nhds L))
+    (hcentral : ContinuousAt theta 0)
+    (hradius : 0 < laneEmdenN3Radius)
+    (hidentity :
+      ∀ x : ℝ,
+        0 < x →
+          laneEmdenN3OriginalFlux theta x =
+            x ^ 2 * deriv theta x)
+    (hregular :
+      ∀ x y : ℝ,
+        0 < x →
+        x < y →
+        y ≤ laneEmdenN3Radius →
+          ContinuousOn theta (Set.Icc x y) ∧
+          DifferentiableOn ℝ theta (Set.Ioo x y)) :
+
+    False := by
+
+  obtain ⟨deltaFlux, hdeltaFlux, hflux⟩ :=
+    laneEmdenN3OriginalFlux_negativeLimit_doubling
+      theta L hL hlim hidentity hregular
+
+  obtain ⟨deltaCont, hdeltaCont, hcont⟩ :=
+    laneEmdenN3_theta_doubling_difference_gt_neg_two
+      theta hcentral
+
+  let t : ℝ :=
+    min (min deltaFlux deltaCont)
+      (min laneEmdenN3Radius ((-L) / 16))
+
+  have htpos : 0 < t := by
+    dsimp [t]
+    apply lt_min
+    · exact lt_min hdeltaFlux hdeltaCont
+    · exact lt_min hradius (by positivity)
+
+  let x : ℝ := t / 4
+
+  have hx : 0 < x := by
+    dsimp [x]
+    positivity
+
+  have htFlux : t ≤ deltaFlux := by
+    dsimp [t]
+    exact le_trans (min_le_left _ _) (min_le_left _ _)
+
+  have htCont : t ≤ deltaCont := by
+    dsimp [t]
+    exact le_trans (min_le_left _ _) (min_le_right _ _)
+
+  have htRadius : t ≤ laneEmdenN3Radius := by
+    dsimp [t]
+    exact le_trans (min_le_right _ _) (min_le_left _ _)
+
+  have htL : t ≤ (-L) / 16 := by
+    dsimp [t]
+    exact le_trans (min_le_right _ _) (min_le_right _ _)
+
+  have hxFlux : 2 * x < deltaFlux := by
+    dsimp [x]
+    linarith
+
+  have hxCont : 2 * x < deltaCont := by
+    dsimp [x]
+    linarith
+
+  have hxRadius : 2 * x ≤ laneEmdenN3Radius := by
+    dsimp [x]
+    linarith
+
+  have hxL : x < (-L) / 16 := by
+    dsimp [x]
+    linarith
+
+  have hsmall : L / (8 * x) < -2 := by
+    have hden : 0 < 8 * x := by
+      positivity
+    apply (div_lt_iff₀ hden).2
+    nlinarith
+
+  have hfluxBound :
+      theta (2 * x) - theta x <
+        L / (8 * x) :=
+    hflux x hx hxFlux hxRadius
+
+  have hcontBound :
+      -2 < theta (2 * x) - theta x :=
+    hcont x hx hxCont
+
+  linarith
+
+/-!
+------------------------------------------------------------
+Section 15.7.86.3:
+Finite Central Flux Limit Must Equal Zero
+------------------------------------------------------------
+-/
+
+/--
+  Any finite right-hand limit
+  of the original radial flux
+  must equal zero, provided theta
+  is continuous at the center
+  and has the stated positive-radius
+  regularity.
+
+  No central flux continuity
+  assumption is used.
+-/
+theorem laneEmdenN3OriginalFlux_finite_right_limit_eq_zero
+    (theta : ℝ → ℝ)
+    (L : ℝ)
+    (hlim :
+      Filter.Tendsto
+        (laneEmdenN3OriginalFlux theta)
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        (nhds L))
+    (hcentral : ContinuousAt theta 0)
+    (hradius : 0 < laneEmdenN3Radius)
+    (hidentity :
+      ∀ x : ℝ,
+        0 < x →
+          laneEmdenN3OriginalFlux theta x =
+            x ^ 2 * deriv theta x)
+    (hregular :
+      ∀ x y : ℝ,
+        0 < x →
+        x < y →
+        y ≤ laneEmdenN3Radius →
+          ContinuousOn theta (Set.Icc x y) ∧
+          DifferentiableOn ℝ theta (Set.Ioo x y)) :
+
+    L = 0 := by
+
+  rcases lt_trichotomy L 0 with hneg | hzero | hpos
+
+  · exact False.elim
+      (laneEmdenN3OriginalFlux_negativeLimit_impossible
+        theta L hneg hlim
+        hcentral hradius hidentity hregular)
+
+  · exact hzero
+
+  · exact False.elim
+      (laneEmdenN3OriginalFlux_positiveLimit_impossible
+        theta L hpos hlim
+        hcentral hradius hidentity hregular)
+
+/-!
+------------------------------------------------------------
+Section 15.7.86.4:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3OriginalFlux_positiveLimit_impossible
+
+#check laneEmdenN3OriginalFlux_negativeLimit_impossible
+
+#check laneEmdenN3OriginalFlux_finite_right_limit_eq_zero
+
+/-!
+============================================================
+Section 15.7.86: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Positive finite limit impossible.
+
+  Negative finite limit impossible.
+
+  Finite right limit equals zero.
+
+MATHEMATICAL SCOPE:
+
+  Under center continuity,
+  positive-radius regularity,
+  and the original flux identity:
+
+    Tendsto J_theta right (nhds L)
+      implies L = 0.
+
+  No central flux continuity
+  assumption is used.
+
+  No integrated flux identity
+  is used.
+
+IMPORTANT LIMITATION:
+
+  The theorem remains conditional
+  on explicitly stated assumptions.
+
+  These assumptions must still
+  be connected to the existing
+  Lane-Emden local ODE framework.
+
+FORMAL_OPEN:
+
+  Discharge hidentity.
+
+  Discharge hregular.
+
+  Extract hcentral from the
+  existing local solution.
+
+  Combine with finite limit
+  existence from Section 15.7.78.
+
+  Establish Tendsto J_theta
+  at the right center to zero.
+
+  Recover central flux
+  right continuity.
+
+  Remove remaining bridge
+  regularity assumptions.
+
+  Unrestricted local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
