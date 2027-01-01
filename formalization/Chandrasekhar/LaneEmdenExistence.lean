@@ -43769,5 +43769,194 @@ NEXT:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Classical Lane-Emden Local Uniqueness
+Primitive Constant Bridge
+
+Batch 1B:
+Flux-plus-Integral Constant
+============================================================
+
+Purpose:
+
+Establish that the sum of the
+original radial flux and the
+auxiliary integral B is constant
+on the positive interior interval.
+
+No central flux limit assumption.
+
+No flux extension assumption.
+
+No right-endpoint differentiability.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+B1B.1:
+Integral B Derivative Interface
+------------------------------------------------------------
+-/
+
+/--
+  The derivative of the auxiliary
+  integral B equals the radial source.
+
+  This is the precise interface
+  needed by the existing Batch 1A
+  cancellation theorem.
+-/
+theorem laneEmdenN3_classicalBridge_integralB_derivative
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta)
+    (x : ℝ) :
+
+    HasDerivAt
+      (laneEmdenN3IntegralB theta)
+      (x ^ 2 * theta x ^ 3)
+      x := by
+
+  exact
+    laneEmdenN3IntegralB_hasDerivAt_general
+      theta hcont x
+
+/-!
+------------------------------------------------------------
+B1B.2:
+Zero Derivative on the Positive Interior
+------------------------------------------------------------
+-/
+
+/--
+  The sum J + B has derivative zero
+  at every positive interior point.
+
+  No central regularity condition
+  is required.
+-/
+theorem laneEmdenN3_classicalBridge_flux_add_B_deriv_zero
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hsecond :
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        DifferentiableAt ℝ (deriv theta) x) :
+
+    ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+      HasDerivAt
+        (fun t : ℝ =>
+          t ^ 2 * deriv theta t +
+            laneEmdenN3IntegralB theta t)
+        0
+        x := by
+
+  intro x hx
+
+  have hcont : Continuous theta :=
+    hlocal.1
+
+  have hB :=
+    laneEmdenN3_classicalBridge_integralB_derivative
+      theta hcont x
+
+  exact
+    laneEmdenN3_classicalBridge_flux_add_B_hasDerivAt_zero
+      theta
+      hlocal
+      x
+      hx.1
+      hx.2
+      (hsecond x hx)
+      hB
+
+/-!
+------------------------------------------------------------
+B1B.3:
+Zero Derivative Gives Constant Value
+------------------------------------------------------------
+-/
+
+/--
+  The flux-plus-integral function
+  is constant throughout the
+  positive interior interval.
+
+  The constant is independent
+  of the evaluation point.
+-/
+theorem laneEmdenN3_classicalBridge_flux_add_B_constant
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hsecond :
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        DifferentiableAt ℝ (deriv theta) x) :
+
+    ∃ C : ℝ,
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        x ^ 2 * deriv theta x +
+          laneEmdenN3IntegralB theta x = C := by
+
+  let F : ℝ → ℝ :=
+    fun x =>
+      x ^ 2 * deriv theta x +
+        laneEmdenN3IntegralB theta x
+
+  have hzero :
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        HasDerivAt F 0 x := by
+
+    intro x hx
+
+    exact
+      laneEmdenN3_classicalBridge_flux_add_B_deriv_zero
+        theta hlocal hsecond x hx
+
+  have hderiv :
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        deriv F x = 0 := by
+
+    intro x hx
+
+    exact (hzero x hx).deriv
+
+  have hdiff :
+      DifferentiableOn ℝ F
+        (Set.Ioo 0 laneEmdenN3Radius) := by
+
+    intro x hx
+
+    exact (hzero x hx).differentiableAt.differentiableWithinAt
+
+  have hconvex :
+      Convex ℝ (Set.Ioo 0 laneEmdenN3Radius) :=
+    convex_Ioo 0 laneEmdenN3Radius
+
+  have hconstant :
+      ∀ x y ∈ Set.Ioo 0 laneEmdenN3Radius,
+        F x = F y := by
+
+    intro x hx y hy
+
+    have hzeroWithin :
+        ∀ z ∈ Set.Ioo 0 laneEmdenN3Radius,
+          fderivWithin ℝ F
+            (Set.Ioo 0 laneEmdenN3Radius) z = 0 := by
+
+      intro z hz
+
+      have hzopen :
+          IsOpen (Set.Ioo 0 laneEmdenN3Radius) :=
+        isOpen_Ioo
+
+      have hwithin :
+          fderivWithin ℝ F
+          
    
 end Chandrasekhar.LaneEmdenExistence
