@@ -47167,5 +47167,192 @@ NEXT:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Weak ODE Predicate Regularity Sufficiency
+
+C1-C3 Part 4A:
+Local Punctured HasDerivAt Certificates
+============================================================
+
+Purpose:
+
+Upgrade eventual differentiability
+in a punctured neighborhood to
+actual HasDerivAt certificates.
+
+Reuse the verified C1-C2 result.
+
+No global differentiability
+assumption.
+
+No new axioms.
+
+No sorry.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+C1-C3.10:
+Eventual Differentiability Gives
+Eventual HasDerivAt
+------------------------------------------------------------
+-/
+
+/--
+  If f is eventually differentiable
+  in a punctured neighborhood of x,
+  then its actual derivative
+  certificates hold eventually
+  in that same neighborhood.
+-/
+theorem laneEmdenN3_eventually_hasDerivAt_of_differentiable
+    (f : ℝ → ℝ)
+    (x : ℝ)
+    (h :
+      ∀ᶠ y : ℝ in nhdsWithin x ({x}ᶜ),
+        DifferentiableAt ℝ f y) :
+
+    ∀ᶠ y : ℝ in nhdsWithin x ({x}ᶜ),
+      HasDerivAt f (deriv f y) y := by
+
+  filter_upwards [h] with y hy
+
+  exact hy.hasDerivAt
+
+/-!
+------------------------------------------------------------
+C1-C3.11:
+Lane-Emden Local Derivative Certificates
+------------------------------------------------------------
+-/
+
+/--
+  At a hypothetical bad point,
+  theta has actual HasDerivAt
+  certificates throughout a
+  sufficiently small punctured
+  neighborhood.
+-/
+theorem laneEmdenN3LocalODE_bad_point_eventually_hasDerivAt
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hnot :
+      ¬ DifferentiableAt ℝ theta x) :
+
+    ∀ᶠ y : ℝ in nhdsWithin x ({x}ᶜ),
+      HasDerivAt theta (deriv theta y) y := by
+
+  have hdiff :
+      ∀ᶠ y : ℝ in nhdsWithin x ({x}ᶜ),
+        DifferentiableAt ℝ theta y :=
+    laneEmdenN3LocalODE_bad_point_eventually_differentiable
+      theta hlocal x hx hnot
+
+  exact
+    laneEmdenN3_eventually_hasDerivAt_of_differentiable
+      theta x hdiff
+
+/-!
+------------------------------------------------------------
+C1-C3.12:
+Local Derivative Limit
+------------------------------------------------------------
+-/
+
+/--
+  At a hypothetical bad point,
+  the derivative-value function
+  converges to zero.
+
+  This follows from continuity
+  of deriv theta and the
+  previously proved zero value.
+-/
+theorem laneEmdenN3LocalODE_bad_point_deriv_tendsto_zero
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hnot :
+      ¬ DifferentiableAt ℝ theta x) :
+
+    Filter.Tendsto
+      (deriv theta)
+      (nhdsWithin x ({x}ᶜ))
+      (nhds 0) := by
+
+  have hcont :
+      ContinuousAt (deriv theta) x :=
+    laneEmdenN3LocalODE_deriv_continuousAt_bad_point
+      theta hlocal x hx hnot
+
+  have hzero :
+      deriv theta x = 0 :=
+    laneEmdenN3LocalODE_nondifferentiable_deriv_zero
+      theta x hnot
+
+  have htendsto :
+      Filter.Tendsto
+        (deriv theta)
+        (nhdsWithin x ({x}ᶜ))
+        (nhds (deriv theta x)) :=
+    hcont.tendsto.mono_left nhdsWithin_le_nhds
+
+  simpa only [hzero] using htendsto
+
+/-!
+------------------------------------------------------------
+C1-C3.13:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_eventually_hasDerivAt_of_differentiable
+
+#check laneEmdenN3LocalODE_bad_point_eventually_hasDerivAt
+
+#check laneEmdenN3LocalODE_bad_point_deriv_tendsto_zero
+
+#print axioms
+  laneEmdenN3LocalODE_bad_point_eventually_hasDerivAt
+
+#print axioms
+  laneEmdenN3LocalODE_bad_point_deriv_tendsto_zero
+
+/-!
+============================================================
+C1-C3 Part 4A: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Eventual actual derivative
+  certificates.
+
+  Derivative-value limit zero
+  at hypothetical bad points.
+
+REMAINING:
+
+  Apply a local derivative
+  extension theorem.
+
+  Establish HasDerivAt theta 0 x.
+
+  Eliminate hypothetical bad
+  points by contradiction.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
