@@ -47515,5 +47515,268 @@ Evidence Audit
 
 #print axioms
   laneEmdenN3_deriv_tendsto_left
+
+ /-!
+============================================================
+Weak ODE Predicate Regularity Sufficiency
+
+C1-C3 Part 4D:
+Punctured-to-One-Sided Filter Transfer
+============================================================
+
+Purpose:
+
+Transfer eventual differentiability
+from the punctured neighborhood
+to the right and left neighborhoods.
+
+Reuse C1-C2 and Part 4C.
+
+No additional regularity assumptions.
+
+No new axioms.
+
+No sorry.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+C1-C3.14:
+Right Neighborhood Is Punctured
+------------------------------------------------------------
+-/
+
+/--
+  Every point strictly to the
+  right of x is different from x.
+-/
+theorem laneEmdenN3_Ioi_subset_punctured
+    (x : ℝ) :
+
+    Set.Ioi x ⊆ ({x}ᶜ : Set ℝ) := by
+
+  intro y hy
+
+  simp only [
+    Set.mem_Ioi,
+    Set.mem_compl_iff,
+    Set.mem_singleton_iff
+  ] at *
+
+  exact ne_of_gt hy
+
+/-!
+------------------------------------------------------------
+C1-C3.15:
+Left Neighborhood Is Punctured
+------------------------------------------------------------
+-/
+
+/--
+  Every point strictly to the
+  left of x is different from x.
+-/
+theorem laneEmdenN3_Iio_subset_punctured
+    (x : ℝ) :
+
+    Set.Iio x ⊆ ({x}ᶜ : Set ℝ) := by
+
+  intro y hy
+
+  simp only [
+    Set.mem_Iio,
+    Set.mem_compl_iff,
+    Set.mem_singleton_iff
+  ] at *
+
+  exact ne_of_lt hy
+
+/-!
+------------------------------------------------------------
+C1-C3.16:
+Right-Sided Eventual Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  Eventual differentiability
+  on the punctured neighborhood
+  implies eventual differentiability
+  on the right neighborhood.
+-/
+theorem laneEmdenN3_eventually_differentiable_right
+    (f : ℝ → ℝ)
+    (x : ℝ)
+    (h :
+      ∀ᶠ y : ℝ in nhdsWithin x ({x}ᶜ),
+        DifferentiableAt ℝ f y) :
+
+    ∀ᶠ y : ℝ in nhdsWithin x (Set.Ioi x),
+      DifferentiableAt ℝ f y := by
+
+  exact
+    Filter.Eventually.filter_mono
+      (nhdsWithin_mono x
+        (laneEmdenN3_Ioi_subset_punctured x))
+      h
+
+/-!
+------------------------------------------------------------
+C1-C3.17:
+Left-Sided Eventual Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  Eventual differentiability
+  on the punctured neighborhood
+  implies eventual differentiability
+  on the left neighborhood.
+-/
+theorem laneEmdenN3_eventually_differentiable_left
+    (f : ℝ → ℝ)
+    (x : ℝ)
+    (h :
+      ∀ᶠ y : ℝ in nhdsWithin x ({x}ᶜ),
+        DifferentiableAt ℝ f y) :
+
+    ∀ᶠ y : ℝ in nhdsWithin x (Set.Iio x),
+      DifferentiableAt ℝ f y := by
+
+  exact
+    Filter.Eventually.filter_mono
+      (nhdsWithin_mono x
+        (laneEmdenN3_Iio_subset_punctured x))
+      h
+
+/-!
+------------------------------------------------------------
+C1-C3.18:
+Lane-Emden Right-Sided Differentiability Set
+------------------------------------------------------------
+-/
+
+/--
+  At a hypothetical bad point,
+  the differentiability set
+  belongs to the right
+  neighborhood filter.
+-/
+theorem laneEmdenN3LocalODE_bad_point_diffSet_right
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hnot :
+      ¬ DifferentiableAt ℝ theta x) :
+
+    laneEmdenN3DifferentiabilitySet theta ∈
+      nhdsWithin x (Set.Ioi x) := by
+
+  have hpunctured :
+      ∀ᶠ y : ℝ in nhdsWithin x ({x}ᶜ),
+        DifferentiableAt ℝ theta y :=
+    laneEmdenN3LocalODE_bad_point_eventually_differentiable
+      theta hlocal x hx hnot
+
+  exact
+    laneEmdenN3_eventually_differentiable_right
+      theta x hpunctured
+
+/-!
+------------------------------------------------------------
+C1-C3.19:
+Lane-Emden Left-Sided Differentiability Set
+------------------------------------------------------------
+-/
+
+/--
+  At a hypothetical bad point,
+  the differentiability set
+  belongs to the left
+  neighborhood filter.
+-/
+theorem laneEmdenN3LocalODE_bad_point_diffSet_left
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hnot :
+      ¬ DifferentiableAt ℝ theta x) :
+
+    laneEmdenN3DifferentiabilitySet theta ∈
+      nhdsWithin x (Set.Iio x) := by
+
+  have hpunctured :
+      ∀ᶠ y : ℝ in nhdsWithin x ({x}ᶜ),
+        DifferentiableAt ℝ theta y :=
+    laneEmdenN3LocalODE_bad_point_eventually_differentiable
+      theta hlocal x hx hnot
+
+  exact
+    laneEmdenN3_eventually_differentiable_left
+      theta x hpunctured
+
+/-!
+------------------------------------------------------------
+C1-C3.20:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_Ioi_subset_punctured
+
+#check laneEmdenN3_Iio_subset_punctured
+
+#check laneEmdenN3_eventually_differentiable_right
+
+#check laneEmdenN3_eventually_differentiable_left
+
+#check laneEmdenN3LocalODE_bad_point_diffSet_right
+
+#check laneEmdenN3LocalODE_bad_point_diffSet_left
+
+#print axioms
+  laneEmdenN3LocalODE_bad_point_diffSet_right
+
+#print axioms
+  laneEmdenN3LocalODE_bad_point_diffSet_left
+
+/-!
+============================================================
+C1-C3 Part 4D: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Right-sided eventual
+  differentiability.
+
+  Left-sided eventual
+  differentiability.
+
+  Differentiability set belongs
+  to both one-sided filters.
+
+NEXT:
+
+  Apply the verified Mathlib
+  one-sided derivative extension
+  theorems.
+
+  Recover matching left and
+  right derivatives.
+
+  Prove actual differentiability
+  at the hypothetical bad point.
+
+No sorry or additional axioms.
+-/ 
    
 end Chandrasekhar.LaneEmdenExistence
