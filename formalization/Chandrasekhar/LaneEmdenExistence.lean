@@ -47408,5 +47408,112 @@ Exact Mathlib Interface Inspection
 
 #set_option pp.explicit true in
 #check hasDerivAt_of_hasDerivAt_of_ne
+
+/-!
+============================================================
+C1-C3 Part 4C
+
+Local Derivative Extension
+One-Sided Preparation
+
+Status: FORMAL_PENDING_CI
+============================================================
+-/
+
+/--
+  The set of points where a real
+  function is differentiable.
+-/
+def laneEmdenN3DifferentiabilitySet
+    (f : ℝ → ℝ) : Set ℝ :=
+  {y | DifferentiableAt ℝ f y}
+
+/--
+  A function is differentiable
+  on its differentiability set.
+-/
+theorem laneEmdenN3_differentiableOn_diffSet
+    (f : ℝ → ℝ) :
+
+    DifferentiableOn ℝ f
+      (laneEmdenN3DifferentiabilitySet f) := by
+
+  intro y hy
+
+  exact
+    (hy : DifferentiableAt ℝ f y).differentiableWithinAt
+
+/--
+  Continuity at x gives
+  continuity within the
+  differentiability set.
+-/
+theorem laneEmdenN3_continuousWithinAt_diffSet
+    (f : ℝ → ℝ)
+    (x : ℝ)
+    (hcont : ContinuousAt f x) :
+
+    ContinuousWithinAt f
+      (laneEmdenN3DifferentiabilitySet f) x := by
+
+  exact hcont.continuousWithinAt
+
+/--
+  Continuity of the derivative
+  implies convergence of its
+  values along the right side.
+-/
+theorem laneEmdenN3_deriv_tendsto_right
+    (f : ℝ → ℝ)
+    (x : ℝ)
+    (hcont : ContinuousAt (deriv f) x) :
+
+    Filter.Tendsto
+      (deriv f)
+      (nhdsWithin x (Set.Ioi x))
+      (nhds (deriv f x)) := by
+
+  exact
+    hcont.tendsto.mono_left nhdsWithin_le_nhds
+
+/--
+  Continuity of the derivative
+  implies convergence of its
+  values along the left side.
+-/
+theorem laneEmdenN3_deriv_tendsto_left
+    (f : ℝ → ℝ)
+    (x : ℝ)
+    (hcont : ContinuousAt (deriv f) x) :
+
+    Filter.Tendsto
+      (deriv f)
+      (nhdsWithin x (Set.Iio x))
+      (nhds (deriv f x)) := by
+
+  exact
+    hcont.tendsto.mono_left nhdsWithin_le_nhds
+
+/-!
+------------------------------------------------------------
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3DifferentiabilitySet
+
+#check laneEmdenN3_differentiableOn_diffSet
+
+#check laneEmdenN3_continuousWithinAt_diffSet
+
+#check laneEmdenN3_deriv_tendsto_right
+
+#check laneEmdenN3_deriv_tendsto_left
+
+#print axioms
+  laneEmdenN3_deriv_tendsto_right
+
+#print axioms
+  laneEmdenN3_deriv_tendsto_left
    
 end Chandrasekhar.LaneEmdenExistence
