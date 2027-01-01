@@ -45226,83 +45226,50 @@ No sorry or additional axioms.
 -/
 
 /-!
-=======*==================================*=================
-Classical Lane-E*den Local Uniqueness
-Primitive Con*tant Bridge
+============================================================
+Classical Lane-Emden Local Uniqueness
 
 Batch 3C:
-Fixed-Point*Integration
-======================*==================================*==
+Fixed-Point Bridge Preparation
+============================================================
 
 Purpose:
 
-Connect the verified*primitive
-representation to the ex*sting
-fixed-point uniqueness frame*ork.
+Prepare the final connection between
+the verified primitive representation
+and the existing fixed-point framework.
 
-No new regularity assumption*.
+No new mathematical assumptions.
 
-No flux extension assumption.
+No sorry or additional axioms.
 
-*o center flux limit assumption.
-
-N* right-endpoint differentiability.*
-Status: INTERFACE_VERIFICATION
--/*
-/-!
------------------------------*------------------------------
-B3C*1:
-Existing Fixed-Point Interfaces*----------------------------------*-------------------------
+Status: INTERFACE_PENDING_CI
 -/
 
-#che*k laneEmdenN3ABPrimitive
+#check laneEmdenN3_classicalBridge_primitive_representation_reduced
 
-#check l*neEmdenN3LocalODE_fixedPoint_Icc_o*_Ico
+#check laneEmdenN3LocalODE_fixedPoint_Icc_of_Ico
 
-#check laneEmdenN3LocalODE_e*_canonical_of_fixedPoint
-
-#check l*neEmdenN3LocalODE_eq_canonical_noN*gativeBounds
+#check laneEmdenN3LocalODE_eq_canonical_of_fixedPoint
 
 /-!
-----------------*----------------------------------*--------
-B3C.2:
-Inspect Exact Theo*em Statements
---------------------*----------------------------------*----
--/
+============================================================
+Batch 3C: Next Mathematical Goal
+============================================================
 
-#print laneEmdenN3LocalOD*_fixedPoint_Icc_of_Ico
+Prove:
 
-#print lan*EmdenN3LocalODE_eq_canonical_of_fi*edPoint
+  theta(x) = T(theta)(x)
 
-#print laneEmdenN3LocalOD*_eq_canonical_noNegativeBounds
+for every x in the positive interior.
 
-/-*
----------------------------------*--------------------------
-B3C.3:
-*erified Primitive Bridge
----------*----------------------------------*---------------
--/
+Then extend the fixed-point identity
+to the closed local interval.
 
-#check laneEmd*nN3_classicalBridge_primitive_repr*sentation_reduced
+Finally apply the existing
+canonical uniqueness theorem.
 
-#print axioms
- *laneEmdenN3_classicalBridge_primit*ve_representation_reduced
-
-/-!
-===*==================================*=====================
-Batch 3C: In*erface Verification
-==============*==================================*==========
-
-The next theorem must:*
-1. Reuse the existing operator.
-2* Convert theta = 1 + P into theta * T theta.
-3. Extend the fixed-poin* identity to Icc.
-4. Invoke the ex*sting uniqueness theorem.
-
-No addi*ional regularity assumptions
-may b* introduced.
-
-No sorry or addition*l axioms.
+This block introduces no new theorem.
 -/
    
 end Chandrasekhar.LaneEmdenExistence
