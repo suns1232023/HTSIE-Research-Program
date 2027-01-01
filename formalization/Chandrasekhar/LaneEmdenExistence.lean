@@ -46226,5 +46226,212 @@ NEXT:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Weak ODE Predicate Regularity Sufficiency
+
+C1-C1:
+Local Structure at a Hypothetical Bad Point
+============================================================
+
+Purpose:
+
+Establish the local structure of
+the derivative-value function
+at a hypothetical nondifferentiable
+positive interior point.
+
+The derivative-value function
+is continuous at that point and
+has a strictly negative derivative.
+
+No additional regularity assumptions.
+
+No flux extension assumptions.
+
+No center flux limit assumptions.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+C1-C1.1:
+Continuity of the Derivative-Value Function
+------------------------------------------------------------
+-/
+
+/--
+  At a hypothetical bad point,
+  deriv theta is continuous.
+
+  This follows from the actual
+  HasDerivAt certificate in C1-B.
+-/
+theorem laneEmdenN3LocalODE_deriv_continuousAt_bad_point
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hnot :
+      ¬ DifferentiableAt ℝ theta x) :
+
+    ContinuousAt (deriv theta) x := by
+
+  have hderiv :
+      HasDerivAt
+        (deriv theta)
+        (-theta x ^ 3)
+        x :=
+    laneEmdenN3LocalODE_secondHasDerivAt_at_bad_point
+      theta hlocal x hx hnot
+
+  exact hderiv.continuousAt
+
+/-!
+------------------------------------------------------------
+C1-C1.2:
+Actual Negative Derivative Certificate
+------------------------------------------------------------
+-/
+
+/--
+  The derivative-value function
+  has an actual strictly negative
+  derivative at a hypothetical
+  bad point.
+-/
+theorem laneEmdenN3LocalODE_deriv_hasNegativeDerivAt_bad_point
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hnot :
+      ¬ DifferentiableAt ℝ theta x) :
+
+    ∃ d : ℝ,
+      d < 0 ∧
+      HasDerivAt (deriv theta) d x := by
+
+  refine ⟨-theta x ^ 3, ?_, ?_⟩
+
+  · have hbounds :
+        (2 / 3 : ℝ) ≤ theta x ∧
+          theta x ≤ 2 :=
+      hlocal.2.2.2.2 x
+        (le_of_lt hx.1)
+        (le_of_lt hx.2)
+
+    have hpos : 0 < theta x := by
+      linarith [hbounds.1]
+
+    have hcube : 0 < theta x ^ 3 :=
+      pow_pos hpos 3
+
+    linarith
+
+  · exact
+      laneEmdenN3LocalODE_secondHasDerivAt_at_bad_point
+        theta hlocal x hx hnot
+
+/-!
+------------------------------------------------------------
+C1-C1.3:
+Combined Bad-Point Structure
+------------------------------------------------------------
+-/
+
+/--
+  At a hypothetical bad point:
+
+  1. The derivative value is zero.
+  2. The derivative-value function
+     is continuous.
+  3. It has an actual negative
+     derivative.
+-/
+theorem laneEmdenN3LocalODE_bad_point_local_structure
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hnot :
+      ¬ DifferentiableAt ℝ theta x) :
+
+    deriv theta x = 0 ∧
+    ContinuousAt (deriv theta) x ∧
+    ∃ d : ℝ,
+      d < 0 ∧
+      HasDerivAt (deriv theta) d x := by
+
+  refine ⟨?_, ?_, ?_⟩
+
+  · exact
+      laneEmdenN3LocalODE_nondifferentiable_deriv_zero
+        theta x hnot
+
+  · exact
+      laneEmdenN3LocalODE_deriv_continuousAt_bad_point
+        theta hlocal x hx hnot
+
+  · exact
+      laneEmdenN3LocalODE_deriv_hasNegativeDerivAt_bad_point
+        theta hlocal x hx hnot
+
+/-!
+------------------------------------------------------------
+C1-C1.4:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3LocalODE_deriv_continuousAt_bad_point
+
+#check laneEmdenN3LocalODE_deriv_hasNegativeDerivAt_bad_point
+
+#check laneEmdenN3LocalODE_bad_point_local_structure
+
+#print axioms
+  laneEmdenN3LocalODE_bad_point_local_structure
+
+/-!
+============================================================
+C1-C1: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Continuity of deriv theta
+  at hypothetical bad points.
+
+  Actual strictly negative
+  derivative certificate.
+
+  Combined local structure.
+
+IMPORTANT LIMITATION:
+
+  This section does not yet
+  eliminate bad points.
+
+  The next proof must establish
+  nonvanishing of deriv theta
+  in a punctured neighborhood.
+
+  Then use a mean value argument
+  to recover differentiability
+  of theta at the center point.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
