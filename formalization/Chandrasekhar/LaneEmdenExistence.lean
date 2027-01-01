@@ -47777,6 +47777,262 @@ NEXT:
   at the hypothetical bad point.
 
 No sorry or additional axioms.
--/ 
+-/
+
+/-!
+============================================================
+Weak ODE Predicate Regularity Sufficiency
+
+C1-C3 Part 4E:
+One-Sided Derivative Extension
+
+Purpose:
+
+Recover actual right-sided
+and left-sided derivatives
+at a hypothetical
+nondifferentiable interior point.
+
+Reuse the established
+differentiability set and
+one-sided filter results.
+
+No additional regularity
+assumptions.
+
+No new axioms.
+
+No sorry.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+C1-C3.21:
+Right-Sided Derivative at a Bad Point
+------------------------------------------------------------
+-/
+
+/--
+  At a hypothetical bad point,
+  theta has right derivative zero.
+-/
+theorem laneEmdenN3LocalODE_bad_point_right_derivative
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hnot :
+      ¬ DifferentiableAt ℝ theta x) :
+
+    HasDerivWithinAt theta 0 (Set.Ici x) x := by
+
+  let s : Set ℝ :=
+    laneEmdenN3DifferentiabilitySet theta
+
+  have hdiff :
+      DifferentiableOn ℝ theta s :=
+    laneEmdenN3_differentiableOn_diffSet theta
+
+  have hcont :
+      ContinuousWithinAt theta s x :=
+    laneEmdenN3_continuousWithinAt_diffSet
+      theta x hlocal.1.continuousAt
+
+  have hs :
+      s ∈ nhdsWithin x (Set.Ioi x) :=
+    laneEmdenN3LocalODE_bad_point_diffSet_right
+      theta hlocal x hx hnot
+
+  have hderivCont :
+      ContinuousAt (deriv theta) x :=
+    laneEmdenN3LocalODE_deriv_continuousAt_bad_point
+      theta hlocal x hx hnot
+
+  have hzero :
+      deriv theta x = 0 :=
+    laneEmdenN3LocalODE_nondifferentiable_deriv_zero
+      theta x hnot
+
+  have hlim :
+      Filter.Tendsto
+        (deriv theta)
+        (nhdsWithin x (Set.Ioi x))
+        (nhds 0) := by
+
+    have ht :=
+      laneEmdenN3_deriv_tendsto_right
+        theta x hderivCont
+
+    simpa only [hzero] using ht
+
+  exact
+    hasDerivWithinAt_Ici_of_tendsto_deriv
+      hdiff hcont hs hlim
+
+/-!
+------------------------------------------------------------
+C1-C3.22:
+Left-Sided Derivative at a Bad Point
+------------------------------------------------------------
+-/
+
+/--
+  At a hypothetical bad point,
+  theta has left derivative zero.
+-/
+theorem laneEmdenN3LocalODE_bad_point_left_derivative
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hnot :
+      ¬ DifferentiableAt ℝ theta x) :
+
+    HasDerivWithinAt theta 0 (Set.Iic x) x := by
+
+  let s : Set ℝ :=
+    laneEmdenN3DifferentiabilitySet theta
+
+  have hdiff :
+      DifferentiableOn ℝ theta s :=
+    laneEmdenN3_differentiableOn_diffSet theta
+
+  have hcont :
+      ContinuousWithinAt theta s x :=
+    laneEmdenN3_continuousWithinAt_diffSet
+      theta x hlocal.1.continuousAt
+
+  have hs :
+      s ∈ nhdsWithin x (Set.Iio x) :=
+    laneEmdenN3LocalODE_bad_point_diffSet_left
+      theta hlocal x hx hnot
+
+  have hderivCont :
+      ContinuousAt (deriv theta) x :=
+    laneEmdenN3LocalODE_deriv_continuousAt_bad_point
+      theta hlocal x hx hnot
+
+  have hzero :
+      deriv theta x = 0 :=
+    laneEmdenN3LocalODE_nondifferentiable_deriv_zero
+      theta x hnot
+
+  have hlim :
+      Filter.Tendsto
+        (deriv theta)
+        (nhdsWithin x (Set.Iio x))
+        (nhds 0) := by
+
+    have ht :=
+      laneEmdenN3_deriv_tendsto_left
+        theta x hderivCont
+
+    simpa only [hzero] using ht
+
+  exact
+    hasDerivWithinAt_Iic_of_tendsto_deriv
+      hdiff hcont hs hlim
+
+/-!
+------------------------------------------------------------
+C1-C3.23:
+Combined One-Sided Derivative Certificates
+------------------------------------------------------------
+-/
+
+/--
+  Both one-sided derivatives
+  exist and equal zero at a
+  hypothetical bad point.
+-/
+theorem laneEmdenN3LocalODE_bad_point_both_side_derivatives
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hnot :
+      ¬ DifferentiableAt ℝ theta x) :
+
+    HasDerivWithinAt theta 0 (Set.Ici x) x ∧
+    HasDerivWithinAt theta 0 (Set.Iic x) x := by
+
+  constructor
+
+  · exact
+      laneEmdenN3LocalODE_bad_point_right_derivative
+        theta hlocal x hx hnot
+
+  · exact
+      laneEmdenN3LocalODE_bad_point_left_derivative
+        theta hlocal x hx hnot
+
+/-!
+------------------------------------------------------------
+C1-C3.24:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3LocalODE_bad_point_right_derivative
+
+#check laneEmdenN3LocalODE_bad_point_left_derivative
+
+#check laneEmdenN3LocalODE_bad_point_both_side_derivatives
+
+#print axioms
+  laneEmdenN3LocalODE_bad_point_right_derivative
+
+#print axioms
+  laneEmdenN3LocalODE_bad_point_left_derivative
+
+#print axioms
+  laneEmdenN3LocalODE_bad_point_both_side_derivatives
+
+/-!
+============================================================
+C1-C3 Part 4E: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Right-sided derivative zero.
+
+  Left-sided derivative zero.
+
+  Combined one-sided
+  derivative certificates.
+
+MATHEMATICAL SCOPE:
+
+  The results are conditional
+  on a hypothetical bad point.
+
+  No additional differentiability
+  assumptions are introduced.
+
+NEXT:
+
+  Combine the two one-sided
+  derivatives.
+
+  Establish HasDerivAt theta 0 x.
+
+  Eliminate the hypothetical
+  bad point.
+
+  Complete unconditional
+  positive-interior first-order
+  regularity.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
