@@ -45962,5 +45962,269 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Weak ODE Predicate Regularity Sufficiency
+
+C1-B:
+Derivative-Function Regularity at
+Nondifferentiable Interior Points
+============================================================
+
+Purpose:
+
+Show that if a weak local
+Lane-Emden n=3 ODE solution
+is not differentiable at a
+positive interior point, then
+its derivative-value function
+is differentiable at that point.
+
+The proof uses:
+
+1. The C1-A strict negativity result.
+
+2. The Mathlib convention that
+   deriv f x = 0 when f is
+   not differentiable at x.
+
+No additional regularity assumptions.
+
+No flux extension assumptions.
+
+No center flux limit assumptions.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+C1-B.1:
+Nonzero Derivative Value Implies Differentiability
+------------------------------------------------------------
+-/
+
+/--
+  A nonzero value of the total
+  derivative operator guarantees
+  actual differentiability.
+
+  This is the contrapositive of
+  deriv_zero_of_not_differentiableAt.
+-/
+theorem laneEmdenN3_nonzero_deriv_implies_differentiable
+    (f : ℝ → ℝ)
+    (x : ℝ)
+    (hderiv :
+      deriv f x ≠ 0) :
+
+    DifferentiableAt ℝ f x := by
+
+  by_contra hnot
+
+  have hzero :
+      deriv f x = 0 :=
+    deriv_zero_of_not_differentiableAt hnot
+
+  exact hderiv hzero
+
+/-!
+------------------------------------------------------------
+C1-B.2:
+Derivative Function Is Differentiable at a Bad Point
+------------------------------------------------------------
+-/
+
+/--
+  At any positive interior point
+  where theta is not differentiable,
+  the derivative-value function
+  deriv theta is differentiable.
+
+  This follows from the strict
+  negativity established in C1-A.
+-/
+theorem laneEmdenN3LocalODE_deriv_differentiable_at_bad_point
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hnot :
+      ¬ DifferentiableAt ℝ theta x) :
+
+    DifferentiableAt ℝ
+      (deriv theta) x := by
+
+  have hneg :
+      deriv (deriv theta) x < 0 :=
+    laneEmdenN3LocalODE_nondifferentiable_secondDeriv_neg
+      theta hlocal x hx hnot
+
+  have hne :
+      deriv (deriv theta) x ≠ 0 :=
+    ne_of_lt hneg
+
+  exact
+    laneEmdenN3_nonzero_deriv_implies_differentiable
+      (deriv theta) x hne
+
+/-!
+------------------------------------------------------------
+C1-B.3:
+Actual Second Derivative Certificate at a Bad Point
+------------------------------------------------------------
+-/
+
+/--
+  The differentiability result
+  yields an actual HasDerivAt
+  certificate for deriv theta.
+
+  The derivative value is
+  minus theta cubed.
+-/
+theorem laneEmdenN3LocalODE_secondHasDerivAt_at_bad_point
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hnot :
+      ¬ DifferentiableAt ℝ theta x) :
+
+    HasDerivAt
+      (deriv theta)
+      (-theta x ^ 3)
+      x := by
+
+  have hdiff :
+      DifferentiableAt ℝ
+        (deriv theta) x :=
+    laneEmdenN3LocalODE_deriv_differentiable_at_bad_point
+      theta hlocal x hx hnot
+
+  have hvalue :
+      deriv (deriv theta) x =
+        -theta x ^ 3 :=
+    laneEmdenN3LocalODE_nondifferentiable_secondDeriv_eq
+      theta hlocal x hx hnot
+
+  convert hdiff.hasDerivAt using 1
+
+  exact hvalue
+
+/-!
+------------------------------------------------------------
+C1-B.4:
+Combined Bad-Point Regularity
+------------------------------------------------------------
+-/
+
+/--
+  At a hypothetical
+  nondifferentiable interior point:
+
+  1. deriv theta x = 0.
+  2. deriv theta is differentiable.
+  3. Its actual derivative is
+     minus theta(x)^3.
+-/
+theorem laneEmdenN3LocalODE_bad_point_regularity
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hnot :
+      ¬ DifferentiableAt ℝ theta x) :
+
+    deriv theta x = 0 ∧
+    HasDerivAt
+      (deriv theta)
+      (-theta x ^ 3)
+      x := by
+
+  constructor
+
+  · exact
+      laneEmdenN3LocalODE_nondifferentiable_deriv_zero
+        theta x hnot
+
+  · exact
+      laneEmdenN3LocalODE_secondHasDerivAt_at_bad_point
+        theta hlocal x hx hnot
+
+/-!
+------------------------------------------------------------
+C1-B.5:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check deriv_zero_of_not_differentiableAt
+
+#check laneEmdenN3_nonzero_deriv_implies_differentiable
+
+#check laneEmdenN3LocalODE_deriv_differentiable_at_bad_point
+
+#check laneEmdenN3LocalODE_secondHasDerivAt_at_bad_point
+
+#check laneEmdenN3LocalODE_bad_point_regularity
+
+#print axioms
+  laneEmdenN3LocalODE_bad_point_regularity
+
+/-!
+============================================================
+C1-B: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Nonzero derivative value
+  implies differentiability.
+
+  Derivative-value function
+  differentiable at bad points.
+
+  Actual second derivative
+  certificate at bad points.
+
+MATHEMATICAL SCOPE:
+
+  Under the weak local ODE
+  predicate, a hypothetical
+  nondifferentiable interior
+  point forces differentiability
+  of deriv theta there.
+
+IMPORTANT LIMITATION:
+
+  This does not yet prove that
+  theta itself is differentiable
+  at the point.
+
+  It does not prove global
+  positive-interior regularity.
+
+NEXT:
+
+  Use the nonzero derivative
+  of deriv theta to control
+  its behavior near the point.
+
+  Investigate whether the
+  hypothetical bad point
+  leads to a contradiction.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
