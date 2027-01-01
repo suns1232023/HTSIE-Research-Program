@@ -43116,5 +43116,144 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Section 15.7.96:
+ODE-to-Integral Bridge Interface Inspection
+============================================================
+
+Purpose:
+
+Inspect the actual local ODE and
+integral-solution interfaces.
+
+Prepare for reducing assumptions
+in the ODE-to-integral bridge.
+
+No new mathematical claims.
+
+No sorry or additional axioms.
+
+Status: AUDIT_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.96.1:
+Local ODE Definition
+------------------------------------------------------------
+-/
+
+#check IsLaneEmdenN3LocalODESolution
+
+#print IsLaneEmdenN3LocalODESolution
+
+/-!
+------------------------------------------------------------
+Section 15.7.96.2:
+Local Integral Solution Definition
+------------------------------------------------------------
+-/
+
+#check IsLaneEmdenN3LocalIntegralSolution
+
+#print IsLaneEmdenN3LocalIntegralSolution
+
+/-!
+------------------------------------------------------------
+Section 15.7.96.3:
+Positive-Radius Regularity
+------------------------------------------------------------
+-/
+
+#check LaneEmdenN3PositiveSecondHasDerivAt
+
+#print LaneEmdenN3PositiveSecondHasDerivAt
+
+#check LaneEmdenN3ExpandedEquationOnPositive
+
+#print LaneEmdenN3ExpandedEquationOnPositive
+
+/-!
+------------------------------------------------------------
+Section 15.7.96.4:
+Central Flux Regularity
+------------------------------------------------------------
+-/
+
+#check LaneEmdenN3OriginalFluxRightContinuous
+
+#print LaneEmdenN3OriginalFluxRightContinuous
+
+#check laneEmdenN3OriginalFlux_rightContinuous_iff_tendsto_zero
+
+/-!
+------------------------------------------------------------
+Section 15.7.96.5:
+Canonical Integral and Flux Interfaces
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3IntegralB
+
+#check laneEmdenN3RealSolution_originalFlux_eq_neg_integralB
+
+#check laneEmdenN3RealSolution_originalFlux_rightContinuous
+
+/-!
+------------------------------------------------------------
+Section 15.7.96.6:
+Verified Conditional Flux Limit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3OriginalFlux_tendsto_zero_right_firstOrder
+
+#print laneEmdenN3OriginalFlux_tendsto_zero_right_firstOrder
+
+/-!
+============================================================
+Section 15.7.96: Audit Summary
+============================================================
+
+AUDIT_PENDING_CI:
+
+  Inspect local ODE solution.
+
+  Inspect local integral solution.
+
+  Inspect positive regularity.
+
+  Inspect central flux conditions.
+
+  Inspect canonical integral identity.
+
+IMPORTANT:
+
+  This section proves no new theorem.
+
+  Successful CI confirms only that
+  the referenced declarations exist
+  and can be inspected.
+
+FORMAL_OPEN:
+
+  Locate the actual bridge theorem.
+
+  Extract its complete hypotheses.
+
+  Determine redundant assumptions.
+
+  Prove a genuinely reduced bridge.
+
+  Unrestricted local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
