@@ -46985,5 +46985,187 @@ the extension theorem itself.
 
 No new axioms.
 -/
+
+/-!
+============================================================
+Weak ODE Predicate Regularity Sufficiency
+
+C1-C3 Part 3:
+Derivative Extension from a Punctured Domain
+============================================================
+
+Purpose:
+
+Apply the verified derivative
+extension interface to establish
+an actual HasDerivAt certificate.
+
+This batch proves the global
+punctured-domain version.
+
+The local version remains the
+next formalization target.
+
+No sorry.
+
+No additional axioms.
+
+No changes to earlier proofs.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+C1-C3.6:
+Differentiability Gives the Derivative Certificate
+------------------------------------------------------------
+-/
+
+/--
+  At a differentiable point,
+  the derivative-value function
+  supplies an actual HasDerivAt
+  certificate.
+-/
+theorem laneEmdenN3_hasDerivAt_of_differentiableAt
+    (f : ℝ → ℝ)
+    (x : ℝ)
+    (h :
+      DifferentiableAt ℝ f x) :
+
+    HasDerivAt f (deriv f x) x := by
+
+  exact h.hasDerivAt
+
+/-!
+------------------------------------------------------------
+C1-C3.7:
+Global Punctured-Domain Extension
+------------------------------------------------------------
+-/
+
+/--
+  If f is continuous at x,
+  deriv f is continuous at x,
+  and f is differentiable
+  everywhere except possibly x,
+  then f has its expected
+  derivative at x.
+-/
+theorem laneEmdenN3_derivativeExtension_global
+    (f : ℝ → ℝ)
+    (x : ℝ)
+    (hcont :
+      ContinuousAt f x)
+    (hderivCont :
+      ContinuousAt (deriv f) x)
+    (hpunctured :
+      ∀ y : ℝ,
+        y ≠ x →
+          DifferentiableAt ℝ f y) :
+
+    HasDerivAt f (deriv f x) x := by
+
+  apply hasDerivAt_of_hasDerivAt_of_ne
+
+  · intro y hy
+
+    exact
+      laneEmdenN3_hasDerivAt_of_differentiableAt
+        f y (hpunctured y hy)
+
+  · exact hcont
+
+  · exact hderivCont
+
+/-!
+------------------------------------------------------------
+C1-C3.8:
+Differentiability at the Center
+------------------------------------------------------------
+-/
+
+/--
+  The global punctured-domain
+  extension theorem implies
+  actual differentiability
+  at the center point.
+-/
+theorem laneEmdenN3_differentiableAt_of_global_extension
+    (f : ℝ → ℝ)
+    (x : ℝ)
+    (hcont :
+      ContinuousAt f x)
+    (hderivCont :
+      ContinuousAt (deriv f) x)
+    (hpunctured :
+      ∀ y : ℝ,
+        y ≠ x →
+          DifferentiableAt ℝ f y) :
+
+    DifferentiableAt ℝ f x := by
+
+  exact
+    (laneEmdenN3_derivativeExtension_global
+      f x hcont hderivCont hpunctured).differentiableAt
+
+/-!
+------------------------------------------------------------
+C1-C3.9:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_hasDerivAt_of_differentiableAt
+
+#check laneEmdenN3_derivativeExtension_global
+
+#check laneEmdenN3_differentiableAt_of_global_extension
+
+#print axioms
+  laneEmdenN3_derivativeExtension_global
+
+#print axioms
+  laneEmdenN3_differentiableAt_of_global_extension
+
+/-!
+============================================================
+C1-C3 Part 3: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Actual HasDerivAt extension
+  under global punctured-domain
+  differentiability.
+
+  Differentiability at the
+  previously excluded point.
+
+IMPORTANT LIMITATION:
+
+  The global punctured-domain
+  assumption is stronger than
+  the local eventual condition
+  established in C1-C2.
+
+  No unconditional Lane-Emden
+  regularity theorem is claimed.
+
+NEXT:
+
+  Localize the derivative
+  extension principle.
+
+  Apply it to the C1-C2
+  eventual differentiability
+  certificate.
+
+  Eliminate hypothetical
+  interior bad points.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
