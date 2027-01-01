@@ -42938,5 +42938,183 @@ FORMAL_OPEN:
 No sorry or additional axioms.
 -/
 
+/-!
+============================================================
+Section 15.7.95:
+ODE-to-Integral Bridge Dependency Audit
+============================================================
+
+Purpose:
+
+Inspect the actual assumptions
+of the existing local ODE,
+positive-radius regularity,
+and flux-integral bridge results.
+
+Identify which assumptions are
+already discharged by previous
+formal theorems.
+
+Avoid introducing redundant
+regularity interfaces.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Section 15.7.95.1:
+Local ODE Solution Definition
+------------------------------------------------------------
+-/
+
+#check IsLaneEmdenN3LocalODESolution
+
+#print IsLaneEmdenN3LocalODESolution
+
+/-!
+------------------------------------------------------------
+Section 15.7.95.2:
+Positive-Radius Regularity
+------------------------------------------------------------
+-/
+
+#check LaneEmdenN3PositiveSecondHasDerivAt
+
+#print LaneEmdenN3PositiveSecondHasDerivAt
+
+#check LaneEmdenN3ExpandedEquationOnPositive
+
+#print LaneEmdenN3ExpandedEquationOnPositive
+
+/-!
+------------------------------------------------------------
+Section 15.7.95.3:
+Original Flux Interface
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3OriginalFlux
+
+#print laneEmdenN3OriginalFlux
+
+#check LaneEmdenN3OriginalFluxRightContinuous
+
+#print LaneEmdenN3OriginalFluxRightContinuous
+
+/-!
+------------------------------------------------------------
+Section 15.7.95.4:
+Verified Central Flux Results
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3OriginalFlux_tendsto_zero_right_reduced
+
+#check laneEmdenN3OriginalFlux_tendsto_zero_right_firstOrder
+
+#check laneEmdenN3RealSolution_originalFlux_tendsto_zero_right
+
+#check laneEmdenN3RealSolution_originalFlux_rightContinuous
+
+#check laneEmdenN3OriginalFlux_rightContinuous_iff_tendsto_zero
+
+/-!
+------------------------------------------------------------
+Section 15.7.95.5:
+Canonical Solution Regularity
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3RealSolution_hasDerivAt_positive
+
+#check laneEmdenN3RealSolution_positiveInterior_hasDerivAt
+
+#check laneEmdenN3RealSolution_positiveInterior_intervalRegular
+
+/-!
+------------------------------------------------------------
+Section 15.7.95.6:
+Inspect Exact Theorem Statements
+------------------------------------------------------------
+-/
+
+#print laneEmdenN3OriginalFlux_tendsto_zero_right_reduced
+
+#print laneEmdenN3OriginalFlux_tendsto_zero_right_firstOrder
+
+#print laneEmdenN3RealSolution_originalFlux_rightContinuous
+
+#print laneEmdenN3OriginalFlux_rightContinuous_iff_tendsto_zero
+
+/-!
+------------------------------------------------------------
+Section 15.7.95.7:
+Axiom Dependency Audit
+------------------------------------------------------------
+-/
+
+#print axioms
+  laneEmdenN3OriginalFlux_tendsto_zero_right_firstOrder
+
+#print axioms
+  laneEmdenN3RealSolution_originalFlux_rightContinuous
+
+#print axioms
+  laneEmdenN3OriginalFlux_rightContinuous_iff_tendsto_zero
+
+/-!
+============================================================
+Section 15.7.95: Audit Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Inspect existing ODE definitions.
+
+  Inspect positive-radius
+  differentiability requirements.
+
+  Inspect the exact central
+  flux theorem assumptions.
+
+  Inspect canonical central
+  flux regularity.
+
+  Inspect axiom dependencies.
+
+IMPORTANT:
+
+  This section introduces no
+  new mathematical theorem.
+
+  Successful compilation confirms
+  that the referenced declarations
+  exist and are type-correct.
+
+  It does not prove any additional
+  ODE-to-integral implication.
+
+FORMAL_OPEN:
+
+  Identify the actual
+  ODE-to-integral bridge theorem.
+
+  Inspect its complete hypotheses.
+
+  Remove redundant assumptions
+  only when justified by
+  existing formal proofs.
+
+  Unrestricted local uniqueness.
+
+  Global continuation.
+
+  First positive zero existence.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
