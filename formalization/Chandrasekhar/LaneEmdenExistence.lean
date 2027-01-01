@@ -46433,5 +46433,301 @@ IMPORTANT LIMITATION:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Weak ODE Predicate Regularity Sufficiency
+
+C1-C2:
+Punctured-Neighborhood Nonvanishing
+============================================================
+
+Purpose:
+
+Use the actual nonzero derivative
+of deriv theta at a hypothetical
+bad point to establish nonvanishing
+in a punctured neighborhood.
+
+No additional regularity assumptions.
+
+No flux extension assumptions.
+
+No center flux limit assumptions.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+C1-C2.1:
+Nonzero Derivative Gives Nonzero Nearby Slopes
+------------------------------------------------------------
+-/
+
+/--
+  If a real function has a nonzero
+  derivative at x, then its slopes
+  are eventually nonzero along
+  the punctured neighborhood filter.
+-/
+theorem laneEmdenN3_nonzero_derivative_eventually_nonzero_slope
+    (f : ℝ → ℝ)
+    (x d : ℝ)
+    (hd : d ≠ 0)
+    (hf : HasDerivAt f d x) :
+
+    ∀ᶠ y : ℝ in nhdsWithin x ({x}ᶜ),
+      slope f x y ≠ 0 := by
+
+  have hlim :
+      Filter.Tendsto
+        (slope f x)
+        (nhdsWithin x ({x}ᶜ))
+        (nhds d) :=
+    hf.tendsto_slope
+
+  have hneighborhood :
+      {z : ℝ | z ≠ 0} ∈ nhds d := by
+
+    exact
+      IsOpen.mem_nhds
+        (isOpen_ne)
+        hd
+
+  exact hlim.eventually hneighborhood
+
+/-!
+------------------------------------------------------------
+C1-C2.2:
+Nonzero Slopes Give Distinct Function Values
+------------------------------------------------------------
+-/
+
+/--
+  If the slope from x to y is
+  nonzero, then f(y) differs
+  from f(x).
+-/
+theorem laneEmdenN3_nonzero_slope_implies_ne
+    (f : ℝ → ℝ)
+    (x y : ℝ)
+    (h : slope f x y ≠ 0) :
+
+    f y ≠ f x := by
+
+  intro heq
+
+  apply h
+
+  simp [slope, heq]
+
+/-!
+------------------------------------------------------------
+C1-C2.3:
+Nonzero Derivative Gives Nearby Distinct Values
+------------------------------------------------------------
+-/
+
+/--
+  A function with nonzero derivative
+  at x differs from its value at x
+  throughout a sufficiently small
+  punctured neighborhood.
+-/
+theorem laneEmdenN3_nonzero_derivative_eventually_ne
+    (f : ℝ → ℝ)
+    (x d : ℝ)
+    (hd : d ≠ 0)
+    (hf : HasDerivAt f d x) :
+
+    ∀ᶠ y : ℝ in nhdsWithin x ({x}ᶜ),
+      f y ≠ f x := by
+
+  have hslope :=
+    laneEmdenN3_nonzero_derivative_eventually_nonzero_slope
+      f x d hd hf
+
+  filter_upwards [hslope] with y hy
+
+  exact
+    laneEmdenN3_nonzero_slope_implies_ne
+      f x y hy
+
+/-!
+------------------------------------------------------------
+C1-C2.4:
+Derivative Value Nonzero Near a Hypothetical Bad Point
+------------------------------------------------------------
+-/
+
+/--
+  At a hypothetical nondifferentiable
+  interior point x, deriv theta is
+  eventually nonzero in the
+  punctured neighborhood of x.
+-/
+theorem laneEmdenN3LocalODE_bad_point_eventually_deriv_ne_zero
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hnot :
+      ¬ DifferentiableAt ℝ theta x) :
+
+    ∀ᶠ y : ℝ in nhdsWithin x ({x}ᶜ),
+      deriv theta y ≠ 0 := by
+
+  have hzero :
+      deriv theta x = 0 :=
+    laneEmdenN3LocalODE_nondifferentiable_deriv_zero
+      theta x hnot
+
+  have hderiv :
+      HasDerivAt
+        (deriv theta)
+        (-theta x ^ 3)
+        x :=
+    laneEmdenN3LocalODE_secondHasDerivAt_at_bad_point
+      theta hlocal x hx hnot
+
+  have hneg :
+      -theta x ^ 3 < 0 := by
+
+    have hbounds :=
+      hlocal.2.2.2.2 x
+        (le_of_lt hx.1)
+        (le_of_lt hx.2)
+
+    have hpos : 0 < theta x := by
+      linarith [hbounds.1]
+
+    have hcube : 0 < theta x ^ 3 :=
+      pow_pos hpos 3
+
+    linarith
+
+  have hne :
+      -theta x ^ 3 ≠ 0 :=
+    ne_of_lt hneg
+
+  have hnear :=
+    laneEmdenN3_nonzero_derivative_eventually_ne
+      (deriv theta)
+      x
+      (-theta x ^ 3)
+      hne
+      hderiv
+
+  filter_upwards [hnear] with y hy
+
+  rw [hzero] at hy
+
+  exact hy
+
+/-!
+------------------------------------------------------------
+C1-C2.5:
+Actual Differentiability in the Punctured Neighborhood
+------------------------------------------------------------
+-/
+
+/--
+  At a hypothetical bad point,
+  theta is differentiable at all
+  sufficiently nearby points
+  distinct from the bad point.
+-/
+theorem laneEmdenN3LocalODE_bad_point_eventually_differentiable
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hnot :
+      ¬ DifferentiableAt ℝ theta x) :
+
+    ∀ᶠ y : ℝ in nhdsWithin x ({x}ᶜ),
+      DifferentiableAt ℝ theta y := by
+
+  have hnear :=
+    laneEmdenN3LocalODE_bad_point_eventually_deriv_ne_zero
+      theta hlocal x hx hnot
+
+  filter_upwards [hnear] with y hy
+
+  exact
+    laneEmdenN3_nonzero_deriv_implies_differentiable
+      theta y hy
+
+/-!
+------------------------------------------------------------
+C1-C2.6:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check HasDerivAt.tendsto_slope
+
+#check laneEmdenN3_nonzero_derivative_eventually_nonzero_slope
+
+#check laneEmdenN3_nonzero_slope_implies_ne
+
+#check laneEmdenN3_nonzero_derivative_eventually_ne
+
+#check laneEmdenN3LocalODE_bad_point_eventually_deriv_ne_zero
+
+#check laneEmdenN3LocalODE_bad_point_eventually_differentiable
+
+#print axioms
+  laneEmdenN3LocalODE_bad_point_eventually_differentiable
+
+/-!
+============================================================
+C1-C2: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Nonzero derivative implies
+  eventually nonzero slopes.
+
+  Nonzero slopes imply distinct
+  function values.
+
+  Derivative-value function
+  nonzero near hypothetical
+  bad points.
+
+  Actual differentiability of
+  theta in the punctured
+  neighborhood.
+
+IMPORTANT LIMITATION:
+
+  Differentiability at the
+  hypothetical bad point itself
+  has not yet been proved.
+
+NEXT:
+
+  Use center continuity and
+  punctured-neighborhood
+  differentiability.
+
+  Apply a mean value argument.
+
+  Recover differentiability
+  at the hypothetical bad point.
+
+  Derive a contradiction.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
