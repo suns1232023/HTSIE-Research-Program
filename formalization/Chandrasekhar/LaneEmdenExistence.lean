@@ -45224,5 +45224,85 @@ NEXT:
 
 No sorry or additional axioms.
 -/
+
+/-!
+=======*==================================*=================
+Classical Lane-E*den Local Uniqueness
+Primitive Con*tant Bridge
+
+Batch 3C:
+Fixed-Point*Integration
+======================*==================================*==
+
+Purpose:
+
+Connect the verified*primitive
+representation to the ex*sting
+fixed-point uniqueness frame*ork.
+
+No new regularity assumption*.
+
+No flux extension assumption.
+
+*o center flux limit assumption.
+
+N* right-endpoint differentiability.*
+Status: INTERFACE_VERIFICATION
+-/*
+/-!
+-----------------------------*------------------------------
+B3C*1:
+Existing Fixed-Point Interfaces*----------------------------------*-------------------------
+-/
+
+#che*k laneEmdenN3ABPrimitive
+
+#check l*neEmdenN3LocalODE_fixedPoint_Icc_o*_Ico
+
+#check laneEmdenN3LocalODE_e*_canonical_of_fixedPoint
+
+#check l*neEmdenN3LocalODE_eq_canonical_noN*gativeBounds
+
+/-!
+----------------*----------------------------------*--------
+B3C.2:
+Inspect Exact Theo*em Statements
+--------------------*----------------------------------*----
+-/
+
+#print laneEmdenN3LocalOD*_fixedPoint_Icc_of_Ico
+
+#print lan*EmdenN3LocalODE_eq_canonical_of_fi*edPoint
+
+#print laneEmdenN3LocalOD*_eq_canonical_noNegativeBounds
+
+/-*
+---------------------------------*--------------------------
+B3C.3:
+*erified Primitive Bridge
+---------*----------------------------------*---------------
+-/
+
+#check laneEmd*nN3_classicalBridge_primitive_repr*sentation_reduced
+
+#print axioms
+ *laneEmdenN3_classicalBridge_primit*ve_representation_reduced
+
+/-!
+===*==================================*=====================
+Batch 3C: In*erface Verification
+==============*==================================*==========
+
+The next theorem must:*
+1. Reuse the existing operator.
+2* Convert theta = 1 + P into theta * T theta.
+3. Extend the fixed-poin* identity to Icc.
+4. Invoke the ex*sting uniqueness theorem.
+
+No addi*ional regularity assumptions
+may b* introduced.
+
+No sorry or addition*l axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
