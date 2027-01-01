@@ -45679,5 +45679,288 @@ IMPORTANT LIMITATION:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Weak ODE Predicate Regularity Sufficiency
+
+C1-A:
+Nondifferentiable Interior Point Constraints
+============================================================
+
+Purpose:
+
+Investigate the consequences of
+nondifferentiability at a positive
+interior point of a weak local
+Lane-Emden n=3 ODE solution.
+
+The proof uses only the existing
+local ODE predicate and Mathlib's
+derivative-value convention.
+
+No additional differentiability
+assumptions.
+
+No flux extension assumptions.
+
+No center flux limit assumptions.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+C1-A.1:
+Derivative Value at a Nondifferentiable Point
+------------------------------------------------------------
+-/
+
+/--
+  If theta is not differentiable
+  at x, its Lean derivative value
+  is zero.
+
+  This is a statement about the
+  total derivative operator,
+  not an actual derivative witness.
+-/
+theorem laneEmdenN3LocalODE_nondifferentiable_deriv_zero
+    (theta : ℝ → ℝ)
+    (x : ℝ)
+    (hnot :
+      ¬ DifferentiableAt ℝ theta x) :
+
+    deriv theta x = 0 := by
+
+  exact deriv_zero_of_not_differentiableAt hnot
+
+/-!
+------------------------------------------------------------
+C1-A.2:
+Second Derivative Value at a Nondifferentiable Point
+------------------------------------------------------------
+-/
+
+/--
+  At a positive interior point
+  where theta is not differentiable,
+  the weak ODE identity forces
+  the second derivative value
+  to equal minus theta cubed.
+
+  No actual second differentiability
+  is asserted.
+-/
+theorem laneEmdenN3LocalODE_nondifferentiable_secondDeriv_eq
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hnot :
+      ¬ DifferentiableAt ℝ theta x) :
+
+    deriv (deriv theta) x =
+      -theta x ^ 3 := by
+
+  have hfirst :
+      deriv theta x = 0 :=
+    laneEmdenN3LocalODE_nondifferentiable_deriv_zero
+      theta x hnot
+
+  have hODE :
+      deriv (deriv theta) x +
+        (2 / x) * deriv theta x +
+        theta x ^ 3 = 0 :=
+    hlocal.2.2.2.1 x hx.1 hx.2
+
+  rw [hfirst] at hODE
+
+  simp only [mul_zero, add_zero] at hODE
+
+  linarith
+
+/-!
+------------------------------------------------------------
+C1-A.3:
+Strict Negativity from the Positive Lower Bound
+------------------------------------------------------------
+-/
+
+/--
+  The local solution predicate
+  guarantees theta(x) >= 2/3.
+
+  Therefore the negative cubic
+  source is strictly negative.
+-/
+theorem laneEmdenN3LocalODE_nondifferentiable_secondDeriv_neg
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hnot :
+      ¬ DifferentiableAt ℝ theta x) :
+
+    deriv (deriv theta) x < 0 := by
+
+  have hsecond :
+      deriv (deriv theta) x =
+        -theta x ^ 3 :=
+    laneEmdenN3LocalODE_nondifferentiable_secondDeriv_eq
+      theta hlocal x hx hnot
+
+  have hbounds :
+      (2 / 3 : ℝ) ≤ theta x ∧
+        theta x ≤ 2 :=
+    hlocal.2.2.2.2 x
+      (le_of_lt hx.1)
+      (le_of_lt hx.2)
+
+  have htheta_pos :
+      0 < theta x := by
+
+    linarith [hbounds.1]
+
+  have hcube_pos :
+      0 < theta x ^ 3 :=
+    pow_pos htheta_pos 3
+
+  rw [hsecond]
+
+  linarith
+
+/-!
+------------------------------------------------------------
+C1-A.4:
+Combined Nondifferentiability Constraint
+------------------------------------------------------------
+-/
+
+/--
+  Main C1-A result.
+
+  At any positive interior point
+  where theta is not differentiable:
+
+  1. The derivative value is zero.
+  2. The second derivative value
+     equals minus theta cubed.
+  3. The second derivative value
+     is strictly negative.
+
+  These are derivative-value
+  constraints only.
+
+  They do not establish actual
+  differentiability of deriv theta.
+-/
+theorem laneEmdenN3LocalODE_nondifferentiable_constraint
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hnot :
+      ¬ DifferentiableAt ℝ theta x) :
+
+    deriv theta x = 0 ∧
+    deriv (deriv theta) x =
+      -theta x ^ 3 ∧
+    deriv (deriv theta) x < 0 := by
+
+  constructor
+
+  · exact
+      laneEmdenN3LocalODE_nondifferentiable_deriv_zero
+        theta x hnot
+
+  constructor
+
+  · exact
+      laneEmdenN3LocalODE_nondifferentiable_secondDeriv_eq
+        theta hlocal x hx hnot
+
+  · exact
+      laneEmdenN3LocalODE_nondifferentiable_secondDeriv_neg
+        theta hlocal x hx hnot
+
+/-!
+------------------------------------------------------------
+C1-A.5:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check deriv_zero_of_not_differentiableAt
+
+#check laneEmdenN3LocalODE_nondifferentiable_deriv_zero
+
+#check laneEmdenN3LocalODE_nondifferentiable_secondDeriv_eq
+
+#check laneEmdenN3LocalODE_nondifferentiable_secondDeriv_neg
+
+#check laneEmdenN3LocalODE_nondifferentiable_constraint
+
+#print axioms
+  laneEmdenN3LocalODE_nondifferentiable_constraint
+
+/-!
+============================================================
+C1-A: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Derivative value vanishes
+  at a nondifferentiable point.
+
+  Weak ODE forces the second
+  derivative value to equal
+  minus theta cubed.
+
+  Positive lower bound forces
+  strict negativity.
+
+MATHEMATICAL SCOPE:
+
+  These results concern the
+  values returned by Lean's
+  total derivative operator.
+
+  They do not establish actual
+  first- or second-order
+  differentiability.
+
+IMPORTANT LIMITATION:
+
+  A nonzero value of
+  deriv (deriv theta) x
+  does not itself imply
+  DifferentiableAt of deriv theta.
+
+FORMAL_OPEN:
+
+  Determine whether the weak
+  ODE predicate forces actual
+  first-order differentiability.
+
+  Determine whether it forces
+  second-order differentiability.
+
+  Construct or exclude
+  nonclassical local solutions.
+
+  Unrestricted local uniqueness.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
