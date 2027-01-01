@@ -48034,5 +48034,303 @@ NEXT:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Weak ODE Predicate Regularity Sufficiency
+
+C1-C3 Part 4F:
+Elimination of Nondifferentiable Interior Points
+
+Final C1 Milestone:
+Positive-Interior First-Order Regularity
+============================================================
+
+Purpose:
+
+Combine the previously established
+left and right derivative certificates.
+
+Show that a hypothetical
+nondifferentiable interior point
+must actually be differentiable.
+
+Derive a contradiction.
+
+Conclude positive-interior
+first-order differentiability
+from the original local ODE
+predicate alone.
+
+No additional regularity assumptions.
+
+No new axioms.
+
+No sorry.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+C1-C3.25:
+Right-Sided Derivative Gives Right Slope Limit
+------------------------------------------------------------
+-/
+
+theorem laneEmdenN3_right_derivative_to_slope
+    (f : ℝ → ℝ)
+    (x d : ℝ)
+    (h :
+      HasDerivWithinAt f d (Set.Ici x) x) :
+
+    Filter.Tendsto
+      (slope f x)
+      (nhdsWithin x (Set.Ioi x))
+      (nhds d) := by
+
+  have hset :
+      Set.Ici x \ {x} = Set.Ioi x := by
+
+    ext y
+
+    simp only [
+      Set.mem_diff,
+      Set.mem_Ici,
+      Set.mem_singleton_iff,
+      Set.mem_Ioi
+    ]
+
+    constructor
+
+    · intro hy
+      rcases hy with ⟨hle, hne⟩
+      exact lt_of_le_of_ne hle (Ne.symm hne)
+
+    · intro hy
+      exact ⟨le_of_lt hy, ne_of_gt hy⟩
+
+  have ht :=
+    (hasDerivWithinAt_iff_tendsto_slope).mp h
+
+  simpa only [hset] using ht
+
+/-!
+------------------------------------------------------------
+C1-C3.26:
+Left-Sided Derivative Gives Left Slope Limit
+------------------------------------------------------------
+-/
+
+theorem laneEmdenN3_left_derivative_to_slope
+    (f : ℝ → ℝ)
+    (x d : ℝ)
+    (h :
+      HasDerivWithinAt f d (Set.Iic x) x) :
+
+    Filter.Tendsto
+      (slope f x)
+      (nhdsWithin x (Set.Iio x))
+      (nhds d) := by
+
+  have hset :
+      Set.Iic x \ {x} = Set.Iio x := by
+
+    ext y
+
+    simp only [
+      Set.mem_diff,
+      Set.mem_Iic,
+      Set.mem_singleton_iff,
+      Set.mem_Iio
+    ]
+
+    constructor
+
+    · intro hy
+      rcases hy with ⟨hle, hne⟩
+      exact lt_of_le_of_ne hle hne
+
+    · intro hy
+      exact ⟨le_of_lt hy, ne_of_lt hy⟩
+
+  have ht :=
+    (hasDerivWithinAt_iff_tendsto_slope).mp h
+
+  simpa only [hset] using ht
+
+/-!
+------------------------------------------------------------
+C1-C3.27:
+Combine Left and Right Derivatives
+------------------------------------------------------------
+-/
+
+/--
+  Matching one-sided derivatives
+  imply an actual two-sided
+  derivative at the center.
+-/
+theorem laneEmdenN3_hasDerivAt_of_both_sides
+    (f : ℝ → ℝ)
+    (x d : ℝ)
+    (hright :
+      HasDerivWithinAt f d (Set.Ici x) x)
+    (hleft :
+      HasDerivWithinAt f d (Set.Iic x) x) :
+
+    HasDerivAt f d x := by
+
+  apply
+    (hasDerivAt_iff_tendsto_slope_left_right).2
+
+  constructor
+
+  · exact
+      laneEmdenN3_left_derivative_to_slope
+        f x d hleft
+
+  · exact
+      laneEmdenN3_right_derivative_to_slope
+        f x d hright
+
+/-!
+------------------------------------------------------------
+C1-C3.28:
+Actual Derivative at a Hypothetical Bad Point
+------------------------------------------------------------
+-/
+
+/--
+  At a hypothetical
+  nondifferentiable interior point,
+  theta actually has derivative zero.
+
+  This contradicts the assumed
+  nondifferentiability.
+-/
+theorem laneEmdenN3LocalODE_bad_point_hasDerivAt
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hnot :
+      ¬ DifferentiableAt ℝ theta x) :
+
+    HasDerivAt theta 0 x := by
+
+  have hright :
+      HasDerivWithinAt theta 0 (Set.Ici x) x :=
+    laneEmdenN3LocalODE_bad_point_right_derivative
+      theta hlocal x hx hnot
+
+  have hleft :
+      HasDerivWithinAt theta 0 (Set.Iic x) x :=
+    laneEmdenN3LocalODE_bad_point_left_derivative
+      theta hlocal x hx hnot
+
+  exact
+    laneEmdenN3_hasDerivAt_of_both_sides
+      theta x 0 hright hleft
+
+/-!
+------------------------------------------------------------
+C1-C3.29:
+Final C1 Theorem
+------------------------------------------------------------
+-/
+
+/--
+  Every weak local Lane-Emden n=3
+  ODE solution is differentiable
+  throughout the positive interior.
+
+  No independent first-order
+  differentiability assumption
+  is required.
+
+  This is the final C1 result.
+-/
+theorem laneEmdenN3LocalODE_positive_differentiable
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+      DifferentiableAt ℝ theta x := by
+
+  intro x hx
+
+  by_contra hnot
+
+  have hderiv :
+      HasDerivAt theta 0 x :=
+    laneEmdenN3LocalODE_bad_point_hasDerivAt
+      theta hlocal x hx hnot
+
+  exact hnot hderiv.differentiableAt
+
+/-!
+------------------------------------------------------------
+C1-C3.30:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_right_derivative_to_slope
+
+#check laneEmdenN3_left_derivative_to_slope
+
+#check laneEmdenN3_hasDerivAt_of_both_sides
+
+#check laneEmdenN3LocalODE_bad_point_hasDerivAt
+
+#check laneEmdenN3LocalODE_positive_differentiable
+
+#print axioms
+  laneEmdenN3LocalODE_positive_differentiable
+
+/-!
+============================================================
+C1-C3 Part 4F: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Right derivative gives
+  right slope limit.
+
+  Left derivative gives
+  left slope limit.
+
+  Matching one-sided derivatives
+  give a two-sided derivative.
+
+  Hypothetical nondifferentiable
+  interior points are excluded.
+
+  Original weak local ODE predicate
+  implies positive-interior
+  first-order differentiability.
+
+IMPORTANT LIMITATION:
+
+  Positive-interior second-order
+  differentiability is not yet
+  established.
+
+  Unrestricted classical local
+  uniqueness is not yet established.
+
+NEXT:
+
+  C2:
+  Positive-interior second-order
+  regularity.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
