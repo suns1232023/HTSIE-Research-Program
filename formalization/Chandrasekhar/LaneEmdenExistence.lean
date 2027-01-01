@@ -44995,5 +44995,234 @@ IMPORTANT LIMITATION:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Classical Lane-Emden Local Uniqueness
+Primitive Constant Bridge
+
+Batch 3B:
+Eliminate ABPrimitive Certificates
+============================================================
+
+Purpose:
+
+Remove the explicit AB primitive
+derivative and center-limit inputs
+from the classical bridge theorem.
+
+Use existing primitive results.
+
+No new flux regularity assumptions.
+
+No center flux limit assumption.
+
+No endpoint differentiability.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+B3B.1:
+AB Primitive Derivative from Continuity
+------------------------------------------------------------
+-/
+
+/--
+  The existing AB primitive has
+  its actual derivative on the
+  positive interior.
+
+  This is obtained from the
+  previously established
+  primitive derivative theorem.
+-/
+theorem laneEmdenN3_classicalBridge_ABPrimitive_derivative
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta) :
+
+    ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+      HasDerivAt
+        (laneEmdenN3ABPrimitive theta)
+        (-laneEmdenN3IntegralB theta x / x ^ 2)
+        x := by
+
+  intro x hx
+
+  exact
+    laneEmdenN3ABPrimitive_hasDerivAt_positive
+      theta hcont x hx.1
+
+/-!
+------------------------------------------------------------
+B3B.2:
+AB Primitive Center Right Limit
+------------------------------------------------------------
+-/
+
+/--
+  The existing AB primitive tends
+  to zero from the positive side.
+
+  This follows from its existing
+  center quadratic estimate.
+-/
+theorem laneEmdenN3_classicalBridge_ABPrimitive_tendsto_zero_right
+    (theta : ℝ → ℝ)
+    (hcont : Continuous theta) :
+
+    Filter.Tendsto
+      (laneEmdenN3ABPrimitive theta)
+      (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+      (nhds 0) := by
+
+  have hPcont :
+      ContinuousAt
+        (laneEmdenN3ABPrimitive theta)
+        0 := by
+
+    exact
+      laneEmdenN3ABPrimitive_continuousAt_zero
+        theta hcont
+
+  have hPzero :
+      laneEmdenN3ABPrimitive theta 0 = 0 := by
+
+    simp [laneEmdenN3ABPrimitive]
+
+  have hlim :
+      Filter.Tendsto
+        (laneEmdenN3ABPrimitive theta)
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        (nhds
+          (laneEmdenN3ABPrimitive theta 0)) := by
+
+    exact
+      hPcont.tendsto.mono_left
+        nhdsWithin_le_nhds
+
+  simpa only [hPzero] using hlim
+
+/-!
+------------------------------------------------------------
+B3B.3:
+Primitive Representation without Extra Certificates
+------------------------------------------------------------
+-/
+
+/--
+  A classical local ODE solution
+  satisfies the AB primitive
+  representation on (0,r).
+
+  Only positive-interior classical
+  differentiability is added to
+  the original ODE predicate.
+
+  No independent primitive
+  certificate is required.
+-/
+theorem laneEmdenN3_classicalBridge_primitive_representation_reduced
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hfirst :
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        DifferentiableAt ℝ theta x)
+    (hsecond :
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        DifferentiableAt ℝ (deriv theta) x) :
+
+    ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+      theta x =
+        1 + laneEmdenN3ABPrimitive theta x := by
+
+  have hcont : Continuous theta :=
+    hlocal.1
+
+  have hPderiv :=
+    laneEmdenN3_classicalBridge_ABPrimitive_derivative
+      theta hcont
+
+  have hPlimit :=
+    laneEmdenN3_classicalBridge_ABPrimitive_tendsto_zero_right
+      theta hcont
+
+  exact
+    laneEmdenN3_classicalBridge_primitive_representation
+      theta
+      hlocal
+      hfirst
+      hsecond
+      hPderiv
+      hPlimit
+
+/-!
+------------------------------------------------------------
+B3B.4:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_classicalBridge_ABPrimitive_derivative
+
+#check laneEmdenN3_classicalBridge_ABPrimitive_tendsto_zero_right
+
+#check laneEmdenN3_classicalBridge_primitive_representation_reduced
+
+#print axioms
+  laneEmdenN3_classicalBridge_primitive_representation_reduced
+
+/-!
+============================================================
+Batch 3B: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  AB primitive derivative
+  from existing continuity.
+
+  AB primitive center limit.
+
+  Primitive representation
+  without extra certificates.
+
+MATHEMATICAL SCOPE:
+
+  Original local ODE predicate
+  plus positive-interior
+  classical differentiability
+  implies:
+
+    theta(x) = 1 + P(x)
+
+  for all 0 < x < radius.
+
+IMPORTANT LIMITATION:
+
+  The fixed-point identity
+  has not yet been established.
+
+  Local uniqueness has not yet
+  been established.
+
+NEXT:
+
+  Use the existing AB decomposition.
+
+  Recover the fixed-point equation.
+
+  Extend from the positive interior
+  to the closed local interval.
+
+  Apply existing fixed-point
+  uniqueness.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
