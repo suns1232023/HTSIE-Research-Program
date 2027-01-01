@@ -43957,6 +43957,339 @@ theorem laneEmdenN3_classicalBridge_flux_add_B_constant
 
       have hwithin :
           fderivWithin ℝ F
-          
+
+ /-!
+============================================================
+Classical Lane-Emden Local Uniqueness
+Primitive Constant Bridge
+
+Batch 2A:
+Second Integration Constant
+============================================================
+
+Purpose:
+
+Given the established relation
+
+  x^2 * deriv theta x + B(x) = C,
+
+prove that
+
+  theta(x) - P(x) + C / x
+
+is constant on the positive interior.
+
+Here P is the existing AB primitive.
+
+No central flux limit assumption.
+
+No flux extension assumption.
+
+No right-endpoint differentiability.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+B2A.1:
+Derivative of the Singular Correction
+------------------------------------------------------------
+-/
+
+/--
+  The derivative of C / x
+  at a nonzero point.
+-/
+theorem laneEmdenN3_classicalBridge_const_div_hasDerivAt
+    (C x : ℝ)
+    (hx : x ≠ 0) :
+
+    HasDerivAt
+      (fun t : ℝ => C / t)
+      (-C / x ^ 2)
+      x := by
+
+  convert
+    (hasDerivAt_const x C).div
+      (hasDerivAt_id x) hx
+    using 1 <;> ring
+
+/-!
+------------------------------------------------------------
+B2A.2:
+Zero Derivative of the Corrected Primitive
+------------------------------------------------------------
+-/
+
+/--
+  Under the flux constant identity
+  and the actual derivative of P,
+  the corrected primitive has
+  derivative zero.
+-/
+theorem laneEmdenN3_classicalBridge_correctedPrimitive_hasDerivAt_zero
+    (theta : ℝ → ℝ)
+    (C x : ℝ)
+    (hx : 0 < x)
+    (hfirst :
+      DifferentiableAt ℝ theta x)
+    (hflux :
+      x ^ 2 * deriv theta x +
+        laneEmdenN3IntegralB theta x = C)
+    (hP :
+      HasDerivAt
+        (laneEmdenN3ABPrimitive theta)
+        (-laneEmdenN3IntegralB theta x / x ^ 2)
+        x) :
+
+    HasDerivAt
+      (fun t : ℝ =>
+        theta t -
+          laneEmdenN3ABPrimitive theta t +
+          C / t)
+      0
+      x := by
+
+  have hxne : x ≠ 0 :=
+    ne_of_gt hx
+
+  have htheta :
+      HasDerivAt theta (deriv theta x) x :=
+    hfirst.hasDerivAt
+
+  have hcorrection :=
+    laneEmdenN3_classicalBridge_const_div_hasDerivAt
+      C x hxne
+
+  have hcombined :=
+    (htheta.sub hP).add hcorrection
+
+  have hzero :
+      deriv theta x -
+        (-laneEmdenN3IntegralB theta x / x ^ 2) +
+        (-C / x ^ 2) = 0 := by
+
+    apply (eq_div_iff (pow_ne_zero 2 hxne)).mpr
+    field_simp [hxne]
+    nlinarith [hflux]
+
+  convert hcombined using 1 <;> ring
+
+/-!
+------------------------------------------------------------
+B2A.3:
+Second Integration Constant
+------------------------------------------------------------
+-/
+
+/--
+  If the corrected primitive has
+  derivative zero throughout the
+  positive interior, it is constant
+  on that interval.
+-/
+theorem laneEmdenN3_classicalBridge_secondConstant
+    (theta : ℝ → ℝ)
+    (C : ℝ)
+    (hzero :
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        HasDerivAt
+          (fun t : ℝ =>
+            theta t -
+              laneEmdenN3ABPrimitive theta t +
+              C / t)
+          0
+          x) :
+
+    ∃ D : ℝ,
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        theta x -
+          laneEmdenN3ABPrimitive theta x +
+          C / x = D := by
+
+  let F : ℝ → ℝ :=
+    fun x =>
+      theta x -
+        laneEmdenN3ABPrimitive theta x +
+        C / x
+
+  have hdiff :
+      DifferentiableOn ℝ F
+        (Set.Ioo 0 laneEmdenN3Radius) := by
+
+    intro x hx
+
+    exact (hzero x hx).differentiableAt.differentiableWithinAt
+
+  have hzeroWithin :
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        fderivWithin ℝ F
+          (Set.Ioo 0 laneEmdenN3Radius) x = 0 := by
+
+    intro x hx
+
+    have hwithin :
+        fderivWithin ℝ F
+          (Set.Ioo 0 laneEmdenN3Radius) x =
+            fderiv ℝ F x := by
+
+      exact fderivWithin_of_isOpen isOpen_Ioo hx
+
+    rw [hwithin]
+
+    exact (hzero x hx).hasFDerivAt.fderiv
+
+  have hconvex :
+      Convex ℝ (Set.Ioo 0 laneEmdenN3Radius) :=
+    convex_Ioo 0 laneEmdenN3Radius
+
+  have hconstant :
+      ∀ x y ∈ Set.Ioo 0 laneEmdenN3Radius,
+        F x = F y := by
+
+    intro x hx y hy
+
+    exact
+      hconvex.is_const_of_fderivWithin_eq_zero
+        hdiff hzeroWithin hx hy
+
+  let x0 : ℝ := laneEmdenN3Radius / 2
+
+  have hx0 :
+      x0 ∈ Set.Ioo 0 laneEmdenN3Radius := by
+
+    dsimp [x0]
+
+    constructor <;> linarith [laneEmdenN3Radius_pos]
+
+  refine ⟨F x0, ?_⟩
+
+  intro x hx
+
+  change F x = F x0
+
+  exact hconstant x hx x0 hx0
+
+/-!
+------------------------------------------------------------
+B2A.4:
+Combined Conditional Interface
+------------------------------------------------------------
+-/
+
+/--
+  Combine the established flux
+  constant with the derivative
+  certificate for the AB primitive.
+
+  This theorem does not assume
+  a central flux limit.
+-/
+theorem laneEmdenN3_classicalBridge_secondConstant_of_flux
+    (theta : ℝ → ℝ)
+    (C : ℝ)
+    (hfirst :
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        DifferentiableAt ℝ theta x)
+    (hflux :
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        x ^ 2 * deriv theta x +
+          laneEmdenN3IntegralB theta x = C)
+    (hP :
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        HasDerivAt
+          (laneEmdenN3ABPrimitive theta)
+          (-laneEmdenN3IntegralB theta x / x ^ 2)
+          x) :
+
+    ∃ D : ℝ,
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        theta x -
+          laneEmdenN3ABPrimitive theta x +
+          C / x = D := by
+
+  apply laneEmdenN3_classicalBridge_secondConstant
+    theta C
+
+  intro x hx
+
+  exact
+    laneEmdenN3_classicalBridge_correctedPrimitive_hasDerivAt_zero
+      theta C x hx.1
+      (hfirst x hx)
+      (hflux x hx)
+      (hP x hx)
+
+/-!
+------------------------------------------------------------
+B2A.5:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_classicalBridge_const_div_hasDerivAt
+
+#check laneEmdenN3_classicalBridge_correctedPrimitive_hasDerivAt_zero
+
+#check laneEmdenN3_classicalBridge_secondConstant
+
+#check laneEmdenN3_classicalBridge_secondConstant_of_flux
+
+#check laneEmdenN3ABPrimitive_hasDerivAt_positive
+
+#print laneEmdenN3ABPrimitive_hasDerivAt_positive
+
+#print axioms
+  laneEmdenN3_classicalBridge_secondConstant_of_flux
+
+/-!
+============================================================
+Batch 2A: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Derivative of C / x.
+
+  Zero derivative of corrected
+  primitive.
+
+  Existence of the second
+  integration constant D.
+
+MATHEMATICAL SCOPE:
+
+  On the positive interior:
+
+    theta(x) - P(x) + C/x = D.
+
+IMPORTANT LIMITATION:
+
+  The derivative certificate
+  for P remains explicit.
+
+  C has not yet been proved zero.
+
+  D has not yet been proved one.
+
+  No central flux continuity
+  assumption is used.
+
+NEXT:
+
+  Connect the existing AB primitive
+  derivative theorem.
+
+  Use center continuity to prove C=0.
+
+  Prove D=1.
+
+  Recover the fixed-point identity.
+
+No sorry or additional axioms.
+-/         
    
 end Chandrasekhar.LaneEmdenExistence
