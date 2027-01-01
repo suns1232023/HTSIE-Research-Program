@@ -44290,6 +44290,409 @@ NEXT:
   Recover the fixed-point identity.
 
 No sorry or additional axioms.
--/         
+-/
+
+/-!
+============================================================
+Classical Lane-Emden Local Uniqueness
+Primitive Constant Bridge
+
+Batch 2B:
+Central Elimination of Integration Constants
+============================================================
+
+Purpose:
+
+Eliminate the two constants C and D
+from the corrected primitive identity.
+
+Assume:
+
+  theta(x) - P(x) + C/x = D
+
+on the positive interior.
+
+Use:
+
+  theta(x) -> 1 as x -> 0+
+  P(x) -> 0 as x -> 0+
+
+Conclude:
+
+  C = 0
+  D = 1
+  theta(x) = 1 + P(x)
+
+No central flux limit assumption.
+
+No flux extension assumption.
+
+No right-endpoint differentiability.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+B2B.1:
+Algebraic Identity for the First Constant
+------------------------------------------------------------
+-/
+
+/--
+  Rewrite the corrected primitive
+  identity without dividing by x.
+
+  This is the key form for taking
+  the limit at the center.
+-/
+theorem laneEmdenN3_classicalBridge_constant_mul_identity
+    (theta P : ℝ → ℝ)
+    (C D x : ℝ)
+    (hx : x ≠ 0)
+    (hidentity :
+      theta x - P x + C / x = D) :
+
+    C = x * (D - theta x + P x) := by
+
+  apply (div_eq_iff hx).mp at hidentity
+
+  linear_combination -hidentity
+
+/-!
+------------------------------------------------------------
+B2B.2:
+First Constant Vanishes at the Center
+------------------------------------------------------------
+-/
+
+/--
+  If theta tends to one and P tends
+  to zero from the right, then the
+  singular integration constant C
+  must vanish.
+
+  No flux continuity is assumed.
+-/
+theorem laneEmdenN3_classicalBridge_firstConstant_zero
+    (theta P : ℝ → ℝ)
+    (C D : ℝ)
+    (hidentity :
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        theta x - P x + C / x = D)
+    (htheta :
+      Filter.Tendsto theta
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        (nhds 1))
+    (hP :
+      Filter.Tendsto P
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        (nhds 0)) :
+
+    C = 0 := by
+
+  let l : Filter ℝ :=
+    nhdsWithin (0 : ℝ) (Set.Ioi 0)
+
+  have hrpos : 0 < laneEmdenN3Radius :=
+    laneEmdenN3Radius_pos
+
+  have hsmall :
+      ∀ᶠ x : ℝ in l,
+        x < laneEmdenN3Radius := by
+
+    have hnhds :
+        ∀ᶠ x : ℝ in nhds (0 : ℝ),
+          x < laneEmdenN3Radius :=
+      IsOpen.mem_nhds isOpen_Iio hrpos
+
+    exact nhdsWithin_le_nhds hnhds
+
+  have hformula :
+      (fun x : ℝ =>
+        x * (D - theta x + P x)) =ᶠ[l]
+      (fun _ : ℝ => C) := by
+
+    filter_upwards
+      [self_mem_nhdsWithin, hsmall]
+      with x hxpos hxr
+
+    have hxne : x ≠ 0 :=
+      ne_of_gt hxpos
+
+    have hC :=
+      laneEmdenN3_classicalBridge_constant_mul_identity
+        theta P C D x hxne
+        (hidentity x ⟨hxpos, hxr⟩)
+
+    exact hC.symm
+
+  have hxlim :
+      Filter.Tendsto
+        (fun x : ℝ => x)
+        l
+        (nhds 0) :=
+    tendsto_id.mono_left nhdsWithin_le_nhds
+
+  have hinner :
+      Filter.Tendsto
+        (fun x : ℝ =>
+          D - theta x + P x)
+        l
+        (nhds (D - 1 + 0)) := by
+
+    convert
+      (tendsto_const_nhds.sub htheta).add hP
+      using 1 <;> ring
+
+  have hproduct :
+      Filter.Tendsto
+        (fun x : ℝ =>
+          x * (D - theta x + P x))
+        l
+        (nhds 0) := by
+
+    convert hxlim.mul hinner using 1 <;> ring
+
+  have hconst :
+      Filter.Tendsto
+        (fun _ : ℝ => C)
+        l
+        (nhds 0) :=
+    hproduct.congr' hformula
+
+  have hunique :
+      Filter.Tendsto
+        (fun _ : ℝ => C)
+        l
+        (nhds C) :=
+    tendsto_const_nhds
+
+  exact tendsto_nhds_unique hunique hconst
+
+/-!
+------------------------------------------------------------
+B2B.3:
+Second Constant Equals One
+------------------------------------------------------------
+-/
+
+/--
+  After C = 0, the corrected
+  primitive identity becomes:
+
+    theta(x) - P(x) = D
+
+  Taking the right limit gives D = 1.
+-/
+theorem laneEmdenN3_classicalBridge_secondConstant_one
+    (theta P : ℝ → ℝ)
+    (D : ℝ)
+    (hidentity :
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        theta x - P x = D)
+    (htheta :
+      Filter.Tendsto theta
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        (nhds 1))
+    (hP :
+      Filter.Tendsto P
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        (nhds 0)) :
+
+    D = 1 := by
+
+  let l : Filter ℝ :=
+    nhdsWithin (0 : ℝ) (Set.Ioi 0)
+
+  have hrpos : 0 < laneEmdenN3Radius :=
+    laneEmdenN3Radius_pos
+
+  have hsmall :
+      ∀ᶠ x : ℝ in l,
+        x < laneEmdenN3Radius := by
+
+    have hnhds :
+        ∀ᶠ x : ℝ in nhds (0 : ℝ),
+          x < laneEmdenN3Radius :=
+      IsOpen.mem_nhds isOpen_Iio hrpos
+
+    exact nhdsWithin_le_nhds hnhds
+
+  have heq :
+      (fun x : ℝ => theta x - P x) =ᶠ[l]
+      (fun _ : ℝ => D) := by
+
+    filter_upwards
+      [self_mem_nhdsWithin, hsmall]
+      with x hxpos hxr
+
+    exact hidentity x ⟨hxpos, hxr⟩
+
+  have hlim :
+      Filter.Tendsto
+        (fun x : ℝ => theta x - P x)
+        l
+        (nhds 1) := by
+
+    convert htheta.sub hP using 1 <;> ring
+
+  have hD :
+      Filter.Tendsto
+        (fun _ : ℝ => D)
+        l
+        (nhds 1) :=
+    hlim.congr' heq
+
+  have hDconst :
+      Filter.Tendsto
+        (fun _ : ℝ => D)
+        l
+        (nhds D) :=
+    tendsto_const_nhds
+
+  exact tendsto_nhds_unique hDconst hD
+
+/-!
+------------------------------------------------------------
+B2B.4:
+Combined Constant Elimination
+------------------------------------------------------------
+-/
+
+/--
+  The two constants are uniquely
+  determined by the center limits.
+
+  The result is the primitive
+  representation of theta on (0,r).
+-/
+theorem laneEmdenN3_classicalBridge_constants_eliminated
+    (theta P : ℝ → ℝ)
+    (C D : ℝ)
+    (hidentity :
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        theta x - P x + C / x = D)
+    (htheta :
+      Filter.Tendsto theta
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        (nhds 1))
+    (hP :
+      Filter.Tendsto P
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        (nhds 0)) :
+
+    C = 0 ∧
+    D = 1 ∧
+    ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+      theta x = 1 + P x := by
+
+  have hC :
+      C = 0 :=
+    laneEmdenN3_classicalBridge_firstConstant_zero
+      theta P C D hidentity htheta hP
+
+  have hsimple :
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        theta x - P x = D := by
+
+    intro x hx
+
+    have hxne : x ≠ 0 :=
+      ne_of_gt hx.1
+
+    have h := hidentity x hx
+
+    rw [hC] at h
+
+    simp at h
+
+    exact h
+
+  have hD :
+      D = 1 :=
+    laneEmdenN3_classicalBridge_secondConstant_one
+      theta P D hsimple htheta hP
+
+  refine ⟨hC, hD, ?_⟩
+
+  intro x hx
+
+  have h := hsimple x hx
+
+  rw [hD] at h
+
+  linarith
+
+/-!
+------------------------------------------------------------
+B2B.5:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_classicalBridge_constant_mul_identity
+
+#check laneEmdenN3_classicalBridge_firstConstant_zero
+
+#check laneEmdenN3_classicalBridge_secondConstant_one
+
+#check laneEmdenN3_classicalBridge_constants_eliminated
+
+#print axioms
+  laneEmdenN3_classicalBridge_constants_eliminated
+
+/-!
+============================================================
+Batch 2B: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Algebraic identity for C.
+
+  First integration constant C = 0.
+
+  Second integration constant D = 1.
+
+  Primitive representation:
+
+    theta(x) = 1 + P(x)
+
+  on the positive interior.
+
+IMPORTANT LIMITATION:
+
+  The center limit of P remains
+  an explicit input in this
+  general-purpose theorem.
+
+  The next step must supply it
+  from the existing AB primitive
+  estimates.
+
+  No center flux continuity
+  assumption is used.
+
+  No right-endpoint differentiability
+  is required.
+
+NEXT:
+
+  Instantiate P with the existing
+  laneEmdenN3ABPrimitive.
+
+  Derive its center right limit
+  from existing estimates.
+
+  Combine Batch 1B, 2A, and 2B.
+
+  Recover the existing fixed-point
+  equation.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
