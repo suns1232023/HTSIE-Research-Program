@@ -46729,5 +46729,204 @@ NEXT:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Weak ODE Predicate Regularity Sufficiency
+
+C1-C3:
+Derivative Extension at an Interior Point
+
+Part 1:
+Extension Interface and Contradiction
+============================================================
+
+Purpose:
+
+Separate the remaining derivative
+extension problem from the already
+verified Lane-Emden estimates.
+
+The key missing analytic statement
+is a local derivative extension
+theorem.
+
+No new axioms.
+
+No sorry.
+
+No changes to earlier sections.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+C1-C3.1:
+Derivative Extension Hypothesis
+------------------------------------------------------------
+-/
+
+/--
+  Local derivative extension
+  condition at x.
+
+  The function is continuous at x.
+
+  Its derivative-value function
+  is continuous at x.
+
+  The original function is
+  differentiable throughout a
+  punctured neighborhood of x.
+-/
+def LaneEmdenN3LocalDerivativeExtensionCondition
+    (f : ℝ → ℝ)
+    (x : ℝ) : Prop :=
+
+  ContinuousAt f x ∧
+
+  ContinuousAt (deriv f) x ∧
+
+  (∀ᶠ y : ℝ in nhdsWithin x ({x}ᶜ),
+    DifferentiableAt ℝ f y)
+
+/-!
+------------------------------------------------------------
+C1-C3.2:
+Bad Points Satisfy the Extension Condition
+------------------------------------------------------------
+-/
+
+/--
+  Every hypothetical bad point
+  satisfies the local derivative
+  extension condition.
+
+  This packages the established
+  C1-B, C1-C1 and C1-C2 results.
+-/
+theorem laneEmdenN3LocalODE_bad_point_extension_condition
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hnot :
+      ¬ DifferentiableAt ℝ theta x) :
+
+    LaneEmdenN3LocalDerivativeExtensionCondition
+      theta x := by
+
+  unfold LaneEmdenN3LocalDerivativeExtensionCondition
+
+  refine ⟨?_, ?_, ?_⟩
+
+  · exact hlocal.1.continuousAt
+
+  · exact
+      laneEmdenN3LocalODE_deriv_continuousAt_bad_point
+        theta hlocal x hx hnot
+
+  · exact
+      laneEmdenN3LocalODE_bad_point_eventually_differentiable
+        theta hlocal x hx hnot
+
+/-!
+------------------------------------------------------------
+C1-C3.3:
+Extension Principle Implies No Bad Points
+------------------------------------------------------------
+-/
+
+/--
+  If the local derivative
+  extension principle is
+  available, then the original
+  weak ODE predicate forces
+  first-order differentiability
+  throughout the positive interior.
+
+  The extension principle is
+  explicitly retained as a
+  hypothesis at this stage.
+-/
+theorem laneEmdenN3LocalODE_positive_differentiable_of_extension
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hext :
+      ∀ (f : ℝ → ℝ) (x : ℝ),
+        LaneEmdenN3LocalDerivativeExtensionCondition f x →
+          DifferentiableAt ℝ f x) :
+
+    ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+      DifferentiableAt ℝ theta x := by
+
+  intro x hx
+
+  by_contra hnot
+
+  have hcondition :
+      LaneEmdenN3LocalDerivativeExtensionCondition
+        theta x :=
+    laneEmdenN3LocalODE_bad_point_extension_condition
+      theta hlocal x hx hnot
+
+  have hdiff :
+      DifferentiableAt ℝ theta x :=
+    hext theta x hcondition
+
+  exact hnot hdiff
+
+/-!
+------------------------------------------------------------
+C1-C3.4:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check LaneEmdenN3LocalDerivativeExtensionCondition
+
+#check laneEmdenN3LocalODE_bad_point_extension_condition
+
+#check laneEmdenN3LocalODE_positive_differentiable_of_extension
+
+#print axioms
+  laneEmdenN3LocalODE_bad_point_extension_condition
+
+#print axioms
+  laneEmdenN3LocalODE_positive_differentiable_of_extension
+
+/-!
+============================================================
+C1-C3 Part 1: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Bad-point derivative extension
+  condition.
+
+  Conditional elimination of
+  interior nondifferentiable points.
+
+REMAINING OBLIGATION:
+
+  Prove the local derivative
+  extension principle.
+
+IMPORTANT:
+
+  The extension principle is
+  currently an explicit theorem
+  hypothesis, not an axiom.
+
+  Unconditional first-order
+  regularity is not yet established.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
