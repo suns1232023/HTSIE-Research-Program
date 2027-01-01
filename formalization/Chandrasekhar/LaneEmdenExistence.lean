@@ -44694,5 +44694,306 @@ NEXT:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Classical Lane-Emden Local Uniqueness
+Primitive Constant Bridge
+
+Batch 3A:
+Canonical Primitive Representation
+============================================================
+
+Purpose:
+
+Combine the previously established:
+
+1. Flux-plus-integral constant.
+2. Second integration constant.
+3. Central elimination of constants.
+
+Derive the primitive representation:
+
+  theta(x) = 1 + P(x)
+
+on the positive interior.
+
+The original local ODE predicate
+supplies center continuity and
+center normalization.
+
+The existing AB primitive must
+supply its derivative certificate
+and center right limit.
+
+No flux extension assumption.
+
+No center flux limit assumption.
+
+No endpoint differentiability.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+B3A.1:
+Center Right Limit from the Local ODE Predicate
+------------------------------------------------------------
+-/
+
+/--
+  The original local ODE predicate
+  already supplies continuity at
+  zero and theta(0) = 1.
+
+  Therefore theta tends to one
+  from the positive side.
+-/
+theorem laneEmdenN3_classicalBridge_theta_tendsto_one_right
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    Filter.Tendsto
+      theta
+      (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+      (nhds 1) := by
+
+  have hcont : Continuous theta :=
+    hlocal.1
+
+  have hzero : theta 0 = 1 :=
+    hlocal.2.1
+
+  have hlim :
+      Filter.Tendsto
+        theta
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        (nhds (theta 0)) := by
+
+    exact
+      (hcont.continuousAt 0).tendsto.mono_left
+        nhdsWithin_le_nhds
+
+  simpa only [hzero] using hlim
+
+/-!
+------------------------------------------------------------
+B3A.2:
+Primitive Representation from Existing Certificates
+------------------------------------------------------------
+-/
+
+/--
+  A classical local ODE solution
+  satisfies the canonical primitive
+  representation, provided the
+  existing AB primitive supplies:
+
+  1. Its positive-interior derivative.
+  2. Its zero right-hand center limit.
+
+  The flux constants are derived
+  and eliminated, not assumed zero.
+-/
+theorem laneEmdenN3_classicalBridge_primitive_representation
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hfirst :
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        DifferentiableAt ℝ theta x)
+    (hsecond :
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        DifferentiableAt ℝ (deriv theta) x)
+    (hPderiv :
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        HasDerivAt
+          (laneEmdenN3ABPrimitive theta)
+          (-laneEmdenN3IntegralB theta x / x ^ 2)
+          x)
+    (hPlimit :
+      Filter.Tendsto
+        (laneEmdenN3ABPrimitive theta)
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        (nhds 0)) :
+
+    ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+      theta x =
+        1 + laneEmdenN3ABPrimitive theta x := by
+
+  obtain ⟨C, hflux⟩ :=
+    laneEmdenN3_classicalBridge_flux_add_B_constant
+      theta hlocal hsecond
+
+  obtain ⟨D, hcorrected⟩ :=
+    laneEmdenN3_classicalBridge_secondConstant_of_flux
+      theta C hfirst hflux hPderiv
+
+  have htheta :
+      Filter.Tendsto
+        theta
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        (nhds 1) :=
+    laneEmdenN3_classicalBridge_theta_tendsto_one_right
+      theta hlocal
+
+  have hconstants :=
+    laneEmdenN3_classicalBridge_constants_eliminated
+      theta
+      (laneEmdenN3ABPrimitive theta)
+      C D
+      hcorrected
+      htheta
+      hPlimit
+
+  exact hconstants.2.2
+
+/-!
+------------------------------------------------------------
+B3A.3:
+Explicit Elimination of Both Constants
+------------------------------------------------------------
+-/
+
+/--
+  The primitive bridge determines
+  both integration constants.
+
+  This theorem exposes the constants
+  explicitly for dependency auditing.
+-/
+theorem laneEmdenN3_classicalBridge_constants_from_ODE
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hfirst :
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        DifferentiableAt ℝ theta x)
+    (hsecond :
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        DifferentiableAt ℝ (deriv theta) x)
+    (hPderiv :
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        HasDerivAt
+          (laneEmdenN3ABPrimitive theta)
+          (-laneEmdenN3IntegralB theta x / x ^ 2)
+          x)
+    (hPlimit :
+      Filter.Tendsto
+        (laneEmdenN3ABPrimitive theta)
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        (nhds 0)) :
+
+    ∃ C D : ℝ,
+      C = 0 ∧
+      D = 1 ∧
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        theta x =
+          1 + laneEmdenN3ABPrimitive theta x := by
+
+  obtain ⟨C, hflux⟩ :=
+    laneEmdenN3_classicalBridge_flux_add_B_constant
+      theta hlocal hsecond
+
+  obtain ⟨D, hcorrected⟩ :=
+    laneEmdenN3_classicalBridge_secondConstant_of_flux
+      theta C hfirst hflux hPderiv
+
+  have htheta :=
+    laneEmdenN3_classicalBridge_theta_tendsto_one_right
+      theta hlocal
+
+  have hconstants :=
+    laneEmdenN3_classicalBridge_constants_eliminated
+      theta
+      (laneEmdenN3ABPrimitive theta)
+      C D
+      hcorrected
+      htheta
+      hPlimit
+
+  exact ⟨C, D, hconstants⟩
+
+/-!
+------------------------------------------------------------
+B3A.4:
+Existing AB Primitive Interface Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3ABPrimitive
+
+#check laneEmdenN3ABPrimitive_hasDerivAt_positive
+
+#print laneEmdenN3ABPrimitive_hasDerivAt_positive
+
+#check laneEmdenN3ABPrimitive_quadraticBound
+
+#print laneEmdenN3ABPrimitive_quadraticBound
+
+/-!
+------------------------------------------------------------
+B3A.5:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_classicalBridge_theta_tendsto_one_right
+
+#check laneEmdenN3_classicalBridge_primitive_representation
+
+#check laneEmdenN3_classicalBridge_constants_from_ODE
+
+#print axioms
+  laneEmdenN3_classicalBridge_primitive_representation
+
+/-!
+============================================================
+Batch 3A: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Center right limit of theta
+  from the original ODE predicate.
+
+  Primitive representation
+  from existing derivative
+  and center-limit certificates.
+
+  Explicit elimination of
+  both integration constants.
+
+MATHEMATICAL SCOPE:
+
+  Under classical interior
+  differentiability and the
+  existing primitive certificates:
+
+    theta(x) = 1 + P(x)
+
+  for all 0 < x < radius.
+
+IMPORTANT LIMITATION:
+
+  The AB primitive derivative
+  and center limit remain
+  explicit theorem parameters.
+
+  The next step must derive them
+  from existing primitive results.
+
+  The fixed-point identity has
+  not yet been established.
+
+  Local uniqueness has not yet
+  been established.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
