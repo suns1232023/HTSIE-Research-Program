@@ -47354,5 +47354,42 @@ REMAINING:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+C1-C3 Part 4B
+
+Local Derivative Extension
+Final Proof Targets
+
+Status: FORMAL_OPEN
+============================================================
+-/
+
+/--
+  Right-sided derivative extension.
+-/
+#check hasDerivAt_interval_left_endpoint_of_tendsto_deriv
+
+/--
+  Left-sided derivative extension.
+-/
+#check hasDerivAt_interval_right_endpoint_of_tendsto_deriv
+
+/--
+  Previously verified global
+  punctured-domain extension.
+-/
+#check hasDerivAt_of_hasDerivAt_of_ne
+
+/--
+  Existing local extension condition.
+-/
+#check LaneEmdenN3LocalDerivativeExtensionCondition
+
+/--
+  Existing conditional regularity.
+-/
+#check laneEmdenN3LocalODE_positive_differentiable_of_extension
    
 end Chandrasekhar.LaneEmdenExistence
