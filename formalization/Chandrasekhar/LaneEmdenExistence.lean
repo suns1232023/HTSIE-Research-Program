@@ -48599,5 +48599,332 @@ NEXT:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Weak ODE Predicate Regularity Sufficiency
+
+C2-B:
+Zero-Source Exceptional Point Analysis
+============================================================
+
+Purpose:
+
+Analyze positive interior points
+where the Lane-Emden ODE source
+vanishes.
+
+Establish that zero-source points
+have strictly negative first
+derivative values.
+
+Show that hypothetical failures
+of second-order differentiability
+must occur at zero-source points
+with negative first derivative.
+
+Reuse C1 and C2-A.
+
+No additional regularity assumptions.
+
+No flux extension assumptions.
+
+No new axioms.
+
+No sorry.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+C2-B.1:
+Positive Solution Value
+------------------------------------------------------------
+-/
+
+/--
+  The original local ODE
+  predicate guarantees strict
+  positivity throughout the
+  positive interior.
+-/
+theorem laneEmdenN3LocalODE_theta_pos_interior
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius) :
+
+    0 < theta x := by
+
+  have hbounds :
+      (2 / 3 : ℝ) ≤ theta x ∧
+        theta x ≤ 2 :=
+    hlocal.2.2.2.2 x
+      (le_of_lt hx.1)
+      (le_of_lt hx.2)
+
+  linarith [hbounds.1]
+
+/-!
+------------------------------------------------------------
+C2-B.2:
+Positive Radial Coefficient
+------------------------------------------------------------
+-/
+
+/--
+  The coefficient 2/x is
+  strictly positive at every
+  positive interior point.
+-/
+theorem laneEmdenN3_positive_radial_coefficient
+    (x : ℝ)
+    (hx : 0 < x) :
+
+    0 < (2 / x : ℝ) := by
+
+  exact div_pos (by norm_num) hx
+
+/-!
+------------------------------------------------------------
+C2-B.3:
+Zero Source Forces Negative First Derivative
+------------------------------------------------------------
+-/
+
+/--
+  At a zero-source point,
+  the first derivative value
+  must be strictly negative.
+
+  This follows from positivity
+  of theta and of 2/x.
+-/
+theorem laneEmdenN3LocalODE_deriv_neg_of_source_zero
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hsource :
+      (2 / x) * deriv theta x +
+        theta x ^ 3 = 0) :
+
+    deriv theta x < 0 := by
+
+  have htheta :
+      0 < theta x :=
+    laneEmdenN3LocalODE_theta_pos_interior
+      theta hlocal x hx
+
+  have hcube :
+      0 < theta x ^ 3 :=
+    pow_pos htheta 3
+
+  have hcoeff :
+      0 < (2 / x : ℝ) :=
+    laneEmdenN3_positive_radial_coefficient
+      x hx.1
+
+  have hproduct :
+      (2 / x) * deriv theta x < 0 := by
+
+    linarith
+
+  by_contra hnot
+
+  have hnonneg :
+      0 ≤ deriv theta x :=
+    le_of_not_gt hnot
+
+  have hproduct_nonneg :
+      0 ≤ (2 / x) * deriv theta x :=
+    mul_nonneg (le_of_lt hcoeff) hnonneg
+
+  linarith
+
+/-!
+------------------------------------------------------------
+C2-B.4:
+Failure of Second-Order Differentiability
+Forces Zero Source
+------------------------------------------------------------
+-/
+
+/--
+  If deriv theta is not
+  differentiable at a positive
+  interior point, then the
+  ODE source must vanish.
+
+  This is the contrapositive
+  of the C2-A regularity result.
+-/
+theorem laneEmdenN3LocalODE_source_zero_of_second_not_differentiable
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hnot :
+      ¬ DifferentiableAt ℝ (deriv theta) x) :
+
+    (2 / x) * deriv theta x +
+      theta x ^ 3 = 0 := by
+
+  rcases
+    laneEmdenN3LocalODE_second_regular_or_source_zero
+      theta hlocal x hx
+    with hdiff | hsource
+
+  · exact False.elim (hnot hdiff)
+
+  · exact hsource
+
+/-!
+------------------------------------------------------------
+C2-B.5:
+Main Exceptional-Point Constraint
+------------------------------------------------------------
+-/
+
+/--
+  Every hypothetical failure
+  of second-order differentiability
+  satisfies two constraints:
+
+  1. The ODE source vanishes.
+
+  2. The first derivative value
+     is strictly negative.
+
+  This does not yet eliminate
+  exceptional points.
+-/
+theorem laneEmdenN3LocalODE_second_bad_point_constraint
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hnot :
+      ¬ DifferentiableAt ℝ (deriv theta) x) :
+
+    ((2 / x) * deriv theta x +
+        theta x ^ 3 = 0) ∧
+      deriv theta x < 0 := by
+
+  have hsource :
+      (2 / x) * deriv theta x +
+        theta x ^ 3 = 0 :=
+    laneEmdenN3LocalODE_source_zero_of_second_not_differentiable
+      theta hlocal x hx hnot
+
+  constructor
+
+  · exact hsource
+
+  · exact
+      laneEmdenN3LocalODE_deriv_neg_of_source_zero
+        theta hlocal x hx hsource
+
+/-!
+------------------------------------------------------------
+C2-B.6:
+First-Order Regularity at Exceptional Points
+------------------------------------------------------------
+-/
+
+/--
+  Even at a hypothetical
+  second-order bad point,
+  the original function theta
+  is genuinely differentiable.
+
+  This reuses the completed
+  C1 regularity theorem.
+-/
+theorem laneEmdenN3LocalODE_first_differentiable_at_second_bad_point
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (_hnot :
+      ¬ DifferentiableAt ℝ (deriv theta) x) :
+
+    DifferentiableAt ℝ theta x := by
+
+  exact
+    laneEmdenN3LocalODE_positive_differentiable
+      theta hlocal x hx
+
+/-!
+------------------------------------------------------------
+C2-B.7:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3LocalODE_theta_pos_interior
+
+#check laneEmdenN3_positive_radial_coefficient
+
+#check laneEmdenN3LocalODE_deriv_neg_of_source_zero
+
+#check laneEmdenN3LocalODE_source_zero_of_second_not_differentiable
+
+#check laneEmdenN3LocalODE_second_bad_point_constraint
+
+#check laneEmdenN3LocalODE_first_differentiable_at_second_bad_point
+
+#print axioms
+  laneEmdenN3LocalODE_second_bad_point_constraint
+
+/-!
+============================================================
+C2-B: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Positive interior solution values.
+
+  Positive radial coefficient.
+
+  Negative first derivative
+  at zero-source points.
+
+  Zero-source condition at
+  hypothetical second-order
+  bad points.
+
+  First-order differentiability
+  remains valid at those points.
+
+IMPORTANT LIMITATION:
+
+  The exceptional points have
+  not yet been eliminated.
+
+  Second-order differentiability
+  is not yet established
+  throughout the positive interior.
+
+NEXT:
+
+  C2-C:
+  Analyze the local structure
+  of the zero-source set.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
