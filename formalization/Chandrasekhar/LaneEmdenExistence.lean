@@ -45499,5 +45499,185 @@ NEXT:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Classical Lane-Emden Local Uniqueness
+Primitive Constant Bridge
+
+Final Milestone:
+Reduced-Regularity Classical Local Uniqueness
+============================================================
+
+Purpose:
+
+Discharge the AB decomposition
+hypothesis from the conditional
+classical uniqueness theorem.
+
+Reuse existing primitive and
+operator decomposition results.
+
+No additional flux regularity.
+
+No center flux limit assumption.
+
+No endpoint differentiability.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+Final.1:
+Operator Equals One Plus AB Primitive
+------------------------------------------------------------
+-/
+
+/--
+  For every positive x, the
+  regularized operator equals
+  one plus the AB primitive.
+-/
+theorem laneEmdenN3_classicalBridge_operator_eq_one_add_primitive
+    (theta : ℝ → ℝ)
+    (x : ℝ)
+    (hx : 0 < x) :
+
+    laneEmdenN3Operator theta x =
+      1 + laneEmdenN3ABPrimitive theta x := by
+
+  have hOp :
+      laneEmdenN3Operator theta x =
+        1 -
+          laneEmdenN3IntegralA theta x +
+          laneEmdenN3IntegralB theta x / x :=
+    laneEmdenN3Operator_decompose theta x hx
+
+  have hP :
+      laneEmdenN3ABPrimitive theta x =
+        -laneEmdenN3IntegralA theta x +
+          laneEmdenN3IntegralB theta x / x :=
+    laneEmdenN3ABPrimitive_pos theta x hx
+
+  calc
+    laneEmdenN3Operator theta x =
+        1 -
+          laneEmdenN3IntegralA theta x +
+          laneEmdenN3IntegralB theta x / x := hOp
+
+    _ = 1 +
+          (-laneEmdenN3IntegralA theta x +
+            laneEmdenN3IntegralB theta x / x) := by
+          ring
+
+    _ = 1 + laneEmdenN3ABPrimitive theta x := by
+          rw [hP]
+
+/-!
+------------------------------------------------------------
+Final.2:
+Reduced-Regularity Classical Local Uniqueness
+------------------------------------------------------------
+-/
+
+/--
+  A classical local Lane-Emden n=3
+  ODE solution agrees with the
+  canonical solution on [0,r].
+
+  Only positive-interior classical
+  differentiability is required
+  beyond the original ODE predicate.
+-/
+theorem laneEmdenN3LocalODE_eq_canonical_of_classical
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hfirst :
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        DifferentiableAt ℝ theta x)
+    (hsecond :
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        DifferentiableAt ℝ (deriv theta) x) :
+
+    ∀ x ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta x =
+        laneEmdenN3RealSolution x := by
+
+  have hdecomp :
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        1 + laneEmdenN3ABPrimitive theta x =
+          laneEmdenN3Operator theta x := by
+
+    intro x hx
+
+    have hOp :=
+      laneEmdenN3_classicalBridge_operator_eq_one_add_primitive
+        theta x hx.1
+
+    exact hOp.symm
+
+  exact
+    laneEmdenN3LocalODE_eq_canonical_of_classical_decomp
+      theta hlocal hfirst hsecond hdecomp
+
+/-!
+------------------------------------------------------------
+Final.3:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_classicalBridge_operator_eq_one_add_primitive
+
+#check laneEmdenN3LocalODE_eq_canonical_of_classical
+
+#print axioms
+  laneEmdenN3LocalODE_eq_canonical_of_classical
+
+/-!
+============================================================
+Final Milestone: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  AB primitive/operator identity.
+
+  Reduced-regularity classical
+  local uniqueness.
+
+MATHEMATICAL SCOPE:
+
+  The original local ODE predicate
+  plus positive-interior first-
+  and second-order differentiability
+  implies equality with the
+  canonical solution on [0,r].
+
+REMOVED ASSUMPTIONS:
+
+  InteriorBridgeRegularOn.
+
+  Independent flux extension.
+
+  Center flux limit.
+
+  Right-endpoint differentiability.
+
+IMPORTANT LIMITATION:
+
+  Positive-interior classical
+  differentiability remains explicit.
+
+  Unrestricted uniqueness under
+  the original weak ODE predicate
+  remains open.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
