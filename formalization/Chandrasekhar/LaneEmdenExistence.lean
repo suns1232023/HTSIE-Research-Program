@@ -47391,5 +47391,22 @@ Status: FORMAL_OPEN
   Existing conditional regularity.
 -/
 #check laneEmdenN3LocalODE_positive_differentiable_of_extension
+
+/-!
+============================================================
+C1-C3 Part 4C
+
+Exact Mathlib Interface Inspection
+============================================================
+-/
+
+#set_option pp.explicit true in
+#check hasDerivAt_interval_left_endpoint_of_tendsto_deriv
+
+#set_option pp.explicit true in
+#check hasDerivAt_interval_right_endpoint_of_tendsto_deriv
+
+#set_option pp.explicit true in
+#check hasDerivAt_of_hasDerivAt_of_ne
    
 end Chandrasekhar.LaneEmdenExistence
