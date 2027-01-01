@@ -45318,5 +45318,186 @@ theorem laneEmdenN3LocalODE_eq_canonical_of_classical
   -- Extend fixed point to closed interval.
   -- Apply existing uniqueness theorem.
 -/
+
+/-!
+============================================================
+Classical Lane-Emden Local Uniqueness
+Primitive Constant Bridge
+
+Batch 3D:
+Fixed-Point Bridge and Conditional Uniqueness
+============================================================
+
+Purpose:
+
+Connect the verified primitive
+representation to the existing
+fixed-point uniqueness theorem.
+
+The AB operator decomposition
+is supplied explicitly.
+
+No flux extension assumption.
+
+No center flux limit assumption.
+
+No endpoint differentiability.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+B3D.1:
+Fixed-Point Identity on Ico
+------------------------------------------------------------
+-/
+
+/--
+  The primitive representation
+  gives the fixed-point identity
+  on the positive interior.
+
+  The center is handled using
+  theta(0) = 1.
+-/
+theorem laneEmdenN3_classicalBridge_fixedPoint_Ico
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hfirst :
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        DifferentiableAt ℝ theta x)
+    (hsecond :
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        DifferentiableAt ℝ (deriv theta) x)
+    (hdecomp :
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        1 + laneEmdenN3ABPrimitive theta x =
+          laneEmdenN3Operator theta x) :
+
+    ∀ x ∈ Set.Ico 0 laneEmdenN3Radius,
+      theta x =
+        laneEmdenN3Operator theta x := by
+
+  intro x hx
+
+  rcases eq_or_lt_of_le hx.1 with hzero | hpos
+
+  · rw [← hzero]
+
+    have htheta : theta 0 = 1 :=
+      hlocal.2.1
+
+    simpa [laneEmdenN3Operator] using htheta
+
+  · have hprimitive :=
+      laneEmdenN3_classicalBridge_primitive_representation_reduced
+        theta hlocal hfirst hsecond
+        x ⟨hpos, hx.2⟩
+
+    calc
+      theta x =
+          1 + laneEmdenN3ABPrimitive theta x :=
+        hprimitive
+
+      _ = laneEmdenN3Operator theta x :=
+        hdecomp x ⟨hpos, hx.2⟩
+
+/-!
+------------------------------------------------------------
+B3D.2:
+Conditional Classical Local Uniqueness
+------------------------------------------------------------
+-/
+
+/--
+  A classical local ODE solution
+  satisfying the AB decomposition
+  agrees with the canonical solution
+  on the closed local interval.
+-/
+theorem laneEmdenN3LocalODE_eq_canonical_of_classical_decomp
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hfirst :
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        DifferentiableAt ℝ theta x)
+    (hsecond :
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        DifferentiableAt ℝ (deriv theta) x)
+    (hdecomp :
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        1 + laneEmdenN3ABPrimitive theta x =
+          laneEmdenN3Operator theta x) :
+
+    ∀ x ∈ Set.Icc 0 laneEmdenN3Radius,
+      theta x =
+        laneEmdenN3RealSolution x := by
+
+  have hfixedIco :
+      ∀ x ∈ Set.Ico 0 laneEmdenN3Radius,
+        theta x =
+          laneEmdenN3Operator theta x :=
+    laneEmdenN3_classicalBridge_fixedPoint_Ico
+      theta hlocal hfirst hsecond hdecomp
+
+  have hfixedIcc :
+      ∀ x ∈ Set.Icc 0 laneEmdenN3Radius,
+        theta x =
+          laneEmdenN3Operator theta x :=
+    laneEmdenN3LocalODE_fixedPoint_Icc_of_Ico
+      theta hlocal hfixedIco
+
+  exact
+    laneEmdenN3LocalODE_eq_canonical_of_fixedPoint
+      theta hlocal hfixedIcc
+
+/-!
+------------------------------------------------------------
+B3D.3:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_classicalBridge_fixedPoint_Ico
+
+#check laneEmdenN3LocalODE_eq_canonical_of_classical_decomp
+
+#print axioms
+  laneEmdenN3LocalODE_eq_canonical_of_classical_decomp
+
+/-!
+============================================================
+Batch 3D: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Fixed-point identity on Ico.
+
+  Conditional classical local
+  uniqueness on Icc.
+
+IMPORTANT LIMITATION:
+
+  The AB decomposition remains
+  an explicit hypothesis.
+
+  The final reduced-assumption
+  theorem is not yet established.
+
+NEXT:
+
+  Derive AB decomposition from
+  existing integral definitions.
+
+  Remove hdecomp.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
