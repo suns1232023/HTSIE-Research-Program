@@ -42058,309 +42058,318 @@ No sorry or additional axioms.
 -/
 
 /-!
-==============================*=============================
-Sect*on 15.7.92:
-Canonical Central Flux*Right Limit
-from the Integral Repr*sentation
-========================*==================================*
+============================================================
+Section 15.7.92:
+Canonical Central Flux Right Limit
+from the Integral Representation
+============================================================
 
 Purpose:
 
-Prove that the origina* radial flux
-of the canonical Lane*Emden solution
-converges to zero f*om the right.
+Prove that the original radial flux
+of the canonical Lane-Emden solution
+converges to zero from the right.
 
 The proof uses:
 
-1.*The explicit positive-radius
-   fi*st-derivative formula.
+1. The explicit positive-radius
+   first-derivative formula.
 
-2. Continu*ty of the auxiliary
-   integral B *t zero.
+2. Continuity of the auxiliary
+   integral B at zero.
 
-3. The identity B(0) = 0.*
-No central flux continuity assump*ion.
+3. The identity B(0) = 0.
 
-No right-endpoint differenti*bility
+No central flux continuity assumption.
+
+No right-endpoint differentiability
 assumption.
 
-No sorry or ad*itional axioms.
+No sorry or additional axioms.
 
-Status: FORMAL_PE*DING_CI
+Status: FORMAL_PENDING_CI
 -/
 
 /-!
-------------------*----------------------------------*------
+------------------------------------------------------------
 Section 15.7.92.1:
-Canonica* Flux Equals Negative Integral B
--*----------------------------------*-----------------------
+Canonical Flux Equals Negative Integral B
+------------------------------------------------------------
 -/
 
 /--
-  *n the positive interior interval,
-* the original radial flux equals
- *minus the auxiliary integral B.
--/*theorem laneEmdenN3RealSolution_or*ginalFlux_eq_neg_integralB
-    (x * ℝ)
+  On the positive interior interval,
+  the original radial flux equals
+  minus the auxiliary integral B.
+-/
+theorem laneEmdenN3RealSolution_originalFlux_eq_neg_integralB
+    (x : ℝ)
     (hx : 0 < x)
-    (hxr : x * laneEmdenN3Radius) :
+    (hxr : x < laneEmdenN3Radius) :
 
-    laneEmd*nN3OriginalFlux
-        laneEmdenN*RealSolution x =
-      -laneEmdenN*IntegralB
-        laneEmdenN3RealS*lution x := by
+    laneEmdenN3OriginalFlux
+        laneEmdenN3RealSolution x =
+      -laneEmdenN3IntegralB
+        laneEmdenN3RealSolution x := by
 
   have hderiv :=
- *  laneEmdenN3RealSolution_deriv_po*itive
+    laneEmdenN3RealSolution_deriv_positive
       x hx hxr
 
-  have hxne * x ≠ 0 :=
+  have hxne : x ≠ 0 :=
     ne_of_gt hx
 
-  rw [l*neEmdenN3OriginalFlux_eq_radiusSq_*ul_deriv]
+  rw [laneEmdenN3OriginalFlux_eq_radiusSq_mul_deriv]
 
   rw [hderiv]
 
-  field_*imp [hxne]
+  field_simp [hxne]
 
 /-!
-------------------*----------------------------------*------
+------------------------------------------------------------
 Section 15.7.92.2:
-Integral*B Is Continuous at Zero
-----------*----------------------------------*--------------
+Integral B Is Continuous at Zero
+------------------------------------------------------------
 -/
 
 /--
-  The auxil*ary integral B of the
-  canonical *olution is continuous
-  at the sin*ular center.
+  The auxiliary integral B of the
+  canonical solution is continuous
+  at the singular center.
 
-  This follows from *ts existing
+  This follows from its existing
   HasDerivAt theorem.
-*/
-theorem laneEmdenN3RealSolution_*ntegralB_continuousAt_zero :
+-/
+theorem laneEmdenN3RealSolution_integralB_continuousAt_zero :
 
-    *ontinuousAt
-      (laneEmdenN3Inte*ralB
-        laneEmdenN3RealSoluti*n)
+    ContinuousAt
+      (laneEmdenN3IntegralB
+        laneEmdenN3RealSolution)
       0 := by
 
-  have hderiv :=*    laneEmdenN3RealIntegralB_hasDe*ivAt 0
+  have hderiv :=
+    laneEmdenN3RealIntegralB_hasDerivAt 0
 
-  exact hderiv.continuousA*
+  exact hderiv.continuousAt
 
 /-!
-----------------------------*-------------------------------
-Se*tion 15.7.92.3:
-Integral B Tends t* Zero from the Right
--------------*----------------------------------*-----------
+------------------------------------------------------------
+Section 15.7.92.3:
+Integral B Tends to Zero from the Right
+------------------------------------------------------------
 -/
 
 /--
-  The*auxiliary integral B tends
-  to ze*o along the positive
-  right-neigh*orhood filter.
+  The auxiliary integral B tends
+  to zero along the positive
+  right-neighborhood filter.
 -/
-theorem laneEmde*N3RealSolution_integralB_tendsto_z*ro_right :
+theorem laneEmdenN3RealSolution_integralB_tendsto_zero_right :
 
     Filter.Tendsto
-   *  (laneEmdenN3IntegralB
-        la*eEmdenN3RealSolution)
-      (nhdsW*thin (0 : ℝ) (Set.Ioi 0))
-      (n*ds 0) := by
+      (laneEmdenN3IntegralB
+        laneEmdenN3RealSolution)
+      (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+      (nhds 0) := by
 
   have hcont :=
-    l*neEmdenN3RealSolution_integralB_co*tinuousAt_zero
+    laneEmdenN3RealSolution_integralB_continuousAt_zero
 
   have hlim :
-    * Filter.Tendsto
-        (laneEmden*3IntegralB
-          laneEmdenN3Re*lSolution)
-        (nhdsWithin (0 * ℝ) (Set.Ioi 0))
+      Filter.Tendsto
+        (laneEmdenN3IntegralB
+          laneEmdenN3RealSolution)
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
         (nhds
-   *      (laneEmdenN3IntegralB
-      *     laneEmdenN3RealSolution 0)) :* by
+          (laneEmdenN3IntegralB
+            laneEmdenN3RealSolution 0)) := by
 
-    exact hcont.tendsto.mono_*eft nhdsWithin_le_nhds
+    exact hcont.tendsto.mono_left nhdsWithin_le_nhds
 
-  simpa [l*neEmdenN3IntegralB_zero] using hli*
+  simpa [laneEmdenN3IntegralB_zero] using hlim
 
 /-!
-----------------------------*-------------------------------
-Se*tion 15.7.92.4:
-Flux Identity Hold* Eventually Near Zero
-------------*----------------------------------*------------
+------------------------------------------------------------
+Section 15.7.92.4:
+Flux Identity Holds Eventually Near Zero
+------------------------------------------------------------
 -/
 
 /--
-  The canonic*l flux identity holds
-  eventually*along the positive
-  right-neighbo*hood filter.
+  The canonical flux identity holds
+  eventually along the positive
+  right-neighborhood filter.
 
-  The fixed radius i* positive,
-  so sufficiently small*positive
-  radii lie inside the ve*ified
+  The fixed radius is positive,
+  so sufficiently small positive
+  radii lie inside the verified
   interior interval.
 -/
-theo*em laneEmdenN3RealSolution_origina*Flux_eventually_eq_neg_integralB :*
-    (laneEmdenN3OriginalFlux
-    *   laneEmdenN3RealSolution) =ᶠ[
-  *   nhdsWithin (0 : ℝ) (Set.Ioi 0)]*      (fun x =>
-        -laneEmden*3IntegralB
-          laneEmdenN3Re*lSolution x) := by
+theorem laneEmdenN3RealSolution_originalFlux_eventually_eq_neg_integralB :
 
-  have hsmall *
+    (laneEmdenN3OriginalFlux
+        laneEmdenN3RealSolution) =ᶠ[
+      nhdsWithin (0 : ℝ) (Set.Ioi 0)]
+      (fun x =>
+        -laneEmdenN3IntegralB
+          laneEmdenN3RealSolution x) := by
+
+  have hsmall :
       ∀ᶠ x : ℝ in nhds (0 : ℝ),
- *      x < laneEmdenN3Radius := by
-*    exact
-      IsOpen.mem_nhds is*pen_Iio
-        laneEmdenN3Radius_*os
+        x < laneEmdenN3Radius := by
+
+    exact
+      IsOpen.mem_nhds isOpen_Iio
+        laneEmdenN3Radius_pos
 
   have hwithin :
-      ∀ᶠ x*: ℝ in
-        nhdsWithin (0 : ℝ) **et.Ioi 0),
-        x*< laneEmdenN3Radius :=
+      ∀ᶠ x : ℝ in
+        nhdsWithin (0 : ℝ) (Set.Ioi 0),
+        x < laneEmdenN3Radius :=
 
-    Filter*Eventually.filter_mono
-      nhdsW*thin_le_nhds h*mall
+    Filter.Eventually.filter_mono
+      nhdsWithin_le_nhds hsmall
 
   filter_upwards
-    *self_mem_nhdsWithin, hwithin]
-    *ith x hxpos hxr
+    [self_mem_nhdsWithin, hwithin]
+    with x hxpos hxr
 
   exact
-    laneE*denN3RealSolution_originalFlux_eq_*eg_integralB
+    laneEmdenN3RealSolution_originalFlux_eq_neg_integralB
       x hxpos hxr
 
-/-*
----------------------------------*--------------------------
-Section*15.7.92.5:
-Canonical Original Flux*Tends to Zero
---------------------*----------------------------------*----
+/-!
+------------------------------------------------------------
+Section 15.7.92.5:
+Canonical Original Flux Tends to Zero
+------------------------------------------------------------
 -/
 
 /--
   Main result:
 
-  The*original radial flux of the
-  cano*ical Lane-Emden solution
-  converg*s to zero from the
-  positive side*
+  The original radial flux of the
+  canonical Lane-Emden solution
+  converges to zero from the
+  positive side.
 
-  No additional positive endpoin*
+  No additional positive endpoint
   regularity assumption is used.
-*/
-theorem laneEmdenN3RealSolution_*riginalFlux_tendsto_zero_right :
+-/
+theorem laneEmdenN3RealSolution_originalFlux_tendsto_zero_right :
 
-*   Filter.Tendsto
-      (laneEmden*3OriginalFlux
-        laneEmdenN3R*alSolution)
-      (nhdsWithin (0 :*ℝ) (Set.Ioi 0))
-      (nhds 0) := *y
+    Filter.Tendsto
+      (laneEmdenN3OriginalFlux
+        laneEmdenN3RealSolution)
+      (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+      (nhds 0) := by
 
   have hB :=
-    laneEmdenN3Rea*Solution*integralB_tendsto_zero_right
+    laneEmdenN3RealSolution_integralB_tendsto_zero_right
 
-  ha*e hneg :
+  have hneg :
       Filter.Tendsto
-    *   (fun x : ℝ =>
-          -*aneEmdenN3IntegralB
-            la*eEmdenN3RealSolution*x)
-        (nhdsWithin (0 : ℝ) (Se*.Ioi 0))
+        (fun x : ℝ =>
+          -laneEmdenN3IntegralB
+            laneEmdenN3RealSolution x)
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0))
         (nhds 0) := by
 
- *  sim*a using hB.neg
+    simpa using hB.neg
 
   have heq :=
-    *aneEmdenN3RealSolution_originalFlu*_eventually_eq_neg_integral*
+    laneEmdenN3RealSolution_originalFlux_eventually_eq_neg_integralB
 
   exact hneg.congr' heq.symm
 
-/-*
----------------------------------*--------------------------
-Section*15.7.92.6:
+/-!
+------------------------------------------------------------
+Section 15.7.92.6:
 Evidence Audit
---------*----------------------------------*----------------
+------------------------------------------------------------
 -/
 
-#check laneEm*enN3RealSolution_deriv_positive
+#check laneEmdenN3RealSolution_deriv_positive
 
-#*heck laneEmdenN3RealIntegralB_hasD*rivAt
+#check laneEmdenN3RealIntegralB_hasDerivAt
 
-#check laneEmdenN3IntegralB*zero
+#check laneEmdenN3IntegralB_zero
 
-#check laneEmdenN3RealSoluti*n_originalFlux_eq_neg_integralB
+#check laneEmdenN3RealSolution_originalFlux_eq_neg_integralB
 
-#*heck laneEmdenN3RealSolution_integ*alB_continuousAt_zero
+#check laneEmdenN3RealSolution_integralB_continuousAt_zero
 
-#check lane*mdenN3RealSolution_integralB_tends*o_zero_right
+#check laneEmdenN3RealSolution_integralB_tendsto_zero_right
 
-#check laneEmdenN3Re*lSolution_originalFlux_eventually_*q_neg_integralB
+#check laneEmdenN3RealSolution_originalFlux_eventually_eq_neg_integralB
 
-#check laneEmdenN*RealSolution_originalFlux_tendsto_*ero_right
+#check laneEmdenN3RealSolution_originalFlux_tendsto_zero_right
 
 #print axioms
-  laneEmd*nN3RealSolution_originalFlux_tends*o_zero_right
+  laneEmdenN3RealSolution_originalFlux_tendsto_zero_right
 
 /-!
-================*==================================*========
-Section 15.7.92: Evidence*Summary
-==========================*=================================
-*FORMAL_PENDING_CI:
+============================================================
+Section 15.7.92: Evidence Summary
+============================================================
 
-  Canonical fl*x equals negative integral B.
+FORMAL_PENDING_CI:
 
-  I*tegral B is continuous at zero.
+  Canonical flux equals negative integral B.
 
- *Integral B tends to zero from the *ight.
+  Integral B is continuous at zero.
 
-  Canonical flux identity h*lds
+  Integral B tends to zero from the right.
+
+  Canonical flux identity holds
   eventually near zero.
 
-  Can*nical original flux tends
-  to zer* from the right.
+  Canonical original flux tends
+  to zero from the right.
 
-MATHEMATICAL SCO*E:
+MATHEMATICAL SCOPE:
 
-  The canonical Lane-Emden sol*tion
+  The canonical Lane-Emden solution
   satisfies:
 
-    Tendsto J_t*eta right (nhds 0).
+    Tendsto J_theta right (nhds 0).
 
-  No central *lux continuity
-  assumption is use*.
-
-  No right-endpoint differentia*ility
+  No central flux continuity
   assumption is used.
 
-IMPOR*ANT LIMITATION:
+  No right-endpoint differentiability
+  assumption is used.
 
-  This result app*ies to the
-  canonical constructed*solution.
+IMPORTANT LIMITATION:
 
-  It does not establish*the same
-  conclusion for arbitrar* local
+  This result applies to the
+  canonical constructed solution.
+
+  It does not establish the same
+  conclusion for arbitrary local
   ODE solutions.
 
-FORMAL_OP*N:
+FORMAL_OPEN:
 
-  Recover canonical central fl*x
+  Recover canonical central flux
   right continuity.
 
-  Establish*the corresponding
-  result for arb*trary local
+  Establish the corresponding
+  result for arbitrary local
   ODE solutions.
 
-  Re*ove remaining bridge
-  regularity *ssumptions.
+  Remove remaining bridge
+  regularity assumptions.
 
-  Unrestricted local *niqueness.
+  Unrestricted local uniqueness.
 
-  Global continuation.*
+  Global continuation.
+
   First positive zero existence.
-*No sorry or additional axioms.
+
+No sorry or additional axioms.
 -/
-*
+
 
 /-!
 ============================================================
