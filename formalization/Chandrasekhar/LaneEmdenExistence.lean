@@ -43255,5 +43255,226 @@ FORMAL_OPEN:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Lane-Emden n=3
+Milestone M1:
+Classical Flux Differential Identity
+============================================================
+
+Purpose:
+
+Establish the differential identity
+
+  J'(x) = -x^2 * theta(x)^3
+
+for a local ODE solution with
+explicit classical differentiability.
+
+The original local ODE predicate
+is preserved.
+
+No central flux limit is assumed.
+
+No integral identity is assumed.
+
+No endpoint differentiability
+is required.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+M1.1:
+Extract the Interior ODE Equation
+------------------------------------------------------------
+-/
+
+/--
+  The original local ODE predicate
+  contains the expanded equation
+  on the positive interior.
+-/
+theorem laneEmdenN3_localODE_interior_equation
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx : 0 < x)
+    (hxr : x < laneEmdenN3Radius) :
+
+    deriv (deriv theta) x +
+      (2 / x) * deriv theta x +
+      theta x ^ 3 = 0 := by
+
+  exact hlocal.2.2.2.1 x hx hxr
+
+/-!
+------------------------------------------------------------
+M1.2:
+Actual Derivative of the Radial Flux
+------------------------------------------------------------
+-/
+
+/--
+  Under explicit differentiability
+  of theta and deriv theta,
+  the radial flux has the expected
+  product-rule derivative.
+-/
+theorem laneEmdenN3_classicalFlux_hasDerivAt
+    (theta : ℝ → ℝ)
+    (x : ℝ)
+    (hfirst :
+      HasDerivAt theta (deriv theta x) x)
+    (hsecond :
+      HasDerivAt
+        (deriv theta)
+        (deriv (deriv theta) x)
+        x) :
+
+    HasDerivAt
+      (fun t : ℝ =>
+        t ^ 2 * deriv theta t)
+      (2 * x * deriv theta x +
+        x ^ 2 * deriv (deriv theta) x)
+      x := by
+
+  have hsq :
+      HasDerivAt
+        (fun t : ℝ => t ^ 2)
+        (2 * x)
+        x := by
+
+    convert
+      (hasDerivAt_id x).pow 2
+      using 1 <;> ring
+
+  convert hsq.mul hsecond using 1 <;> ring
+
+/-!
+------------------------------------------------------------
+M1.3:
+Flux Differential Identity from the ODE
+------------------------------------------------------------
+-/
+
+/--
+  The expanded Lane-Emden equation
+  implies the classical radial
+  flux differential identity.
+
+  The proof requires actual
+  differentiability of deriv theta.
+-/
+theorem laneEmdenN3_classicalFlux_hasDerivAt_source
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx : 0 < x)
+    (hxr : x < laneEmdenN3Radius)
+    (hfirst :
+      HasDerivAt theta (deriv theta x) x)
+    (hsecond :
+      HasDerivAt
+        (deriv theta)
+        (deriv (deriv theta) x)
+        x) :
+
+    HasDerivAt
+      (fun t : ℝ =>
+        t ^ 2 * deriv theta t)
+      (-x ^ 2 * theta x ^ 3)
+      x := by
+
+  have hODE :=
+    laneEmdenN3_localODE_interior_equation
+      theta hlocal x hx hxr
+
+  have hxne : x ≠ 0 :=
+    ne_of_gt hx
+
+  have hflux :=
+    laneEmdenN3_classicalFlux_hasDerivAt
+      theta x hfirst hsecond
+
+  have hsource :
+      2 * x * deriv theta x +
+        x ^ 2 * deriv (deriv theta) x =
+          -x ^ 2 * theta x ^ 3 := by
+
+    apply (eq_div_iff hxne).mp at hODE
+    field_simp [hxne] at hODE
+    nlinarith [hODE]
+
+  rw [hsource] at hflux
+
+  exact hflux
+
+/-!
+------------------------------------------------------------
+M1.4:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_localODE_interior_equation
+
+#check laneEmdenN3_classicalFlux_hasDerivAt
+
+#check laneEmdenN3_classicalFlux_hasDerivAt_source
+
+#print axioms
+  laneEmdenN3_classicalFlux_hasDerivAt_source
+
+/-!
+============================================================
+M1 Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Interior ODE equation extraction.
+
+  Classical radial flux derivative.
+
+  Flux derivative equals
+  negative radial source.
+
+MATHEMATICAL SCOPE:
+
+  The result applies to local
+  ODE solutions with explicit
+  classical differentiability.
+
+IMPORTANT LIMITATION:
+
+  Positive-radius regularity
+  remains an explicit assumption.
+
+  No central flux limit is proved.
+
+  No integral identity is proved.
+
+  No unrestricted uniqueness
+  is established.
+
+NEXT:
+
+  Prove local flux variation bounds.
+
+  Establish a finite central limit.
+
+  Show the central limit is zero.
+
+  Derive the flux integral identity.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
