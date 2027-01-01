@@ -46928,5 +46928,62 @@ IMPORTANT:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Weak ODE Predicate Regularity Sufficiency
+
+C1-C3 Part 2:
+Derivative Extension API Verification
+============================================================
+
+Purpose:
+
+Identify the exact Mathlib
+derivative extension interfaces
+available in the repository.
+
+No changes to earlier proofs.
+
+No sorry.
+
+No additional axioms.
+
+Status: API_VERIFICATION_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+C1-C3.5:
+Derivative Extension API Audit
+------------------------------------------------------------
+-/
+
+#check hasDerivAt_of_hasDerivAt_of_ne
+
+#check hasDerivAt_interval_left_endpoint_of_tendsto_deriv
+
+#check hasDerivAt_interval_right_endpoint_of_tendsto_deriv
+
+#check HasDerivAt.hasDerivAtFilter
+
+#check ContinuousAt.tendsto
+
+#check Filter.Eventually
+
+/-!
+============================================================
+C1-C3 Part 2: Audit Summary
+============================================================
+
+The three extension lemmas above
+must be confirmed against the
+repository's Mathlib version.
+
+This section does not establish
+the extension theorem itself.
+
+No new axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
