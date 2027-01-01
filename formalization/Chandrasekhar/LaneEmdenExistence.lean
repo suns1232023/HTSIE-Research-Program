@@ -43485,5 +43485,289 @@ NEXT:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Classical Lane-Emden Local Uniqueness
+Primitive Constant Bridge
+
+Batch 1A:
+Flux Derivative and Cancellation
+============================================================
+
+Purpose:
+
+Establish the actual derivative of
+the original radial flux on (0, r).
+
+Then prove that the derivative of
+the sum of the radial flux and
+the auxiliary integral B vanishes.
+
+Only positive interior classical
+differentiability is assumed.
+
+No center flux limit assumption.
+
+No flux extension assumption.
+
+No endpoint differentiability.
+
+No sorry or additional axioms.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+B1A.1:
+Extract the Interior ODE Equation
+------------------------------------------------------------
+-/
+
+/--
+  Extract the expanded Lane-Emden
+  equation from the existing local
+  ODE solution predicate.
+-/
+theorem laneEmdenN3_classicalBridge_interiorODE
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx : 0 < x)
+    (hxr : x < laneEmdenN3Radius) :
+
+    deriv (deriv theta) x +
+      (2 / x) * deriv theta x +
+      theta x ^ 3 = 0 := by
+
+  exact hlocal.2.2.2.1 x hx hxr
+
+/-!
+------------------------------------------------------------
+B1A.2:
+Actual Derivative of the Original Flux
+------------------------------------------------------------
+-/
+
+/--
+  The original radial flux has
+  its classical product-rule
+  derivative at an interior point.
+
+  The derivative of deriv theta
+  must be certified explicitly.
+-/
+theorem laneEmdenN3_classicalBridge_flux_hasDerivAt
+    (theta : ℝ → ℝ)
+    (x : ℝ)
+    (hsecond :
+      DifferentiableAt ℝ (deriv theta) x) :
+
+    HasDerivAt
+      (fun t : ℝ =>
+        t ^ 2 * deriv theta t)
+      (2 * x * deriv theta x +
+        x ^ 2 * deriv (deriv theta) x)
+      x := by
+
+  have hsq :
+      HasDerivAt
+        (fun t : ℝ => t ^ 2)
+        (2 * x)
+        x := by
+
+    convert
+      (hasDerivAt_id x).pow 2
+      using 1 <;> ring
+
+  have hd :
+      HasDerivAt
+        (deriv theta)
+        (deriv (deriv theta) x)
+        x :=
+    hsecond.hasDerivAt
+
+  convert hsq.mul hd using 1 <;> ring
+
+/-!
+------------------------------------------------------------
+B1A.3:
+Flux Derivative Equals Negative Source
+------------------------------------------------------------
+-/
+
+/--
+  The local ODE and actual
+  differentiability of deriv theta
+  imply the radial flux identity:
+
+    J'(x) = -x^2 * theta(x)^3
+
+  This theorem does not assume
+  any center flux regularity.
+-/
+theorem laneEmdenN3_classicalBridge_flux_hasDerivAt_source
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx : 0 < x)
+    (hxr : x < laneEmdenN3Radius)
+    (hsecond :
+      DifferentiableAt ℝ (deriv theta) x) :
+
+    HasDerivAt
+      (fun t : ℝ =>
+        t ^ 2 * deriv theta t)
+      (-x ^ 2 * theta x ^ 3)
+      x := by
+
+  have hODE :=
+    laneEmdenN3_classicalBridge_interiorODE
+      theta hlocal x hx hxr
+
+  have hxne : x ≠ 0 :=
+    ne_of_gt hx
+
+  have hflux :=
+    laneEmdenN3_classicalBridge_flux_hasDerivAt
+      theta x hsecond
+
+  have hsource :
+      2 * x * deriv theta x +
+        x ^ 2 * deriv (deriv theta) x =
+          -x ^ 2 * theta x ^ 3 := by
+
+    field_simp at hODE
+    nlinarith [sq_nonneg x]
+
+  rw [hsource] at hflux
+
+  exact hflux
+
+/-!
+------------------------------------------------------------
+B1A.4:
+Derivative Cancellation with Integral B
+------------------------------------------------------------
+-/
+
+/--
+  If the auxiliary integral B has
+  the expected source derivative,
+  then J + B has derivative zero.
+
+  The B derivative certificate
+  remains explicit in this lemma.
+
+  It will be supplied by the
+  existing integral derivative
+  theorem in the next step.
+-/
+theorem laneEmdenN3_classicalBridge_flux_add_B_hasDerivAt_zero
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx : 0 < x)
+    (hxr : x < laneEmdenN3Radius)
+    (hsecond :
+      DifferentiableAt ℝ (deriv theta) x)
+    (hB :
+      HasDerivAt
+        (laneEmdenN3IntegralB theta)
+        (x ^ 2 * theta x ^ 3)
+        x) :
+
+    HasDerivAt
+      (fun t : ℝ =>
+        t ^ 2 * deriv theta t +
+          laneEmdenN3IntegralB theta t)
+      0
+      x := by
+
+  have hflux :=
+    laneEmdenN3_classicalBridge_flux_hasDerivAt_source
+      theta hlocal x hx hxr hsecond
+
+  convert hflux.add hB using 1 <;> ring
+
+/-!
+------------------------------------------------------------
+B1A.5:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_classicalBridge_interiorODE
+
+#check laneEmdenN3_classicalBridge_flux_hasDerivAt
+
+#check laneEmdenN3_classicalBridge_flux_hasDerivAt_source
+
+#check laneEmdenN3_classicalBridge_flux_add_B_hasDerivAt_zero
+
+#check laneEmdenN3IntegralB_hasDerivAt_general
+
+#print laneEmdenN3IntegralB_hasDerivAt_general
+
+#print axioms
+  laneEmdenN3_classicalBridge_flux_hasDerivAt_source
+
+#print axioms
+  laneEmdenN3_classicalBridge_flux_add_B_hasDerivAt_zero
+
+/-!
+============================================================
+Batch 1A: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Interior ODE extraction.
+
+  Actual radial flux derivative.
+
+  Flux derivative equals
+  negative source.
+
+  Flux-plus-integral derivative
+  cancellation.
+
+MATHEMATICAL SCOPE:
+
+  The derivative results apply
+  to the positive interior only.
+
+  Actual differentiability of
+  deriv theta is required.
+
+  No central flux limit or
+  right-endpoint differentiability
+  is assumed.
+
+IMPORTANT LIMITATION:
+
+  The derivative of integral B
+  is currently supplied through
+  an explicit HasDerivAt certificate.
+
+  Global constancy of J + B
+  has not yet been established.
+
+NEXT:
+
+  Supply the existing integral B
+  derivative theorem.
+
+  Prove J + B is constant on (0,r).
+
+  Proceed to central elimination
+  of integration constants.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
