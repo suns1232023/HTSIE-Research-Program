@@ -48332,5 +48332,272 @@ NEXT:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Weak ODE Predicate Regularity Sufficiency
+
+C2-A:
+Second-Order Regularity at Nonzero
+ODE Source Points
+============================================================
+
+Purpose:
+
+Establish actual differentiability
+of deriv theta wherever the
+Lane-Emden second-order source
+is nonzero.
+
+Reuse the original local ODE
+predicate and the existing
+nonzero-derivative regularity lemma.
+
+No additional global regularity
+assumptions.
+
+No flux extension assumptions.
+
+No new axioms.
+
+No sorry.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+C2-A.1:
+Second Derivative Value from the ODE
+------------------------------------------------------------
+-/
+
+/--
+  The original local ODE
+  determines the value of the
+  total second derivative operator
+  at every positive interior point.
+
+  This statement alone does not
+  establish actual differentiability
+  of deriv theta.
+-/
+theorem laneEmdenN3LocalODE_secondDeriv_value
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius) :
+
+    deriv (deriv theta) x =
+      -((2 / x) * deriv theta x +
+        theta x ^ 3) := by
+
+  have hODE :
+      deriv (deriv theta) x +
+        (2 / x) * deriv theta x +
+        theta x ^ 3 = 0 :=
+    hlocal.2.2.2.1 x hx.1 hx.2
+
+  linarith
+
+/-!
+------------------------------------------------------------
+C2-A.2:
+Nonzero Source Forces Second-Order Regularity
+------------------------------------------------------------
+-/
+
+/--
+  If the ODE source is nonzero,
+  then the derivative-value function
+  deriv theta is actually
+  differentiable at x.
+
+  This is a genuine
+  differentiability certificate,
+  not merely a derivative-value
+  identity.
+-/
+theorem laneEmdenN3LocalODE_second_differentiable_of_source_ne
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hsource :
+      (2 / x) * deriv theta x +
+        theta x ^ 3 ≠ 0) :
+
+    DifferentiableAt ℝ
+      (deriv theta) x := by
+
+  have hvalue :
+      deriv (deriv theta) x =
+        -((2 / x) * deriv theta x +
+          theta x ^ 3) :=
+    laneEmdenN3LocalODE_secondDeriv_value
+      theta hlocal x hx
+
+  have hne :
+      deriv (deriv theta) x ≠ 0 := by
+
+    rw [hvalue]
+
+    exact neg_ne_zero.mpr hsource
+
+  exact
+    laneEmdenN3_nonzero_deriv_implies_differentiable
+      (deriv theta) x hne
+
+/-!
+------------------------------------------------------------
+C2-A.3:
+Actual Second Derivative Certificate
+------------------------------------------------------------
+-/
+
+/--
+  At every positive interior point
+  where the ODE source is nonzero,
+  deriv theta has the actual
+  derivative prescribed by the ODE.
+-/
+theorem laneEmdenN3LocalODE_second_hasDerivAt_of_source_ne
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hsource :
+      (2 / x) * deriv theta x +
+        theta x ^ 3 ≠ 0) :
+
+    HasDerivAt
+      (deriv theta)
+      (-((2 / x) * deriv theta x +
+        theta x ^ 3))
+      x := by
+
+  have hdiff :
+      DifferentiableAt ℝ
+        (deriv theta) x :=
+    laneEmdenN3LocalODE_second_differentiable_of_source_ne
+      theta hlocal x hx hsource
+
+  have hvalue :
+      deriv (deriv theta) x =
+        -((2 / x) * deriv theta x +
+          theta x ^ 3) :=
+    laneEmdenN3LocalODE_secondDeriv_value
+      theta hlocal x hx
+
+  rw [← hvalue]
+
+  exact hdiff.hasDerivAt
+
+/-!
+------------------------------------------------------------
+C2-A.4:
+Regularity or Vanishing Source
+------------------------------------------------------------
+-/
+
+/--
+  Every positive interior point
+  satisfies one of two alternatives:
+
+  1. deriv theta is differentiable.
+
+  2. The ODE source vanishes.
+
+  The second alternative is the
+  remaining exceptional case
+  for the C2 investigation.
+-/
+theorem laneEmdenN3LocalODE_second_regular_or_source_zero
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius) :
+
+    DifferentiableAt ℝ (deriv theta) x ∨
+      (2 / x) * deriv theta x +
+        theta x ^ 3 = 0 := by
+
+  by_cases hsource :
+      (2 / x) * deriv theta x +
+        theta x ^ 3 = 0
+
+  · exact Or.inr hsource
+
+  · exact Or.inl
+      (laneEmdenN3LocalODE_second_differentiable_of_source_ne
+        theta hlocal x hx hsource)
+
+/-!
+------------------------------------------------------------
+C2-A.5:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3LocalODE_positive_differentiable
+
+#check laneEmdenN3LocalODE_secondDeriv_value
+
+#check laneEmdenN3LocalODE_second_differentiable_of_source_ne
+
+#check laneEmdenN3LocalODE_second_hasDerivAt_of_source_ne
+
+#check laneEmdenN3LocalODE_second_regular_or_source_zero
+
+#print axioms
+  laneEmdenN3LocalODE_second_regular_or_source_zero
+
+/-!
+============================================================
+C2-A: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Second derivative value
+  determined by the ODE.
+
+  Actual second-order regularity
+  wherever the ODE source
+  is nonzero.
+
+  Actual HasDerivAt certificate
+  at nonzero-source points.
+
+  Classification of all positive
+  interior points into:
+
+    Differentiable points.
+
+    Zero-source exceptional points.
+
+IMPORTANT LIMITATION:
+
+  Zero-source points have not
+  been eliminated.
+
+  Unconditional second-order
+  differentiability remains open.
+
+NEXT:
+
+  C2-B:
+  Analyze zero-source points.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
