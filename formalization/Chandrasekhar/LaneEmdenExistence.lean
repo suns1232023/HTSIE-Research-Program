@@ -9370,29 +9370,29 @@ theorem laneEmdenN3Canonical_flux_continuousWithinAt_zero :
         -laneEmdenN3IntegralB
           laneEmdenN3RealSolution xi) := by
 
-    filter_upwards [self_mem_nhdsWithin] with xi hxi
-
-    by_cases hr : xi < laneEmdenN3Radius
-
-    · exact
-        laneEmdenN3Canonical_flux_eq_neg_B_Ico
-          xi hxi.1 hr
-
-    · have hright : xi = laneEmdenN3Radius := by
-        exact le_antisymm hxi.2 (le_of_not_gt hr)
-
-      have hzero : xi = 0 := by
-        exfalso
-        have hpos := laneEmdenN3Radius_pos
-        have hneighborhood :
-            xi < laneEmdenN3Radius := by
-          sorry
-        exact (not_lt_of_ge (le_of_not_gt hr)) hneighborhood
-
-      subst xi
+    have hnear :
+        Set.Iio laneEmdenN3Radius ∈
+          nhds (0 : ℝ) := by
 
       exact
-        laneEmdenN3Canonical_flux_eq_neg_B_zero
+        isOpen_Iio.mem_nhds
+          laneEmdenN3Radius_pos
+
+    have hnearWithin :
+        Set.Iio laneEmdenN3Radius ∈
+          nhdsWithin 0
+            (Set.Icc 0 laneEmdenN3Radius) := by
+
+      exact
+        nhdsWithin_le_nhds hnear
+
+    filter_upwards
+      [self_mem_nhdsWithin, hnearWithin]
+      with xi hxi hlt
+
+    exact
+      laneEmdenN3Canonical_flux_eq_neg_B_Ico
+        xi hxi.1 hlt
 
   exact hBzero.congr_of_eventuallyEq heventual.symm
 
@@ -50585,5 +50585,20 @@ Status: AUDIT_PENDING_CI
 
 #print axioms
   laneEmdenN3LocalODE_secondBadPointSet_subset_zeroSource_frontier
-   
+
+#print axioms
+  laneEmdenN3LocalODE_eq_canonical_of_classical
+
+#print axioms
+  laneEmdenN3LocalODE_positive_differentiable
+
+#print axioms
+  laneEmdenN3LocalODE_secondBadPointSet_subset_zeroSource_frontier
+
+#print axioms
+  laneEmdenN3LocalODE_second_bad_point_nearby_regular
+
+#print axioms
+  laneEmdenN3LocalODE_deriv_intermediate_value
+
 end Chandrasekhar.LaneEmdenExistence

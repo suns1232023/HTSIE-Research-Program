@@ -143,6 +143,28 @@ jobs:
             echo '::warning::Mathlib cache unavailable; continuing to full build.'
           fi
 
+      - name: Verify Lane-Emden formalization
+        working-directory: formalization
+        run: |
+          echo "Checking Lane-Emden target module"
+
+          lake env lean \
+            Chandrasekhar/LaneEmdenExistence.lean
+
+          echo "Lane-Emden target module verified"
+
+      - name: Audit Lane-Emden proof completeness
+        run: |
+          echo "Checking unresolved proof placeholders"
+
+          if grep -nE '^[[:space:]]*sorry([[:space:]]|$)' \
+            formalization/Chandrasekhar/LaneEmdenExistence.lean; then
+            echo "ERROR: Unresolved sorry detected"
+            exit 1
+          fi
+
+          echo "No standalone sorry placeholders found"
+
       - name: Build
         working-directory: formalization
         shell: bash
