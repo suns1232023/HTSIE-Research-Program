@@ -49231,5 +49231,335 @@ NEXT:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Weak ODE Predicate Regularity Sufficiency
+
+C2-D:
+First-Derivative Behavior Near
+Hypothetical Second-Order Bad Points
+============================================================
+
+Purpose:
+
+Establish continuity of deriv theta
+at nonzero-source points.
+
+Establish an actual first-order
+derivative certificate at
+hypothetical second-order bad points.
+
+Show that the corresponding
+difference quotients are eventually
+strictly negative.
+
+No additional regularity assumptions.
+
+No new axioms.
+
+No sorry.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+C2-D.1:
+Continuity at Nonzero-Source Points
+------------------------------------------------------------
+-/
+
+/--
+  At every positive interior point
+  where the ODE source is nonzero,
+  deriv theta is continuous.
+
+  This follows from the actual
+  differentiability established
+  in C2-A.
+-/
+theorem laneEmdenN3LocalODE_deriv_continuous_of_source_ne
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hsource :
+      (2 / x) * deriv theta x +
+        theta x ^ 3 ≠ 0) :
+
+    ContinuousAt (deriv theta) x := by
+
+  have hdiff :
+      DifferentiableAt ℝ (deriv theta) x :=
+    laneEmdenN3LocalODE_second_differentiable_of_source_ne
+      theta hlocal x hx hsource
+
+  exact hdiff.continuousAt
+
+/-!
+------------------------------------------------------------
+C2-D.2:
+Actual First Derivative at a Second-Order Bad Point
+------------------------------------------------------------
+-/
+
+/--
+  At a hypothetical second-order
+  bad point, theta has an actual
+  first derivative equal to the
+  zero-source expression.
+
+  This is a genuine HasDerivAt
+  certificate.
+-/
+theorem laneEmdenN3LocalODE_first_hasDerivAt_at_second_bad_point
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hnot :
+      ¬ DifferentiableAt ℝ
+        (deriv theta) x) :
+
+    HasDerivAt
+      theta
+      (-(x / 2) * theta x ^ 3)
+      x := by
+
+  have hfirst :
+      DifferentiableAt ℝ theta x :=
+    laneEmdenN3LocalODE_positive_differentiable
+      theta hlocal x hx
+
+  have hvalue :
+      deriv theta x =
+        -(x / 2) * theta x ^ 3 :=
+    laneEmdenN3LocalODE_second_bad_point_deriv_eq
+      theta hlocal x hx hnot
+
+  rw [← hvalue]
+
+  exact hfirst.hasDerivAt
+
+/-!
+------------------------------------------------------------
+C2-D.3:
+Negative First Derivative at a Bad Point
+------------------------------------------------------------
+-/
+
+/--
+  At a hypothetical second-order
+  bad point, the actual first
+  derivative is strictly negative.
+-/
+theorem laneEmdenN3LocalODE_first_deriv_neg_at_second_bad_point
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hnot :
+      ¬ DifferentiableAt ℝ
+        (deriv theta) x) :
+
+    -(x / 2) * theta x ^ 3 < 0 := by
+
+  have htheta :
+      0 < theta x :=
+    laneEmdenN3LocalODE_theta_pos_interior
+      theta hlocal x hx
+
+  have hcube :
+      0 < theta x ^ 3 :=
+    pow_pos htheta 3
+
+  have hxhalf :
+      0 < x / 2 := by
+    linarith [hx.1]
+
+  have hproduct :
+      0 < (x / 2) * theta x ^ 3 :=
+    mul_pos hxhalf hcube
+
+  linarith
+
+/-!
+------------------------------------------------------------
+C2-D.4:
+Negative Slopes Near a Second-Order Bad Point
+------------------------------------------------------------
+-/
+
+/--
+  At a hypothetical second-order
+  bad point, the difference quotient
+  of theta is eventually negative
+  along the punctured neighborhood.
+
+  This describes actual local
+  behavior of theta.
+-/
+theorem laneEmdenN3LocalODE_second_bad_point_eventually_slope_neg
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hnot :
+      ¬ DifferentiableAt ℝ
+        (deriv theta) x) :
+
+    ∀ᶠ y : ℝ in nhdsWithin x ({x}ᶜ),
+      slope theta x y < 0 := by
+
+  have hderiv :
+      HasDerivAt
+        theta
+        (-(x / 2) * theta x ^ 3)
+        x :=
+    laneEmdenN3LocalODE_first_hasDerivAt_at_second_bad_point
+      theta hlocal x hx hnot
+
+  have hneg :
+      -(x / 2) * theta x ^ 3 < 0 :=
+    laneEmdenN3LocalODE_first_deriv_neg_at_second_bad_point
+      theta hlocal x hx hnot
+
+  have htendsto :
+      Filter.Tendsto
+        (slope theta x)
+        (nhdsWithin x ({x}ᶜ))
+        (nhds (-(x / 2) * theta x ^ 3)) :=
+    hderiv.tendsto_slope
+
+  have hneighborhood :
+      Set.Iio (0 : ℝ) ∈
+        nhds (-(x / 2) * theta x ^ 3) :=
+    isOpen_Iio.mem_nhds hneg
+
+  exact htendsto.eventually hneighborhood
+
+/-!
+------------------------------------------------------------
+C2-D.5:
+Combined Second-Order Bad-Point Structure
+------------------------------------------------------------
+-/
+
+/--
+  A hypothetical second-order
+  bad point satisfies:
+
+  1. The exact first derivative
+     identity.
+
+  2. Strict negativity of the
+     first derivative.
+
+  3. Eventual negativity of
+     nearby difference quotients.
+-/
+theorem laneEmdenN3LocalODE_second_bad_point_local_structure
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hnot :
+      ¬ DifferentiableAt ℝ
+        (deriv theta) x) :
+
+    HasDerivAt
+        theta
+        (-(x / 2) * theta x ^ 3)
+        x ∧
+      deriv theta x < 0 ∧
+      (∀ᶠ y : ℝ in nhdsWithin x ({x}ᶜ),
+        slope theta x y < 0) := by
+
+  refine ⟨?_, ?_, ?_⟩
+
+  · exact
+      laneEmdenN3LocalODE_first_hasDerivAt_at_second_bad_point
+        theta hlocal x hx hnot
+
+  · exact
+      (laneEmdenN3LocalODE_second_bad_point_constraint
+        theta hlocal x hx hnot).2
+
+  · exact
+      laneEmdenN3LocalODE_second_bad_point_eventually_slope_neg
+        theta hlocal x hx hnot
+
+/-!
+------------------------------------------------------------
+C2-D.6:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3LocalODE_deriv_continuous_of_source_ne
+
+#check laneEmdenN3LocalODE_first_hasDerivAt_at_second_bad_point
+
+#check laneEmdenN3LocalODE_first_deriv_neg_at_second_bad_point
+
+#check laneEmdenN3LocalODE_second_bad_point_eventually_slope_neg
+
+#check laneEmdenN3LocalODE_second_bad_point_local_structure
+
+#print axioms
+  laneEmdenN3LocalODE_second_bad_point_local_structure
+
+/-!
+============================================================
+C2-D: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Continuity of deriv theta
+  at nonzero-source points.
+
+  Actual first derivative
+  certificate at hypothetical
+  second-order bad points.
+
+  Strictly negative first
+  derivative at those points.
+
+  Eventually negative
+  difference quotients.
+
+IMPORTANT LIMITATION:
+
+  These results do not establish
+  continuity of deriv theta
+  at zero-source points.
+
+  They do not eliminate
+  second-order bad points.
+
+  Unconditional second-order
+  regularity remains open.
+
+NEXT:
+
+  C2-E:
+  Investigate continuity of
+  deriv theta at zero-source
+  exceptional points.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
