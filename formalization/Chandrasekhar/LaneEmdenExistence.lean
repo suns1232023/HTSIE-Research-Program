@@ -48926,5 +48926,310 @@ NEXT:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Weak ODE Predicate Regularity Sufficiency
+
+C2-C:
+Zero-Source Geometry and Regularity Regions
+============================================================
+
+Purpose:
+
+Derive an exact first-derivative
+identity at zero-source points.
+
+Establish second-order regularity
+where the first derivative is
+nonnegative.
+
+Further constrain hypothetical
+second-order bad points.
+
+Reuse C1, C2-A and C2-B.
+
+No additional regularity assumptions.
+
+No new axioms.
+
+No sorry.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+C2-C.1:
+Exact First Derivative at Zero-Source Points
+------------------------------------------------------------
+-/
+
+/--
+  At a positive zero-source point,
+  the first derivative value equals
+  minus x/2 times theta cubed.
+-/
+theorem laneEmdenN3LocalODE_deriv_eq_of_source_zero
+    (theta : ℝ → ℝ)
+    (x : ℝ)
+    (hx : 0 < x)
+    (hsource :
+      (2 / x) * deriv theta x +
+        theta x ^ 3 = 0) :
+
+    deriv theta x =
+      -(x / 2) * theta x ^ 3 := by
+
+  have hx0 : x ≠ 0 := ne_of_gt hx
+
+  apply (eq_div_iff (by norm_num : (2 : ℝ) ≠ 0)).mpr
+
+  have hmul :
+      2 * deriv theta x +
+        x * theta x ^ 3 = 0 := by
+
+    apply (eq_div_iff hx0).mp at hsource
+
+    convert hsource using 1 <;> field_simp
+
+  linarith
+
+/-!
+------------------------------------------------------------
+C2-C.2:
+Nonnegative First Derivative Gives Positive Source
+------------------------------------------------------------
+-/
+
+/--
+  If the first derivative value
+  is nonnegative, the ODE source
+  is strictly positive.
+-/
+theorem laneEmdenN3LocalODE_source_pos_of_deriv_nonneg
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hderiv :
+      0 ≤ deriv theta x) :
+
+    0 <
+      (2 / x) * deriv theta x +
+        theta x ^ 3 := by
+
+  have htheta :
+      0 < theta x :=
+    laneEmdenN3LocalODE_theta_pos_interior
+      theta hlocal x hx
+
+  have hcube :
+      0 < theta x ^ 3 :=
+    pow_pos htheta 3
+
+  have hcoeff :
+      0 < (2 / x : ℝ) :=
+    laneEmdenN3_positive_radial_coefficient
+      x hx.1
+
+  have hproduct :
+      0 ≤ (2 / x) * deriv theta x :=
+    mul_nonneg (le_of_lt hcoeff) hderiv
+
+  linarith
+
+/-!
+------------------------------------------------------------
+C2-C.3:
+Second-Order Regularity at Nonnegative First Derivative
+------------------------------------------------------------
+-/
+
+/--
+  Every positive interior point
+  with nonnegative first derivative
+  has actual second-order
+  differentiability.
+-/
+theorem laneEmdenN3LocalODE_second_differentiable_of_deriv_nonneg
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hderiv :
+      0 ≤ deriv theta x) :
+
+    DifferentiableAt ℝ
+      (deriv theta) x := by
+
+  have hsource_pos :
+      0 <
+        (2 / x) * deriv theta x +
+          theta x ^ 3 :=
+    laneEmdenN3LocalODE_source_pos_of_deriv_nonneg
+      theta hlocal x hx hderiv
+
+  have hsource_ne :
+      (2 / x) * deriv theta x +
+        theta x ^ 3 ≠ 0 :=
+    ne_of_gt hsource_pos
+
+  exact
+    laneEmdenN3LocalODE_second_differentiable_of_source_ne
+      theta hlocal x hx hsource_ne
+
+/-!
+------------------------------------------------------------
+C2-C.4:
+Exact Constraint at a Second-Order Bad Point
+------------------------------------------------------------
+-/
+
+/--
+  A hypothetical second-order
+  bad point satisfies the exact
+  zero-source derivative identity.
+-/
+theorem laneEmdenN3LocalODE_second_bad_point_deriv_eq
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hnot :
+      ¬ DifferentiableAt ℝ
+        (deriv theta) x) :
+
+    deriv theta x =
+      -(x / 2) * theta x ^ 3 := by
+
+  have hsource :
+      (2 / x) * deriv theta x +
+        theta x ^ 3 = 0 :=
+    laneEmdenN3LocalODE_source_zero_of_second_not_differentiable
+      theta hlocal x hx hnot
+
+  exact
+    laneEmdenN3LocalODE_deriv_eq_of_source_zero
+      theta x hx.1 hsource
+
+/-!
+------------------------------------------------------------
+C2-C.5:
+Combined Exceptional-Point Structure
+------------------------------------------------------------
+-/
+
+/--
+  At every hypothetical
+  second-order bad point:
+
+  1. theta is differentiable.
+  2. The first derivative is negative.
+  3. The exact zero-source
+     derivative identity holds.
+-/
+theorem laneEmdenN3LocalODE_second_bad_point_structure
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hnot :
+      ¬ DifferentiableAt ℝ
+        (deriv theta) x) :
+
+    DifferentiableAt ℝ theta x ∧
+    deriv theta x < 0 ∧
+    deriv theta x =
+      -(x / 2) * theta x ^ 3 := by
+
+  constructor
+
+  · exact
+      laneEmdenN3LocalODE_positive_differentiable
+        theta hlocal x hx
+
+  constructor
+
+  · exact
+      (laneEmdenN3LocalODE_second_bad_point_constraint
+        theta hlocal x hx hnot).2
+
+  · exact
+      laneEmdenN3LocalODE_second_bad_point_deriv_eq
+        theta hlocal x hx hnot
+
+/-!
+------------------------------------------------------------
+C2-C.6:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3LocalODE_deriv_eq_of_source_zero
+
+#check laneEmdenN3LocalODE_source_pos_of_deriv_nonneg
+
+#check laneEmdenN3LocalODE_second_differentiable_of_deriv_nonneg
+
+#check laneEmdenN3LocalODE_second_bad_point_deriv_eq
+
+#check laneEmdenN3LocalODE_second_bad_point_structure
+
+#print axioms
+  laneEmdenN3LocalODE_second_bad_point_structure
+
+/-!
+============================================================
+C2-C: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Exact derivative identity
+  at zero-source points.
+
+  Positive source wherever
+  the first derivative is
+  nonnegative.
+
+  Actual second-order
+  differentiability at all
+  such points.
+
+  Exact constraints on
+  hypothetical second-order
+  bad points.
+
+IMPORTANT LIMITATION:
+
+  Negative first derivative
+  does not imply failure of
+  second-order differentiability.
+
+  Zero-source points have not
+  been eliminated.
+
+  Unconditional second-order
+  regularity remains open.
+
+NEXT:
+
+  C2-D:
+  Investigate the continuity
+  and local behavior of
+  the first derivative near
+  zero-source points.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
