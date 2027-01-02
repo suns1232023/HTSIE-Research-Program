@@ -49777,5 +49777,344 @@ NEXT:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Weak ODE Predicate Regularity Sufficiency
+
+C2-G:
+Local Zero-Source Regularity
+and Exceptional Boundary Points
+============================================================
+
+Purpose:
+
+Localize the zero-source
+regularity theorem.
+
+Prove second-order regularity
+at interior points of the
+zero-source set.
+
+Show that hypothetical
+second-order bad points
+belong to the frontier
+of the zero-source set.
+
+No additional assumptions
+on the original ODE predicate.
+
+No new axioms.
+
+No sorry.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+C2-G.1:
+Local Zero-Source Regularity
+------------------------------------------------------------
+-/
+
+/--
+  If the zero-source identity
+  holds eventually near a positive
+  interior point, then deriv theta
+  is differentiable at that point.
+
+  Unlike C2-F, no global
+  zero-source identity is required.
+-/
+theorem laneEmdenN3LocalODE_second_differentiable_of_local_zeroSource
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hzero :
+      ∀ᶠ y : ℝ in nhds x,
+        (2 / y) * deriv theta y +
+          theta y ^ 3 = 0) :
+
+    DifferentiableAt ℝ (deriv theta) x := by
+
+  have hfirst :
+      DifferentiableAt ℝ theta x :=
+    laneEmdenN3LocalODE_positive_differentiable
+      theta hlocal x hx
+
+  have hexpr :
+      DifferentiableAt ℝ
+        (fun y : ℝ =>
+          -(y / 2) * theta y ^ 3)
+        x :=
+    laneEmdenN3_zeroSourceExpression_differentiableAt
+      theta x hfirst
+
+  have hpositive :
+      Set.Ioi (0 : ℝ) ∈ nhds x :=
+    isOpen_Ioi.mem_nhds hx.1
+
+  have heq :
+      deriv theta =ᶠ[nhds x]
+        (fun y : ℝ =>
+          -(y / 2) * theta y ^ 3) := by
+
+    filter_upwards [hzero, hpositive] with y hyzero hypos
+
+    exact
+      laneEmdenN3LocalODE_deriv_eq_of_source_zero
+        theta y hypos hyzero
+
+  exact
+    hexpr.congr_of_eventuallyEq heq.symm
+
+/-!
+------------------------------------------------------------
+C2-G.2:
+Interior Zero-Source Points Are Regular
+------------------------------------------------------------
+-/
+
+/--
+  Every interior point of the
+  zero-source set has actual
+  second-order differentiability.
+-/
+theorem laneEmdenN3LocalODE_second_differentiable_of_zeroSource_interior
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.interior
+        (laneEmdenN3ZeroSourceSet theta)) :
+
+    DifferentiableAt ℝ (deriv theta) x := by
+
+  have hsubset :
+      Set.interior
+          (laneEmdenN3ZeroSourceSet theta) ⊆
+        laneEmdenN3ZeroSourceSet theta :=
+    Set.interior_subset
+
+  have hxzero :
+      x ∈ laneEmdenN3ZeroSourceSet theta :=
+    hsubset hx
+
+  have hinterior :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius :=
+    hxzero.1
+
+  have hnhds :
+      Set.interior
+          (laneEmdenN3ZeroSourceSet theta) ∈ nhds x :=
+    Set.isOpen_interior.mem_nhds hx
+
+  have hzero :
+      ∀ᶠ y : ℝ in nhds x,
+        (2 / y) * deriv theta y +
+          theta y ^ 3 = 0 := by
+
+    filter_upwards [hnhds] with y hy
+
+    have hyzero :
+        y ∈ laneEmdenN3ZeroSourceSet theta :=
+      Set.interior_subset hy
+
+    exact hyzero.2
+
+  exact
+    laneEmdenN3LocalODE_second_differentiable_of_local_zeroSource
+      theta hlocal x hinterior hzero
+
+/-!
+------------------------------------------------------------
+C2-G.3:
+Bad Points Cannot Be Interior Zero-Source Points
+------------------------------------------------------------
+-/
+
+/--
+  A hypothetical second-order
+  bad point cannot belong to
+  the interior of the
+  zero-source set.
+-/
+theorem laneEmdenN3LocalODE_second_bad_point_not_zeroSource_interior
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ laneEmdenN3SecondBadPointSet theta) :
+
+    x ∉ Set.interior
+      (laneEmdenN3ZeroSourceSet theta) := by
+
+  intro hxin
+
+  have hdiff :
+      DifferentiableAt ℝ (deriv theta) x :=
+    laneEmdenN3LocalODE_second_differentiable_of_zeroSource_interior
+      theta hlocal x hxin
+
+  exact hx.2 hdiff
+
+/-!
+------------------------------------------------------------
+C2-G.4:
+Bad Points Lie on the Zero-Source Frontier
+------------------------------------------------------------
+-/
+
+/--
+  Every hypothetical second-order
+  bad point belongs to the
+  frontier of the zero-source set.
+
+  This is a necessary condition,
+  not an existence statement.
+-/
+theorem laneEmdenN3LocalODE_secondBadPointSet_subset_zeroSource_frontier
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    laneEmdenN3SecondBadPointSet theta ⊆
+      Set.frontier
+        (laneEmdenN3ZeroSourceSet theta) := by
+
+  intro x hx
+
+  have hxzero :
+      x ∈ laneEmdenN3ZeroSourceSet theta :=
+    laneEmdenN3LocalODE_secondBadPointSet_subset_zeroSource
+      theta hlocal hx
+
+  have hxclosure :
+      x ∈ Set.closure
+        (laneEmdenN3ZeroSourceSet theta) :=
+    Set.subset_closure hxzero
+
+  have hxnot :
+      x ∉ Set.interior
+        (laneEmdenN3ZeroSourceSet theta) :=
+    laneEmdenN3LocalODE_second_bad_point_not_zeroSource_interior
+      theta hlocal x hx
+
+  rw [Set.frontier]
+
+  exact ⟨hxclosure, hxnot⟩
+
+/-!
+------------------------------------------------------------
+C2-G.5:
+Combined Exceptional-Point Geometry
+------------------------------------------------------------
+-/
+
+/--
+  A hypothetical second-order
+  bad point:
+
+  1. Belongs to the zero-source set.
+
+  2. Does not belong to its interior.
+
+  3. Belongs to its frontier.
+-/
+theorem laneEmdenN3LocalODE_second_bad_point_boundary_structure
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ laneEmdenN3SecondBadPointSet theta) :
+
+    x ∈ laneEmdenN3ZeroSourceSet theta ∧
+    x ∉ Set.interior
+      (laneEmdenN3ZeroSourceSet theta) ∧
+    x ∈ Set.frontier
+      (laneEmdenN3ZeroSourceSet theta) := by
+
+  refine ⟨?_, ?_, ?_⟩
+
+  · exact
+      laneEmdenN3LocalODE_secondBadPointSet_subset_zeroSource
+        theta hlocal hx
+
+  · exact
+      laneEmdenN3LocalODE_second_bad_point_not_zeroSource_interior
+        theta hlocal x hx
+
+  · exact
+      laneEmdenN3LocalODE_secondBadPointSet_subset_zeroSource_frontier
+        theta hlocal hx
+
+/-!
+------------------------------------------------------------
+C2-G.6:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3LocalODE_second_differentiable_of_local_zeroSource
+
+#check laneEmdenN3LocalODE_second_differentiable_of_zeroSource_interior
+
+#check laneEmdenN3LocalODE_second_bad_point_not_zeroSource_interior
+
+#check laneEmdenN3LocalODE_secondBadPointSet_subset_zeroSource_frontier
+
+#check laneEmdenN3LocalODE_second_bad_point_boundary_structure
+
+#print axioms
+  laneEmdenN3LocalODE_secondBadPointSet_subset_zeroSource_frontier
+
+/-!
+============================================================
+C2-G: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Local zero-source identity
+  implies second-order
+  differentiability.
+
+  Interior zero-source points
+  are second-order regular.
+
+  Hypothetical second-order
+  bad points cannot be
+  interior zero-source points.
+
+  All hypothetical bad points
+  lie on the zero-source frontier.
+
+IMPORTANT LIMITATION:
+
+  The frontier has not been
+  shown to be empty.
+
+  A frontier point need not
+  be a bad point.
+
+  Unconditional second-order
+  regularity remains open.
+
+NEXT:
+
+  C2-H:
+  Investigate continuity and
+  derivative behavior at
+  zero-source frontier points.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
