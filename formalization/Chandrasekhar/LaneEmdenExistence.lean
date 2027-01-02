@@ -50116,5 +50116,269 @@ NEXT:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Weak ODE Predicate Regularity Sufficiency
+
+C2-H:
+Nonzero-Source Points Near
+Hypothetical Second-Order Bad Points
+============================================================
+
+Purpose:
+
+Show that a hypothetical
+second-order bad point cannot
+have a neighborhood on which
+the ODE source vanishes
+identically.
+
+Consequently, every neighborhood
+of such a point contains a
+nonzero-source point.
+
+Reuse C2-G local zero-source
+regularity.
+
+No additional assumptions.
+
+No new axioms.
+
+No sorry.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+C2-H.1:
+Source Cannot Vanish Eventually
+at a Second-Order Bad Point
+------------------------------------------------------------
+-/
+
+/--
+  At a hypothetical second-order
+  bad point, the ODE source cannot
+  vanish throughout a neighborhood.
+
+  Otherwise C2-G would imply
+  actual second-order
+  differentiability.
+-/
+theorem laneEmdenN3LocalODE_second_bad_point_not_eventually_source_zero
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hnot :
+      ¬ DifferentiableAt ℝ
+        (deriv theta) x) :
+
+    ¬ (∀ᶠ y : ℝ in nhds x,
+        (2 / y) * deriv theta y +
+          theta y ^ 3 = 0) := by
+
+  intro hzero
+
+  have hdiff :
+      DifferentiableAt ℝ
+        (deriv theta) x :=
+    laneEmdenN3LocalODE_second_differentiable_of_local_zeroSource
+      theta hlocal x hx hzero
+
+  exact hnot hdiff
+
+/-!
+------------------------------------------------------------
+C2-H.2:
+Every Neighborhood Contains
+a Nonzero-Source Point
+------------------------------------------------------------
+-/
+
+/--
+  Every neighborhood of a
+  hypothetical second-order
+  bad point contains a point
+  where the ODE source is nonzero.
+
+  This is an explicit
+  neighborhood formulation of
+  the remaining boundary
+  phenomenon.
+-/
+theorem laneEmdenN3LocalODE_second_bad_point_nearby_source_ne
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hnot :
+      ¬ DifferentiableAt ℝ
+        (deriv theta) x) :
+
+    ∀ U : Set ℝ,
+      U ∈ nhds x →
+        ∃ y ∈ U,
+          (2 / y) * deriv theta y +
+            theta y ^ 3 ≠ 0 := by
+
+  intro U hU
+
+  by_contra hnone
+
+  have hzeroOn :
+      ∀ y ∈ U,
+        (2 / y) * deriv theta y +
+          theta y ^ 3 = 0 := by
+
+    intro y hy
+
+    by_contra hne
+
+    exact hnone ⟨y, hy, hne⟩
+
+  have hzero :
+      ∀ᶠ y : ℝ in nhds x,
+        (2 / y) * deriv theta y +
+          theta y ^ 3 = 0 := by
+
+    filter_upwards [hU] with y hy
+
+    exact hzeroOn y hy
+
+  exact
+    laneEmdenN3LocalODE_second_bad_point_not_eventually_source_zero
+      theta hlocal x hx hnot hzero
+
+/-!
+------------------------------------------------------------
+C2-H.3:
+Nearby Nonzero-Source Points
+Are Second-Order Regular
+------------------------------------------------------------
+-/
+
+/--
+  Every neighborhood of a
+  hypothetical second-order
+  bad point contains a point
+  at which deriv theta is
+  differentiable.
+
+  The selected point also has
+  nonzero ODE source.
+
+  We restrict the neighborhood
+  to the positive interior.
+-/
+theorem laneEmdenN3LocalODE_second_bad_point_nearby_regular
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (x : ℝ)
+    (hx :
+      x ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hnot :
+      ¬ DifferentiableAt ℝ
+        (deriv theta) x) :
+
+    ∀ U : Set ℝ,
+      U ∈ nhds x →
+        ∃ y ∈ U,
+          y ∈ Set.Ioo 0 laneEmdenN3Radius ∧
+          DifferentiableAt ℝ
+            (deriv theta) y := by
+
+  intro U hU
+
+  have hopen :
+      Set.Ioo 0 laneEmdenN3Radius ∈ nhds x :=
+    (isOpen_Ioo).mem_nhds hx
+
+  have hinter :
+      U ∩ Set.Ioo 0 laneEmdenN3Radius ∈ nhds x :=
+    Filter.inter_mem hU hopen
+
+  obtain ⟨y, hy, hsource⟩ :=
+    laneEmdenN3LocalODE_second_bad_point_nearby_source_ne
+      theta hlocal x hx hnot
+      (U ∩ Set.Ioo 0 laneEmdenN3Radius)
+      hinter
+
+  have hyU : y ∈ U := hy.1
+
+  have hyInterior :
+      y ∈ Set.Ioo 0 laneEmdenN3Radius :=
+    hy.2
+
+  have hdiff :
+      DifferentiableAt ℝ
+        (deriv theta) y :=
+    laneEmdenN3LocalODE_second_differentiable_of_source_ne
+      theta hlocal y hyInterior hsource
+
+  exact ⟨y, hyU, hyInterior, hdiff⟩
+
+/-!
+------------------------------------------------------------
+C2-H.4:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3LocalODE_second_bad_point_not_eventually_source_zero
+
+#check laneEmdenN3LocalODE_second_bad_point_nearby_source_ne
+
+#check laneEmdenN3LocalODE_second_bad_point_nearby_regular
+
+#print axioms
+  laneEmdenN3LocalODE_second_bad_point_nearby_regular
+
+/-!
+============================================================
+C2-H: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  The source cannot vanish
+  throughout a neighborhood
+  of a hypothetical bad point.
+
+  Every neighborhood contains
+  a nonzero-source point.
+
+  Every neighborhood contains
+  a second-order regular point.
+
+IMPORTANT LIMITATION:
+
+  Nearby regular points do not
+  imply differentiability at
+  the center point.
+
+  Continuity of deriv theta
+  at hypothetical bad points
+  remains unproved.
+
+  Unconditional C2 remains open.
+
+NEXT:
+
+  C2-I:
+  Investigate whether the ODE
+  and first-order regularity
+  constrain the derivative
+  values approaching bad points.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
