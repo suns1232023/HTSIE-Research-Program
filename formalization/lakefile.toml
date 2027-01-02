@@ -65,3 +65,12 @@ globs = ["Applications.+"]
 name = "Measures"
 srcDir = "."
 globs = ["Measures.DFFI", "Measures.EDI"]
+
+# ============================================================
+# Chandrasekhar / Lane-Emden
+# ============================================================
+
+[[lean_lib]]
+name = "Chandrasekhar"
+srcDir = "."
+globs = ["Chandrasekhar.Math", "Chandrasekhar.LaneEmdenODE"]
