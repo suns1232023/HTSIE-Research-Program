@@ -49561,5 +49561,221 @@ NEXT:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Weak ODE Predicate Regularity Sufficiency
+
+C2-F:
+Second-Order Regularity under
+a Zero-Source Identity
+============================================================
+
+Purpose:
+
+Show that a zero-source identity
+holding throughout the positive
+interior determines deriv theta
+by an explicitly differentiable
+expression.
+
+This establishes a conditional
+second-order regularity theorem.
+
+No sorry.
+
+No new axioms.
+
+No changes to earlier proofs.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+C2-F.1:
+Differentiability of the Zero-Source Expression
+------------------------------------------------------------
+-/
+
+/--
+  The expression
+
+    -(x / 2) * theta(x)^3
+
+  is differentiable wherever
+  theta is differentiable.
+-/
+theorem laneEmdenN3_zeroSourceExpression_differentiableAt
+    (theta : ℝ → ℝ)
+    (x : ℝ)
+    (hfirst :
+      DifferentiableAt ℝ theta x) :
+
+    DifferentiableAt ℝ
+      (fun y : ℝ =>
+        -(y / 2) * theta y ^ 3)
+      x := by
+
+  fun_prop
+
+/-!
+------------------------------------------------------------
+C2-F.2:
+Global Zero-Source Identity
+------------------------------------------------------------
+-/
+
+/--
+  If the zero-source relation
+  holds at every positive point,
+  deriv theta agrees there with
+  an explicit expression.
+-/
+theorem laneEmdenN3_deriv_eq_zeroSourceExpression
+    (theta : ℝ → ℝ)
+    (hzero :
+      ∀ x : ℝ,
+        0 < x →
+          (2 / x) * deriv theta x +
+            theta x ^ 3 = 0)
+    (x : ℝ)
+    (hx : 0 < x) :
+
+    deriv theta x =
+      -(x / 2) * theta x ^ 3 := by
+
+  exact
+    laneEmdenN3LocalODE_deriv_eq_of_source_zero
+      theta x hx (hzero x hx)
+
+/-!
+------------------------------------------------------------
+C2-F.3:
+Second-Order Regularity under Global Zero Source
+------------------------------------------------------------
+-/
+
+/--
+  If the zero-source identity
+  holds at every positive point,
+  the first derivative is
+  differentiable throughout
+  the positive interior.
+
+  This is conditional on hzero.
+-/
+theorem laneEmdenN3LocalODE_second_differentiable_of_global_zeroSource
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (hzero :
+      ∀ x : ℝ,
+        0 < x →
+          (2 / x) * deriv theta x +
+            theta x ^ 3 = 0) :
+
+    ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+      DifferentiableAt ℝ (deriv theta) x := by
+
+  intro x hx
+
+  have hfirst :
+      DifferentiableAt ℝ theta x :=
+    laneEmdenN3LocalODE_positive_differentiable
+      theta hlocal x hx
+
+  have hexpr :
+      DifferentiableAt ℝ
+        (fun y : ℝ =>
+          -(y / 2) * theta y ^ 3)
+        x :=
+    laneEmdenN3_zeroSourceExpression_differentiableAt
+      theta x hfirst
+
+  have heq :
+      ∀ y ∈ Set.Ioi 0,
+        deriv theta y =
+          -(y / 2) * theta y ^ 3 := by
+
+    intro y hy
+
+    exact
+      laneEmdenN3_deriv_eq_zeroSourceExpression
+        theta hzero y hy
+
+  have hopen :
+      Set.Ioi (0 : ℝ) ∈ nhds x :=
+    isOpen_Ioi.mem_nhds hx.1
+
+  have hlocalEq :
+      deriv theta =ᶠ[nhds x]
+        (fun y : ℝ =>
+          -(y / 2) * theta y ^ 3) := by
+
+    filter_upwards [hopen] with y hy
+
+    exact heq y hy
+
+  exact
+    hexpr.congr_of_eventuallyEq
+      hlocalEq.symm
+
+/-!
+------------------------------------------------------------
+C2-F.4:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3_zeroSourceExpression_differentiableAt
+
+#check laneEmdenN3_deriv_eq_zeroSourceExpression
+
+#check laneEmdenN3LocalODE_second_differentiable_of_global_zeroSource
+
+#print axioms
+  laneEmdenN3LocalODE_second_differentiable_of_global_zeroSource
+
+/-!
+============================================================
+C2-F: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Differentiability of the
+  zero-source expression.
+
+  Explicit derivative identity
+  under a global zero-source
+  assumption.
+
+  Conditional second-order
+  differentiability.
+
+IMPORTANT LIMITATION:
+
+  The global zero-source
+  assumption is stronger than
+  the original ODE predicate.
+
+  It has not been established
+  for arbitrary local solutions.
+
+  This theorem does not yet
+  prove unconditional C2.
+
+NEXT:
+
+  Localize the zero-source
+  identity to neighborhoods.
+
+  Investigate boundary points
+  between zero-source and
+  nonzero-source regions.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
