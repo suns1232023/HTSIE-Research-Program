@@ -50380,5 +50380,176 @@ NEXT:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+Weak ODE Predicate Regularity Sufficiency
+
+C2-I:
+Darboux Property of the First Derivative
+============================================================
+
+Purpose:
+
+Use the completed C1 theorem
+to establish the intermediate
+value property of deriv theta.
+
+No continuity of deriv theta
+is assumed.
+
+No additional regularity
+assumptions.
+
+No new axioms.
+
+No sorry.
+
+Status: FORMAL_PENDING_CI
+-/
+
+/-!
+------------------------------------------------------------
+C2-I.1:
+Derivative Image Is Convex
+------------------------------------------------------------
+-/
+
+/--
+  The first derivative of a weak
+  local Lane-Emden solution has
+  the intermediate value property
+  throughout the positive interior.
+
+  This follows from C1 and
+  Darboux's theorem.
+-/
+theorem laneEmdenN3LocalODE_deriv_image_convex
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta) :
+
+    Convex ℝ
+      ((deriv theta) ''
+        Set.Ioo 0 laneEmdenN3Radius) := by
+
+  have hfirst :
+      ∀ x ∈ Set.Ioo 0 laneEmdenN3Radius,
+        DifferentiableAt ℝ theta x :=
+    laneEmdenN3LocalODE_positive_differentiable
+      theta hlocal
+
+  exact
+    (convex_Ioo 0 laneEmdenN3Radius).image_deriv
+      hfirst
+
+/-!
+------------------------------------------------------------
+C2-I.2:
+Intermediate Derivative Values
+------------------------------------------------------------
+-/
+
+/--
+  Every value between two
+  attained derivative values
+  is also attained somewhere
+  in the positive interior.
+-/
+theorem laneEmdenN3LocalODE_deriv_intermediate_value
+    (theta : ℝ → ℝ)
+    (hlocal :
+      IsLaneEmdenN3LocalODESolution theta)
+    (a b t : ℝ)
+    (ha :
+      a ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (hb :
+      b ∈ Set.Ioo 0 laneEmdenN3Radius)
+    (ht0 : 0 ≤ t)
+    (ht1 : t ≤ 1) :
+
+    ∃ c ∈ Set.Ioo 0 laneEmdenN3Radius,
+      deriv theta c =
+        (1 - t) * deriv theta a +
+          t * deriv theta b := by
+
+  have hconv :
+      Convex ℝ
+        ((deriv theta) ''
+          Set.Ioo 0 laneEmdenN3Radius) :=
+    laneEmdenN3LocalODE_deriv_image_convex
+      theta hlocal
+
+  have hmemA :
+      deriv theta a ∈
+        (deriv theta) ''
+          Set.Ioo 0 laneEmdenN3Radius :=
+    ⟨a, ha, rfl⟩
+
+  have hmemB :
+      deriv theta b ∈
+        (deriv theta) ''
+          Set.Ioo 0 laneEmdenN3Radius :=
+    ⟨b, hb, rfl⟩
+
+  have hmem :=
+    hconv hmemA hmemB
+      (sub_nonneg.mpr ht1)
+      ht0
+      (by ring)
+
+  rcases hmem with ⟨c, hc, hvalue⟩
+
+  exact ⟨c, hc, hvalue⟩
+
+/-!
+------------------------------------------------------------
+C2-I.3:
+Evidence Audit
+------------------------------------------------------------
+-/
+
+#check laneEmdenN3LocalODE_positive_differentiable
+
+#check Convex.image_deriv
+
+#check laneEmdenN3LocalODE_deriv_image_convex
+
+#check laneEmdenN3LocalODE_deriv_intermediate_value
+
+#print axioms
+  laneEmdenN3LocalODE_deriv_intermediate_value
+
+/-!
+============================================================
+C2-I: Evidence Summary
+============================================================
+
+FORMAL_PENDING_CI:
+
+  Convexity of the derivative image.
+
+  Intermediate value property
+  of the first derivative.
+
+IMPORTANT LIMITATION:
+
+  Darboux's theorem does not
+  imply continuity of deriv theta.
+
+  Zero-source frontier points
+  have not been eliminated.
+
+  Unconditional C2 remains open.
+
+NEXT:
+
+  Analyze whether the Darboux
+  property and ODE source
+  constraints can exclude
+  second-order bad points.
+
+No sorry or additional axioms.
+-/
    
 end Chandrasekhar.LaneEmdenExistence
