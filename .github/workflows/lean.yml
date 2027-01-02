@@ -143,18 +143,14 @@ jobs:
             echo '::warning::Mathlib cache unavailable; continuing to full build.'
           fi
 
-      - name: Build Lane-Emden imports
-        working-directory: formalization
-        run: |
-          lake build Chandrasekhar.LaneEmdenODE
-
       - name: Verify Lane-Emden formalization
         working-directory: formalization
         run: |
-          echo "Checking Lane-Emden target module"
+          set -e
 
-          lake env lean \
-            Chandrasekhar/LaneEmdenExistence.lean
+          echo "Building Lane-Emden target module and dependencies"
+
+          lake build Chandrasekhar.LaneEmdenExistence
 
           echo "Lane-Emden target module verified"
 

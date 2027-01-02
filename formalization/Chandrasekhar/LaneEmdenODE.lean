@@ -495,14 +495,14 @@ or establish existence of a solution.
   Integrand appearing in the n=3
   Lane-Emden flux integral.
 
-  f(s) = s^2 * theta(s)^3
+  f(s) = s^2 * theta(s)^(3 : ℝ)
 
   [FORMAL_DEF]
 -/
 def laneEmdenN3Integrand
     (theta : ℝ → ℝ)
     (s : ℝ) : ℝ :=
-  s ^ 2 * (theta s) ^ 3
+  s ^ 2 * (theta s) ^ (3 : ℝ)
 
 /--
   Integral of the n=3 Lane-Emden source term.
@@ -741,7 +741,7 @@ theorem laneEmdenN3Flux_deriv
         (2 * xi) xi by
         convert (hasDerivAt_id xi).pow 2 using 1 <;> ring)
       (hderiv2.hasDerivAt)).deriv
-    using 1 <;> ring
+    using 1 <;> ring_nf
 
     /--
   The n=3 Lane-Emden ODE implies the
@@ -779,9 +779,6 @@ theorem laneEmdenN3Flux_deriv_eq
   rw [hflux]
 
   unfold laneEmdenN3Integrand
-
-  -- Convert the real exponent 3 to a natural power.
-  norm_num only [Real.rpow_ofNat] at hode
 
   linarith
 
@@ -927,6 +924,7 @@ regularity assumptions.
 theorem laneEmdenN3Flux_integral_identity
     (theta : ℝ → ℝ)
     (xi : ℝ)
+    (hxi : 0 ≤ xi)
 
     (hFTC :
       (∫ s in (0 : ℝ)..xi,
@@ -954,11 +952,11 @@ theorem laneEmdenN3Flux_integral_identity
       ∫ s in (0 : ℝ)..xi,
         -laneEmdenN3Integrand theta s := by
 
-    apply intervalIntegral.integral_congr
+    refine intervalIntegral.integral_congr_Ioo_of_le hxi ?_
 
     intro s hs
 
-    exact hderiv s hs.1 hs.2
+    exact hderiv s hs.1.le hs.2.le
 
   rw [hint] at hFTC
 
@@ -1071,7 +1069,7 @@ theorem laneEmdenN3Flux_FTC
 
   have hFTC :=
     intervalIntegral.integral_deriv_of_contDiffOn_Icc
-      hcont
+      hcont hxi
 
   simpa using hFTC
 
@@ -1117,7 +1115,7 @@ theorem laneEmdenN3Flux_integral_from_C1
 
   exact
     laneEmdenN3Flux_integral_identity
-      theta xi hFTC hderiv
+      theta xi (le_of_lt hxi) hFTC hderiv
 
 /-!
 ============================================================
@@ -1284,7 +1282,7 @@ theorem laneEmdenN3_ode_flux_integral
       ∫ s in (0 : ℝ)..xi,
         -laneEmdenN3Integrand theta s := by
 
-    apply intervalIntegral.integral_congr
+    refine intervalIntegral.integral_congr_Ioo_of_le (le_of_lt hxi) ?_
 
     intro s hs
 
@@ -1410,7 +1408,9 @@ def LaneEmdenN3IntegralBridgeRegularOn
     0 < xi →
     xi < r →
     ContinuousAt
-      (laneEmdenN3Integrand theta) xi) ∧
+        (laneEmdenN3Integrand theta) xi ∧
+      IntervalIntegrable
+        (laneEmdenN3Integrand theta) volume 0 xi) ∧
 
   (∀ xi : ℝ,
     0 < xi →
@@ -1437,6 +1437,12 @@ Section 12.2: Derivative of the Integral
 theorem laneEmdenN3FluxIntegral_deriv
     (theta : ℝ → ℝ)
     (xi : ℝ)
+    (hint :
+      IntervalIntegrable
+        (laneEmdenN3Integrand theta) volume 0 xi)
+    (hmeas :
+      StronglyMeasurableAtFilter
+        (laneEmdenN3Integrand theta) (𝓝 xi))
     (hcont :
       ContinuousAt
         (laneEmdenN3Integrand theta) xi) :
@@ -1449,7 +1455,7 @@ theorem laneEmdenN3FluxIntegral_deriv
   exact
     intervalIntegral.deriv_integral_right
       (a := (0 : ℝ))
-      hcont
+      hint hmeas hcont
 
 /-!
 ------------------------------------------------------------
@@ -1505,10 +1511,25 @@ theorem laneEmdenN3_integral_flux_deriv
 
   rw [Filter.EventuallyEq.deriv_eq hEventual]
 
-  rw [deriv_neg]
+  rw [deriv.neg]
+
+  have hmeas :
+      StronglyMeasurableAtFilter
+        (laneEmdenN3Integrand theta) (𝓝 xi) := by
+    exact
+      (ContinuousAt.stronglyMeasurableAtFilter
+        (s := Set.Ioo (0 : ℝ) r)
+        isOpen_Ioo
+        (by
+          intro y hy
+          exact (hreg.1 y hy.1 hy.2).1))
+        xi ⟨hxi, hxir⟩
 
   rw [laneEmdenN3FluxIntegral_deriv
-    theta xi (hreg.1 xi hxi hxir)]
+    theta xi
+    (hreg.1 xi hxi hxir).2
+    hmeas
+    (hreg.1 xi hxi hxir).1]
 
 /-!
 ------------------------------------------------------------
@@ -1549,8 +1570,6 @@ theorem laneEmdenN3_integral_implies_expanded_ode
   rw [hproduct] at hflux
 
   unfold laneEmdenN3Integrand at hflux
-
-  norm_num only [Real.rpow_ofNat]
 
   linarith
 
