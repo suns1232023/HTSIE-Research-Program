@@ -50551,5 +50551,39 @@ NEXT:
 
 No sorry or additional axioms.
 -/
+
+/-!
+============================================================
+C2-J:
+Weak ODE Predicate Sufficiency Audit
+
+Purpose:
+
+Inspect the exact logical strength
+of the original local ODE predicate.
+
+No new axioms.
+No sorry.
+No changes to verified theorems.
+
+Status: AUDIT_PENDING_CI
+============================================================
+-/
+
+#print IsLaneEmdenN3LocalODESolution
+
+#print laneEmdenN3LocalODE_positive_differentiable
+
+#print laneEmdenN3LocalODE_secondDeriv_value
+
+#print laneEmdenN3LocalODE_second_regular_or_source_zero
+
+#print laneEmdenN3LocalODE_secondBadPointSet_subset_zeroSource_frontier
+
+#print axioms
+  laneEmdenN3LocalODE_positive_differentiable
+
+#print axioms
+  laneEmdenN3LocalODE_secondBadPointSet_subset_zeroSource_frontier
    
 end Chandrasekhar.LaneEmdenExistence
